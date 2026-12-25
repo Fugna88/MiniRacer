@@ -1,0 +1,22 @@
+# Godot 4
+.godot/
+*.translation
+export.cfg
+export_presets.cfg
+
+# Imported leftovers / OS
+.import/
+*.apk
+*.aab
+*.ipa
+*.exe
+*.pck
+*.zip
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Android / iOS build output
+android/
+ios/
+build/
