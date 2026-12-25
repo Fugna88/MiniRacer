@@ -1,81 +1,76 @@
 class_name Catalog
 extends RefCounted
 
-## Loads data-driven parts, presets and tracks from JSON.
+## Loads data-driven upgrade parts, default loadout and tracks from JSON.
+
+const CATEGORY_ORDER: Array[String] = [
+	"motore",
+	"rapporti",
+	"trasmissione",
+	"gomme",
+	"telaio",
+	"rulli",
+	"batteria",
+	"aero",
+]
+const TIER_ORDER: Array[String] = ["stock", "v1", "v2", "v3", "estrema"]
+const DEFAULT_TRACK_ID: String = "circuito_4corsie"
 
 var parts: Dictionary = {}
-var presets: Array[Dictionary] = []
+var categories: Array[Dictionary] = []
+var bases: Dictionary = {"vel": 50.0, "acc": 50.0, "grip": 50.0, "stab": 50.0, "risk": 0.0}
+var default_loadout: Dictionary = {}
 var tracks: Dictionary = {}
 
 
 func load_all() -> void:
 	parts = _read_json("res://data/parts.json")
-	var preset_root: Dictionary = _read_json("res://data/presets.json")
-	presets.clear()
-	var raw_presets: Variant = preset_root.get("presets", [])
-	if typeof(raw_presets) == TYPE_ARRAY:
-		for item in raw_presets:
+	bases = {
+		"vel": 50.0,
+		"acc": 50.0,
+		"grip": 50.0,
+		"stab": 50.0,
+		"risk": 0.0,
+	}
+	var raw_bases: Variant = parts.get("basi", {})
+	if typeof(raw_bases) == TYPE_DICTIONARY:
+		var b: Dictionary = raw_bases
+		bases["vel"] = float(b.get("vel", 50.0))
+		bases["acc"] = float(b.get("acc", 50.0))
+		bases["grip"] = float(b.get("grip", 50.0))
+		bases["stab"] = float(b.get("stab", 50.0))
+		bases["risk"] = float(b.get("risk", 0.0))
+	categories.clear()
+	var raw_cats: Variant = parts.get("categorie", [])
+	if typeof(raw_cats) == TYPE_ARRAY:
+		for item in raw_cats:
 			if typeof(item) == TYPE_DICTIONARY:
-				presets.append(item)
-	tracks["loop_v01"] = _read_json("res://data/tracks/loop_v01.json")
+				categories.append(item)
+	default_loadout = _read_json("res://data/loadout.json")
+	tracks[DEFAULT_TRACK_ID] = _read_json("res://data/tracks/circuito_4corsie.json")
 
 
-func get_preset(preset_id: String) -> Dictionary:
-	for preset in presets:
-		if str(preset.get("id", "")) == preset_id:
-			return preset
-	if presets.is_empty():
-		return {}
-	return presets[0]
+func stock_loadout() -> Dictionary:
+	var loadout: Dictionary = {}
+	var raw: Variant = default_loadout.get("parti", {})
+	if typeof(raw) == TYPE_DICTIONARY:
+		loadout = (raw as Dictionary).duplicate(true)
+	for cat_id in CATEGORY_ORDER:
+		if not loadout.has(cat_id):
+			loadout[cat_id] = "stock"
+	return loadout
 
 
-func assemble_setup(preset_id: String) -> CarSetup:
-	var preset: Dictionary = get_preset(preset_id)
-	var setup := CarSetup.new()
-	setup.id = str(preset.get("id", preset_id))
-	setup.display_name = str(preset.get("nome", preset_id))
-	setup.color_hex = str(preset.get("colore", "#d62828"))
-	var slots: Dictionary = preset.get("parti", {})
-	setup.part_ids = slots.duplicate(true)
-
-	var motore: Dictionary = _part("motori", str(slots.get("motore", "")))
-	var telaio_part: Dictionary = _part("telai", str(slots.get("telaio", "")))
-	var gomme_part: Dictionary = _part("gomme", str(slots.get("gomme", "")))
-	var rulli_part: Dictionary = _part("rulli", str(slots.get("rulli", "")))
-	var rapporti_part: Dictionary = _part("rapporti", str(slots.get("rapporti", "")))
-	var batteria_part: Dictionary = _part("batterie", str(slots.get("batteria", "")))
-
-	setup.potenza = float(motore.get("potenza", 5.0))
-	setup.accelerazione = float(motore.get("accelerazione", 5.0))
-	setup.consumo_motore = float(motore.get("consumo", 1.0))
-	setup.telaio = float(telaio_part.get("telaio", 5.0))
-	setup.gomme = float(gomme_part.get("grip", 5.0))
-	setup.rulli = float(rulli_part.get("stabilita", 5.0))
-	setup.rapporti = float(rapporti_part.get("valore", 5.0))
-	setup.batteria = float(batteria_part.get("qualita", 5.0))
-
-	var mass: float = (
-		float(telaio_part.get("peso", 5.0))
-		+ float(motore.get("peso", 1.0))
-		+ float(gomme_part.get("peso", 0.5))
-		+ float(rulli_part.get("peso", 0.4))
-		+ float(batteria_part.get("peso", 1.5))
-	)
-	# Map assembled mass (~6-11) onto the 1-10 Peso attribute.
-	setup.peso = clampf((mass - 5.5) * 1.7, 1.0, 10.0)
-	setup.clamp_stats()
-	return setup
+func get_category(category_id: String) -> Dictionary:
+	for category in categories:
+		if str(category.get("id", "")) == category_id:
+			return category
+	return {}
 
 
-func build_track(track_id: String) -> RaceTrack:
-	var data: Dictionary = tracks.get(track_id, {})
-	if data.is_empty():
-		data = _read_json("res://data/tracks/loop_v01.json")
-	return RaceTrack.from_dict(data)
-
-
-func _part(category: String, part_id: String) -> Dictionary:
-	var list: Variant = parts.get(category, [])
+func get_part(category_id: String, part_id: String) -> Dictionary:
+	var category: Dictionary = get_category(category_id)
+	var list: Variant = category.get("pezzi", [])
 	if typeof(list) != TYPE_ARRAY:
 		return {}
 	for item in list:
@@ -86,6 +81,40 @@ func _part(category: String, part_id: String) -> Dictionary:
 		if typeof(first) == TYPE_DICTIONARY:
 			return first
 	return {}
+
+
+func assemble_setup(loadout: Dictionary = {}) -> CarSetup:
+	var chosen: Dictionary = stock_loadout()
+	for key in loadout.keys():
+		chosen[str(key)] = str(loadout[key])
+	var setup := CarSetup.new()
+	setup.id = str(default_loadout.get("id", "custom"))
+	setup.display_name = str(default_loadout.get("nome", "Setup Officina"))
+	setup.color_hex = str(default_loadout.get("colore", "#d62828"))
+	setup.part_ids = chosen.duplicate(true)
+	setup.vel = float(bases.get("vel", 50.0))
+	setup.acc = float(bases.get("acc", 50.0))
+	setup.grip = float(bases.get("grip", 50.0))
+	setup.stab = float(bases.get("stab", 50.0))
+	setup.risk = float(bases.get("risk", 0.0))
+	setup.cost_cr = 0
+	for cat_id in CATEGORY_ORDER:
+		var part: Dictionary = get_part(cat_id, str(chosen.get(cat_id, "stock")))
+		setup.vel += float(part.get("vel", 0.0))
+		setup.acc += float(part.get("acc", 0.0))
+		setup.grip += float(part.get("grip", 0.0))
+		setup.stab += float(part.get("stab", 0.0))
+		setup.risk += float(part.get("risk", 0.0))
+		setup.cost_cr += int(part.get("costo", 0))
+	setup.clamp_stats()
+	return setup
+
+
+func build_track(track_id: String) -> RaceTrack:
+	var data: Dictionary = tracks.get(track_id, {})
+	if data.is_empty():
+		data = _read_json("res://data/tracks/circuito_4corsie.json")
+	return RaceTrack.from_dict(data)
 
 
 func _read_json(path: String) -> Dictionary:

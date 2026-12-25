@@ -20,3 +20,13 @@ static func heading_to_iso_angle(heading: float) -> float:
 
 static func depth_key(pos: Vector3) -> float:
 	return pos.x + pos.y
+
+
+static func left_normal(tangent: Vector2) -> Vector2:
+	return Vector2(-tangent.y, tangent.x)
+
+
+static func offset_point(smp_pos: Vector3, tangent: Vector2, lateral: float, z: float = INF) -> Vector3:
+	var left: Vector2 = left_normal(tangent)
+	var zz: float = smp_pos.z if z == INF else z
+	return Vector3(smp_pos.x + left.x * lateral, smp_pos.y + left.y * lateral, zz)

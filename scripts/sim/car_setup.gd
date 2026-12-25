@@ -1,34 +1,28 @@
 class_name CarSetup
 extends RefCounted
 
-## Assembled 8 Mini4WD attributes used by the race simulation.
-## Values are on a 1-10 scale after parts are combined.
+## Aggregated Mini4WD stats used by the race simulation.
+## Stock bases live in data/parts.json; each equipped piece adds Vel/Acc/Grip/Stab/Risk.
 
 var id: String = ""
 var display_name: String = ""
 var color_hex: String = "#d62828"
-var potenza: float = 5.0
-var accelerazione: float = 5.0
-var peso: float = 5.0
-var gomme: float = 5.0
-var rulli: float = 5.0
-var telaio: float = 5.0
-var rapporti: float = 5.0
-var batteria: float = 5.0
-var consumo_motore: float = 1.0
+var vel: float = 50.0
+var acc: float = 50.0
+var grip: float = 50.0
+var stab: float = 50.0
+var risk: float = 0.0
+var cost_cr: int = 0
 var part_ids: Dictionary = {}
 
 
 func clamp_stats() -> void:
-	potenza = clampf(potenza, 1.0, 10.0)
-	accelerazione = clampf(accelerazione, 1.0, 10.0)
-	peso = clampf(peso, 1.0, 10.0)
-	gomme = clampf(gomme, 1.0, 10.0)
-	rulli = clampf(rulli, 1.0, 10.0)
-	telaio = clampf(telaio, 1.0, 10.0)
-	rapporti = clampf(rapporti, 1.0, 10.0)
-	batteria = clampf(batteria, 1.0, 10.0)
-	consumo_motore = clampf(consumo_motore, 0.4, 2.0)
+	vel = clampf(vel, 10.0, 220.0)
+	acc = clampf(acc, 10.0, 220.0)
+	grip = clampf(grip, 10.0, 220.0)
+	stab = clampf(stab, 10.0, 220.0)
+	risk = clampf(risk, -60.0, 80.0)
+	cost_cr = maxi(cost_cr, 0)
 
 
 func to_dict() -> Dictionary:
@@ -36,15 +30,12 @@ func to_dict() -> Dictionary:
 		"id": id,
 		"display_name": display_name,
 		"color_hex": color_hex,
-		"potenza": potenza,
-		"accelerazione": accelerazione,
-		"peso": peso,
-		"gomme": gomme,
-		"rulli": rulli,
-		"telaio": telaio,
-		"rapporti": rapporti,
-		"batteria": batteria,
-		"consumo_motore": consumo_motore,
+		"vel": vel,
+		"acc": acc,
+		"grip": grip,
+		"stab": stab,
+		"risk": risk,
+		"cost_cr": cost_cr,
 		"part_ids": part_ids.duplicate(true),
 	}
 
@@ -54,15 +45,12 @@ static func from_dict(data: Dictionary) -> CarSetup:
 	setup.id = str(data.get("id", ""))
 	setup.display_name = str(data.get("display_name", setup.id))
 	setup.color_hex = str(data.get("color_hex", "#d62828"))
-	setup.potenza = float(data.get("potenza", 5.0))
-	setup.accelerazione = float(data.get("accelerazione", 5.0))
-	setup.peso = float(data.get("peso", 5.0))
-	setup.gomme = float(data.get("gomme", 5.0))
-	setup.rulli = float(data.get("rulli", 5.0))
-	setup.telaio = float(data.get("telaio", 5.0))
-	setup.rapporti = float(data.get("rapporti", 5.0))
-	setup.batteria = float(data.get("batteria", 5.0))
-	setup.consumo_motore = float(data.get("consumo_motore", 1.0))
+	setup.vel = float(data.get("vel", 50.0))
+	setup.acc = float(data.get("acc", 50.0))
+	setup.grip = float(data.get("grip", 50.0))
+	setup.stab = float(data.get("stab", 50.0))
+	setup.risk = float(data.get("risk", 0.0))
+	setup.cost_cr = int(data.get("cost_cr", 0))
 	var parts: Variant = data.get("part_ids", {})
 	if typeof(parts) == TYPE_DICTIONARY:
 		setup.part_ids = (parts as Dictionary).duplicate(true)

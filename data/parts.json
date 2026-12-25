@@ -1,125 +1,99 @@
 {
-  "motori": [
+  "basi": {
+    "vel": 50,
+    "acc": 50,
+    "grip": 50,
+    "stab": 50,
+    "risk": 0
+  },
+  "categorie": [
     {
-      "id": "motore_stock",
-      "nome": "Motore Stock",
-      "potenza": 5.5,
-      "accelerazione": 5.5,
-      "peso": 1.0,
-      "consumo": 0.85
+      "id": "motore",
+      "nome": "Motore",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Avvolgimento Ottimizzato", "vel": 6, "acc": 4, "grip": 0, "stab": 0, "risk": 2, "costo": 100 },
+        { "id": "v2", "tier": "V2", "nome": "Magneti al Neodimio", "vel": 11, "acc": 9, "grip": 0, "stab": 0, "risk": 5, "costo": 240 },
+        { "id": "v3", "tier": "V3", "nome": "Spazzole Argento & Bilanciato", "vel": 17, "acc": 12, "grip": 0, "stab": 0, "risk": 9, "costo": 460 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Brushless Coreless Sperimentale", "vel": 26, "acc": 18, "grip": 0, "stab": 0, "risk": 18, "costo": 950 }
+      ]
     },
     {
-      "id": "motore_torque",
-      "nome": "Torque Tuned",
-      "potenza": 6.5,
-      "accelerazione": 8.0,
-      "peso": 1.1,
-      "consumo": 1.0
+      "id": "rapporti",
+      "nome": "Rapporti",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Corti (Accelerazione)", "vel": -4, "acc": 10, "grip": 0, "stab": 0, "risk": 1, "costo": 90 },
+        { "id": "v2", "tier": "V2", "nome": "Bilanciati (Super Speed)", "vel": 6, "acc": 6, "grip": 0, "stab": 0, "risk": 2, "costo": 190 },
+        { "id": "v3", "tier": "V3", "nome": "Lunghi (Ultra Speed)", "vel": 15, "acc": -4, "grip": 0, "stab": 0, "risk": 4, "costo": 340 },
+        { "id": "estrema", "tier": "Estrema", "nome": "CVT a Carbonio", "vel": 16, "acc": 14, "grip": 0, "stab": 0, "risk": 7, "costo": 820 }
+      ]
     },
     {
-      "id": "motore_rev",
-      "nome": "Rev Tuned",
-      "potenza": 9.0,
-      "accelerazione": 7.0,
-      "peso": 1.15,
-      "consumo": 1.25
-    }
-  ],
-  "telai": [
-    {
-      "id": "telaio_light",
-      "nome": "Telaio Light",
-      "telaio": 5.0,
-      "peso": 3.2
+      "id": "trasmissione",
+      "nome": "Trasmissione",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Boccole in Ottone", "vel": 3, "acc": 3, "grip": 0, "stab": 0, "risk": 0, "costo": 70 },
+        { "id": "v2", "tier": "V2", "nome": "Cuscinetti Schermati", "vel": 6, "acc": 6, "grip": 0, "stab": 0, "risk": 1, "costo": 180 },
+        { "id": "v3", "tier": "V3", "nome": "Cuscinetti Ceramici", "vel": 10, "acc": 10, "grip": 0, "stab": 0, "risk": 2, "costo": 390 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Alberi Titanio su Cuscinetti Magnetici", "vel": 15, "acc": 15, "grip": 0, "stab": 0, "risk": 4, "costo": 880 }
+      ]
     },
     {
-      "id": "telaio_bilanciato",
-      "nome": "Telaio Bilanciato",
-      "telaio": 6.5,
-      "peso": 5.0
+      "id": "gomme",
+      "nome": "Gomme & Ruote",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Spugna Media", "vel": 1, "acc": 3, "grip": 6, "stab": 0, "risk": -1, "costo": 80 },
+        { "id": "v2", "tier": "V2", "nome": "Low-Profile", "vel": 5, "acc": 4, "grip": 9, "stab": 0, "risk": -2, "costo": 210 },
+        { "id": "v3", "tier": "V3", "nome": "Slick Termo-Adesive", "vel": 7, "acc": 7, "grip": 15, "stab": 0, "risk": 3, "costo": 420 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Diametro Variabile / Micro-Chiodate", "vel": 9, "acc": 11, "grip": 22, "stab": 0, "risk": -3, "costo": 900 }
+      ]
     },
     {
-      "id": "telaio_rigido",
-      "nome": "Telaio Rigido",
-      "telaio": 9.0,
-      "peso": 7.2
-    }
-  ],
-  "gomme": [
-    {
-      "id": "gomme_dure",
-      "nome": "Gomme Dure",
-      "grip": 4.5,
-      "peso": 0.4
+      "id": "telaio",
+      "nome": "Telaio & Rigidità",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Rinforzi Vetroresina", "vel": 1, "acc": 0, "grip": 0, "stab": 6, "risk": -2, "costo": 95 },
+        { "id": "v2", "tier": "V2", "nome": "Monoscocca Carbonio", "vel": 4, "acc": 4, "grip": 0, "stab": 8, "risk": -3, "costo": 260 },
+        { "id": "v3", "tier": "V3", "nome": "Bracci Semi-Flottanti", "vel": 2, "acc": 0, "grip": 5, "stab": 14, "risk": -6, "costo": 480 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Active Flex Lega Memoria", "vel": 6, "acc": 6, "grip": 0, "stab": 20, "risk": -9, "costo": 960 }
+      ]
     },
     {
-      "id": "gomme_medie",
-      "nome": "Gomme Medie",
-      "grip": 6.5,
-      "peso": 0.5
+      "id": "rulli",
+      "nome": "Rulli & Guide",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Alluminio + O-Ring", "vel": 2, "acc": 0, "grip": 0, "stab": 5, "risk": -2, "costo": 85 },
+        { "id": "v2", "tier": "V2", "nome": "Doppio Cuscinetto", "vel": 5, "acc": 0, "grip": 0, "stab": 8, "risk": -4, "costo": 220 },
+        { "id": "v3", "tier": "V3", "nome": "Sliding Damper Basculanti", "vel": 4, "acc": 0, "grip": 4, "stab": 13, "risk": -7, "costo": 450 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Guide Cuscino Aria / Magnetico", "vel": 10, "acc": 0, "grip": 0, "stab": 18, "risk": -10, "costo": 920 }
+      ]
     },
     {
-      "id": "gomme_morbide",
-      "nome": "Gomme Morbide",
-      "grip": 9.0,
-      "peso": 0.55
-    }
-  ],
-  "rulli": [
-    {
-      "id": "rulli_plastica",
-      "nome": "Rulli Plastica",
-      "stabilita": 4.5,
-      "peso": 0.3
+      "id": "batteria",
+      "nome": "Batteria",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "NiMH Selezionate", "vel": 3, "acc": 4, "grip": 0, "stab": 0, "risk": 1, "costo": 90 },
+        { "id": "v2", "tier": "V2", "nome": "High-Discharge", "vel": 7, "acc": 8, "grip": 0, "stab": 0, "risk": 3, "costo": 230 },
+        { "id": "v3", "tier": "V3", "nome": "Low-Resistance Race", "vel": 11, "acc": 13, "grip": 0, "stab": 0, "risk": 6, "costo": 440 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Supercondensatore + Li-Ion", "vel": 14, "acc": 22, "grip": 0, "stab": 0, "risk": 12, "costo": 940 }
+      ]
     },
     {
-      "id": "rulli_alluminio",
-      "nome": "Rulli Alluminio",
-      "stabilita": 6.5,
-      "peso": 0.4
-    },
-    {
-      "id": "rulli_cuscinetto",
-      "nome": "Rulli Cuscinetto",
-      "stabilita": 9.0,
-      "peso": 0.45
-    }
-  ],
-  "rapporti": [
-    {
-      "id": "rapporti_accel",
-      "nome": "Rapporti Accelerazione",
-      "valore": 3.5
-    },
-    {
-      "id": "rapporti_medi",
-      "nome": "Rapporti Medi",
-      "valore": 5.5
-    },
-    {
-      "id": "rapporti_velocita",
-      "nome": "Rapporti Velocità",
-      "valore": 8.8
-    }
-  ],
-  "batterie": [
-    {
-      "id": "batteria_alkaline",
-      "nome": "Batteria Alkaline",
-      "qualita": 4.5,
-      "peso": 1.4
-    },
-    {
-      "id": "batteria_ni_mh",
-      "nome": "Batteria Ni-MH",
-      "qualita": 7.0,
-      "peso": 1.6
-    },
-    {
-      "id": "batteria_ni_mh_tuned",
-      "nome": "Ni-MH Tuned",
-      "qualita": 9.0,
-      "peso": 1.7
+      "id": "aero",
+      "nome": "Aero & Pesi",
+      "pezzi": [
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Alettone Regolabile", "vel": -1, "acc": 0, "grip": 4, "stab": 6, "risk": -3, "costo": 75 },
+        { "id": "v2", "tier": "V2", "nome": "Polycarbonate + Splitter", "vel": 4, "acc": 3, "grip": 6, "stab": 7, "risk": -3, "costo": 200 },
+        { "id": "v3", "tier": "V3", "nome": "Mass Damper Flottanti", "vel": 0, "acc": 0, "grip": 6, "stab": 15, "risk": -8, "costo": 410 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Effetto Suolo Attivo", "vel": 6, "acc": 0, "grip": 16, "stab": 19, "risk": -11, "costo": 910 }
+      ]
     }
   ]
 }
