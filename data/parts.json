@@ -1,0 +1,125 @@
+{
+  "motori": [
+    {
+      "id": "motore_stock",
+      "nome": "Motore Stock",
+      "potenza": 5.5,
+      "accelerazione": 5.5,
+      "peso": 1.0,
+      "consumo": 0.85
+    },
+    {
+      "id": "motore_torque",
+      "nome": "Torque Tuned",
+      "potenza": 6.5,
+      "accelerazione": 8.0,
+      "peso": 1.1,
+      "consumo": 1.0
+    },
+    {
+      "id": "motore_rev",
+      "nome": "Rev Tuned",
+      "potenza": 9.0,
+      "accelerazione": 7.0,
+      "peso": 1.15,
+      "consumo": 1.25
+    }
+  ],
+  "telai": [
+    {
+      "id": "telaio_light",
+      "nome": "Telaio Light",
+      "telaio": 5.0,
+      "peso": 3.2
+    },
+    {
+      "id": "telaio_bilanciato",
+      "nome": "Telaio Bilanciato",
+      "telaio": 6.5,
+      "peso": 5.0
+    },
+    {
+      "id": "telaio_rigido",
+      "nome": "Telaio Rigido",
+      "telaio": 9.0,
+      "peso": 7.2
+    }
+  ],
+  "gomme": [
+    {
+      "id": "gomme_dure",
+      "nome": "Gomme Dure",
+      "grip": 4.5,
+      "peso": 0.4
+    },
+    {
+      "id": "gomme_medie",
+      "nome": "Gomme Medie",
+      "grip": 6.5,
+      "peso": 0.5
+    },
+    {
+      "id": "gomme_morbide",
+      "nome": "Gomme Morbide",
+      "grip": 9.0,
+      "peso": 0.55
+    }
+  ],
+  "rulli": [
+    {
+      "id": "rulli_plastica",
+      "nome": "Rulli Plastica",
+      "stabilita": 4.5,
+      "peso": 0.3
+    },
+    {
+      "id": "rulli_alluminio",
+      "nome": "Rulli Alluminio",
+      "stabilita": 6.5,
+      "peso": 0.4
+    },
+    {
+      "id": "rulli_cuscinetto",
+      "nome": "Rulli Cuscinetto",
+      "stabilita": 9.0,
+      "peso": 0.45
+    }
+  ],
+  "rapporti": [
+    {
+      "id": "rapporti_accel",
+      "nome": "Rapporti Accelerazione",
+      "valore": 3.5
+    },
+    {
+      "id": "rapporti_medi",
+      "nome": "Rapporti Medi",
+      "valore": 5.5
+    },
+    {
+      "id": "rapporti_velocita",
+      "nome": "Rapporti Velocità",
+      "valore": 8.8
+    }
+  ],
+  "batterie": [
+    {
+      "id": "batteria_alkaline",
+      "nome": "Batteria Alkaline",
+      "qualita": 4.5,
+      "peso": 1.4
+    },
+    {
+      "id": "batteria_ni_mh",
+      "nome": "Batteria Ni-MH",
+      "qualita": 7.0,
+      "peso": 1.6
+    },
+    {
+      "id": "batteria_ni_mh_tuned",
+      "nome": "Ni-MH Tuned",
+      "qualita": 9.0,
+      "peso": 1.7
+    }
+  ]
+}
