@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **v0.1** di un gioco di corse in stile Mini4WD: macchinine elettriche osservabili, pista ad anello, grafica 2D pixel-art isometrica con sprite multi-angolo e ombre dinamiche.
+Prototipo **Block 1** di un gioco di corse in stile Mini4WD: una macchina osservabile, circuito chiuso a **4 corsie** con ponte/sottopasso, spondine e officina di setup. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, pista, caso seminato e tenuta in curva/rampa.
 
@@ -18,7 +18,7 @@ Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contan
 Da terminale:
 
 ```bash
-godot --path . 
+godot --path .
 ```
 
 Verifica headless (se Godot è nel `PATH`):
@@ -27,28 +27,29 @@ Verifica headless (se Godot è nel `PATH`):
 godot --headless --path . -s res://tests/run_headless.gd
 ```
 
-## Controlli del prototipo
+## Controlli
 
-La gara parte da sola dopo un breve countdown.
+La gara parte da sola dopo un breve countdown. In pista c'è **una sola macchina**, configurabile dall'officina.
 
-- Pulsanti HUD: **Bilanciata**, **Alta Velocità**, **Alta Stabilità**, **Riavvia**
-- Tasti: `1` / `2` / `3` cambiano setup, `R` o Invio riavviano
-- Su mobile usa i pulsanti in basso (layout adattivo)
+- Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
+- Per ciascuna delle 8 categorie: `Stock / V1 / V2 / V3 / Estrema`
+- Ogni cambio aggiorna le statistiche e **riavvia subito** la gara di prova
+- **Riavvia**, tasto `R` o Invio: riparte il test con il setup corrente
 
-Cambiando setup si riavvia subito la gara, così si vedono gli 8 parametri in azione. In pista ci sono anche le altre due configurazioni, per confrontare velocità e stabilità.
+Il pannello mostra le statistiche aggregate: **Vel**, **Acc**, **Grip**, **Stab**, **Risk %**, **Totale CR**.
 
 ## Architettura
 
 Separazione netta tra simulazione e presentazione, pensata per garage, negozi, overworld e multiplayer futuro.
 
 ```
-data/                  JSON di pezzi, preset e pista
+data/                  JSON di pezzi, loadout e pista a 4 corsie
 scripts/sim/           Simulazione deterministica (niente SceneTree)
-scripts/data/          Catalogo: assembla i setup dai pezzi
-scripts/presentation/  Proiezione isometrica, sprite, pista, HUD
-scripts/game/          Ponte: timestep fisso, camera, input
+scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk dai pezzi
+scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina
+scripts/game/          Ponte: timestep fisso, camera ravvicinata, input
 scenes/race.tscn       Scena giocabile
-tests/run_headless.gd  Check determinismo / fisica / pista
+tests/run_headless.gd  Check determinismo / fisica / pista / setup
 ```
 
 ### Simulazione
@@ -56,53 +57,69 @@ tests/run_headless.gd  Check determinismo / fisica / pista
 - Classi `RefCounted`, indipendenti da nodi, rendering e `SceneTree`
 - Passo fisso `1/60 s`
 - RNG seminato (`SeededRng`)
-- Input di gara serializzabile: `RaceConfig` = `{ track_id, seed, setups[] }`
-- Stesso seed + stessi setup = stessa gara (utile per lockstep / replay)
+- Input di gara serializzabile: `RaceConfig` = `{ track_id, seed, setups[], player_lane }`
+- Stesso seed + stesso setup = stessa gara (utile per lockstep / replay)
 
-La presentazione legge solo snapshot (`posizione`, heading, batteria, stabilità, fuori pista) e interpola. Camera, sprite e HUD non modificano la fisica.
+La presentazione legge solo snapshot (`posizione`, heading, batteria, stabilità, ponte/sottopasso, fuori pista) e interpola. Camera, sprite e HUD non modificano la fisica.
 
 ### Dati
 
-I pezzi stanno in `data/parts.json` (motori, telai, gomme, rulli, rapporti, batterie).  
-I preset in `data/presets.json` scelgono un pezzo per slot.  
-`Catalog.assemble_setup()` produce gli **8 attributi** usati dalla simulazione.  
-La pista è in `data/tracks/loop_v01.json` (rettilinei, curve, rampa).
+I pezzi stanno in `data/parts.json`: **8 categorie × 4 tier**, più l'opzione **Stock** a bonus zero.  
+Il loadout iniziale è in `data/loadout.json` (tutto Stock).  
+`Catalog.assemble_setup()` somma i bonus e produce le statistiche usate dalla simulazione.  
+La pista è in `data/tracks/circuito_4corsie.json`.
 
-In futuro un garage o un match multiplayer possono scambiarsi setup + seed senza toccare il renderer.
+## Pista Block 1
 
-## Gli 8 parametri
+Circuito chiuso ispirato ai tracciati Mini4WD, con **4 corsie** (pronte per gare future fino a 4 macchine):
 
-| Parametro | Ruolo in gara |
+- Spondine esterne e muretti divisori tra tutte le corsie
+- Curve sopraelevate colorate
+- **Cavalcavia / sottopasso**: il ponte passa sopra il tratto inferiore con quota 3D distinta
+- Occlusione isometrica: in sottopasso il ponte copre la macchina; sul ponte la macchina sta sopra l'impalcato
+- Ombre: la macchina proietta l'ombra sul piano che sta percorrendo; il ponte ombreggia il tratto sotto
+
+La camera isometrica è **molto più vicina** e resta centrata sulla macchina, così sprite, ombra e spondine restano leggibili su PC e mobile.
+
+## Setup: 8 categorie
+
+Ogni pezzo modifica le statistiche aggregate. Stock = nessun bonus, così si può partire dalla macchina base e salire fino a Estrema.
+
+| Categoria | Effetto tipico |
 |---|---|
-| **Potenza motore** | Velocità massima. Più potenza = più veloce, più consumo e più rischio in curva/rampa. |
-| **Accelerazione** | Quanto in fretta si raggiunge la velocità. Conta in uscita di curva e dopo un fuori pista. |
-| **Peso** | Più peso = accelerazione più lenta, ma più inerzia e stabilità. |
-| **Gomme** | Grip. Alzano il limite di tenuta in curva. |
-| **Rulli** | Guidano la macchina sulle sponde. Migliorano la stabilità in curva e riducono il rischio di deragliamento. |
-| **Telaio** | Stabilità generale, recupero dopo le sollecitazioni, tenuta sul dosso. |
-| **Rapporti** | Trade-off: rapporti lunghi privilegiano la velocità massima, corti l'accelerazione. |
-| **Batteria** | Erogazione iniziale e durata. Durante i giri si scarica: calano velocità e accelerazione. |
+| **Motore** | Alza Vel e Acc, aumenta Risk |
+| **Rapporti** | Trade-off Vel / Acc |
+| **Trasmissione** | Vel e Acc più efficienti |
+| **Gomme & Ruote** | Grip, con effetti su Vel/Acc/Risk |
+| **Telaio & Rigidità** | Stabilità, meno Risk |
+| **Rulli & Guide** | Tenuta sulle spondine, più Stab |
+| **Batteria** | Vel/Acc, più Risk sui pack estremi |
+| **Aero & Pesi** | Grip e Stab, Risk in calo |
 
-### Fuori pista
+### Come le statistiche guidano la fisica
 
-In curva la simulazione confronta la domanda (`velocità² × curvatura`) con la capacità data da gomme, rulli, telaio, peso e banking.  
-Sulla rampa contano velocità, pendenza, telaio e peso.  
-Se la stabilità crolla, lo scostamento laterale supera la sede, oppure scatta il rischio seminato, la macchina **esce di pista**, perde tempo e rientra.
+| Stat | Ruolo in gara |
+|---|---|
+| **Vel** | Velocità massima |
+| **Acc** | Quanto in fretta si raggiunge la punta |
+| **Grip** | Tenuta in curva |
+| **Stab** | Recupero, rampa/ponte, resistenza al deragliamento |
+| **Risk %** | Probabilità di fuori pista su curve veloci e rampe del ponte |
 
-Preset del prototipo:
+In curva la simulazione confronta la domanda (`velocità² × curvatura`) con la capacità data da Grip, Stab e banking.  
+Sulle rampe del ponte contano velocità, pendenza, Stab e Risk.  
+Le spondine tengono la macchina in corsia; se la stabilità crolla o scatta il rischio seminato, la macchina **salta fuori**, perde tempo e rientra.
 
-- **Bilanciata**: compromesso per chiudere i 3 giri
-- **Alta Velocità**: più punta e rapporti lunghi, meno tenuta
-- **Alta Stabilità**: più grip, rulli e telaio, meno velocità
+La batteria si scarica durante i giri: calano velocità e accelerazione. Setup più spinti consumano di più.
 
-## Presentazione v0.1
+## Presentazione
 
-- Pista logica in 3D (anello chiuso con rampa) proiettata in 2D isometrica
-- Sprite pixel-art della macchina generati a runtime su **16 angoli** (nessun asset mancante)
-- Ombra a terra: resta sul piano mentre la macchina sale sulla rampa
-- Camera isometrica centrata sulla macchina del giocatore
-- HUD: giro, velocità, tempo, batteria, stabilità / fuori pista, setup
+- Pista logica 3D a 4 corsie proiettata in 2D isometrica
+- Layer separati per suolo, ombra del ponte e impalcato, per l'occlusione al crossover
+- Sprite pixel-art della macchina generati a runtime su **16 angoli**
+- Ombra della macchina sul piano corrente (corsia o ponte)
+- HUD: giro, velocità, tempo, batteria, stabilità, stato (anche Sottopasso / Ponte)
 
 ## Note
 
-Questo è un prototipo di loop di gara, non ancora garage, negozi, storia o netcode. L'architettura è già pronta per innestarli.
+Questo è il Block 1 del loop di gara: una macchina, officina 8×4, pista a 4 corsie con ponte. Garage persistente, negozi, storia, gare a 4 e netcode restano per i blocchi successivi. L'architettura è già pronta per innestarli.

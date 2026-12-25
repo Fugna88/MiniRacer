@@ -3,11 +3,13 @@ extends RefCounted
 
 ## Deterministic observational Mini4WD race simulation.
 ## Fixed timestep, seeded RNG, no rendering and no SceneTree dependency.
+## Aggregated Vel / Acc / Grip / Stab / Risk drive the physics.
 
 const FIXED_DT: float = 1.0 / 60.0
-const MAX_SPEED_BASE: float = 6.3
-const BASE_ACCEL: float = 5.6
+const MAX_SPEED_BASE: float = 5.35
+const BASE_ACCEL: float = 5.4
 const COURSE_OUT_RECOVER: float = 1.15
+const STOCK_STAT: float = 50.0
 
 var config: RaceConfig
 var track: RaceTrack
@@ -26,17 +28,15 @@ func start(p_config: RaceConfig, p_track: RaceTrack) -> void:
 	time = 0.0
 	tick = 0
 	race_over = false
-	var lane_span: float = track.width * 0.32
 	var count: int = config.setups.size()
 	for i in count:
 		var car := CarState.new()
 		car.setup = config.setups[i].duplicate_setup()
-		# Stagger the grid so multi-angle sprites stay readable at the start.
-		car.s = float(count - 1 - i) * 0.42
+		car.lane = clampi(config.player_lane + i, 0, track.lane_count - 1)
 		if count == 1:
-			car.lateral = 0.0
-		else:
-			car.lateral = lerpf(-lane_span, lane_span, float(i) / float(count - 1))
+			car.lane = clampi(config.player_lane, 0, track.lane_count - 1)
+		car.s = float(count - 1 - i) * 0.42
+		car.lateral = track.lane_center(car.lane)
 		car.speed = 0.0
 		car.battery = 1.0
 		car.stability = 1.0
@@ -90,30 +90,16 @@ func _step_car(car: CarState, dt: float) -> void:
 
 	var setup: CarSetup = car.setup
 	var smp: TrackSample = track.sample(car.s)
-	car.on_curve = smp.on_curve
-	car.on_ramp = smp.on_ramp
+	_sync_section_flags(car, smp)
 
 	_update_battery(car, dt)
 	var output: float = _battery_output(car)
-	var gear_top: float = 0.70 + 0.040 * setup.rapporti
-	var gear_acc: float = 1.30 - 0.042 * setup.rapporti
-	var weight_accel: float = 1.18 - 0.038 * setup.peso
-	var slope_mod: float = clampf(1.0 - smp.slope * 0.55, 0.72, 1.22)
+	var vel_scale: float = setup.vel / STOCK_STAT
+	var acc_scale: float = setup.acc / STOCK_STAT
+	var slope_mod: float = clampf(1.0 - smp.slope * 0.62, 0.70, 1.24)
 
-	var target_speed: float = (
-		MAX_SPEED_BASE
-		* (setup.potenza / 10.0)
-		* gear_top
-		* output
-		* slope_mod
-	)
-	var accel: float = (
-		BASE_ACCEL
-		* (setup.accelerazione / 10.0)
-		* gear_acc
-		* output
-		* weight_accel
-	)
+	var target_speed: float = MAX_SPEED_BASE * vel_scale * output * slope_mod
+	var accel: float = BASE_ACCEL * acc_scale * output
 	# Tiny seeded variation so identical setups are not perfectly cloned,
 	# while remaining fully deterministic for a given seed.
 	accel *= rng.next_range(0.992, 1.008)
@@ -121,7 +107,7 @@ func _step_car(car: CarState, dt: float) -> void:
 	if car.speed < target_speed:
 		car.speed = minf(target_speed, car.speed + accel * dt)
 	else:
-		var drag: float = 2.4 + (10.0 - setup.potenza) * 0.08
+		var drag: float = 2.2 + (STOCK_STAT / maxf(setup.vel, 10.0)) * 0.35
 		car.speed = maxf(target_speed, car.speed - drag * dt)
 
 	car.peak_speed = maxf(car.peak_speed, car.speed)
@@ -145,20 +131,15 @@ func _update_battery(car: CarState, dt: float) -> void:
 	var setup: CarSetup = car.setup
 	var speed_ratio: float = 0.0
 	if MAX_SPEED_BASE > 0.0:
-		speed_ratio = clampf(car.speed / MAX_SPEED_BASE, 0.0, 1.2)
-	var drain: float = (
-		(0.010 + 0.016 * (setup.potenza / 10.0))
-		* setup.consumo_motore
-		* (0.65 + 0.45 * speed_ratio)
-		* (1.22 - 0.045 * setup.batteria)
-	)
+		speed_ratio = clampf(car.speed / MAX_SPEED_BASE, 0.0, 1.6)
+	var demand: float = (setup.vel + setup.acc) / (STOCK_STAT * 2.0)
+	var drain: float = (0.007 + 0.011 * demand) * (0.62 + 0.42 * speed_ratio)
 	car.battery = maxf(0.0, car.battery - drain * dt)
 
 
 func _battery_output(car: CarState) -> float:
-	var quality: float = 0.52 + 0.048 * car.setup.batteria
+	var quality: float = 0.78 + 0.22 * clampf(car.setup.acc / 90.0, 0.0, 1.0)
 	var level: float = car.battery
-	# Output sag increases as the pack drains.
 	var sag: float = 0.38 + 0.62 * pow(level, 0.85)
 	if level <= 0.02:
 		sag = 0.22
@@ -167,48 +148,58 @@ func _battery_output(car: CarState) -> float:
 
 func _apply_cornering_and_ramp(car: CarState, smp: TrackSample, dt: float) -> void:
 	var setup: CarSetup = car.setup
-	var grip: float = (
-		0.34 * setup.gomme
-		+ 0.26 * setup.rulli
-		+ 0.22 * setup.telaio
-		+ 0.18 * setup.peso
-	) / 10.0
-	var bank_help: float = 1.0 + absf(smp.bank) * 0.55
-	var capacity: float = 21.8 * grip * bank_help
+	var grip_scale: float = setup.grip / STOCK_STAT
+	var stab_scale: float = setup.stab / STOCK_STAT
+	var risk_mult: float = maxf(0.12, 1.0 + setup.risk / 100.0)
+	var bank_help: float = 1.0 + absf(smp.bank) * 0.62
+	var capacity: float = 16.4 * grip_scale * (0.58 + 0.42 * stab_scale) * bank_help
 	var demand: float = car.speed * car.speed * absf(smp.curvature)
+	var recover: float = (0.14 + 0.10 * stab_scale) * dt
+	var lane_c: float = track.lane_center(car.lane)
+	var lane_half: float = track.lane_half_usable()
 
-	var recover: float = (0.16 + 0.04 * setup.telaio) * dt
 	if smp.on_curve and demand > capacity:
 		var overload: float = demand / maxf(capacity, 0.1) - 1.0
-		car.stability -= overload * (1.35 - 0.06 * setup.rulli) * dt * 3.1
+		car.stability -= overload * (1.28 - 0.38 * stab_scale) * dt * 3.0
 		var outward: float = -signf(smp.curvature)
-		car.lateral += outward * overload * car.speed * dt * 0.22
-		var risk: float = overload * (1.25 - 0.07 * setup.rulli) * (1.08 - 0.04 * setup.telaio) * dt * 1.35
+		car.lateral += outward * overload * car.speed * dt * 0.18
+		var risk: float = overload * risk_mult * (1.22 - 0.42 * stab_scale) * (1.12 - 0.28 * grip_scale) * dt * 1.55
 		if rng.next_float() < risk or car.stability <= 0.0:
 			_begin_course_out(car, smp)
 			return
-	elif smp.on_ramp:
-		var ramp_stress: float = car.speed * absf(smp.slope) * (1.18 - 0.055 * setup.telaio)
-		var ramp_limit: float = 3.4 + 0.22 * setup.telaio + 0.12 * setup.peso + 0.10 * setup.rulli
-		if ramp_stress > ramp_limit or (smp.ramp_crest and car.speed > 5.4 + 0.18 * setup.telaio):
+	elif smp.on_ramp or smp.segment_type == "ponte":
+		var ramp_stress: float = car.speed * (absf(smp.slope) + (0.18 if smp.ramp_crest else 0.0))
+		ramp_stress *= (1.16 - 0.28 * stab_scale)
+		var ramp_limit: float = 2.55 + 1.15 * stab_scale + 0.35 * grip_scale
+		if smp.segment_type == "ponte":
+			ramp_stress = car.speed * 0.22 * (1.12 - 0.30 * stab_scale)
+			ramp_limit = 2.9 + 1.05 * stab_scale
+		if ramp_stress > ramp_limit or (smp.ramp_crest and car.speed > 4.6 + 1.1 * stab_scale):
 			var excess: float = maxf(ramp_stress - ramp_limit, 0.0)
-			car.stability -= (0.35 + excess * 0.25) * dt * 2.0
-			car.lateral += rng.next_range(-1.0, 1.0) * car.speed * dt * 0.08
-			var ramp_risk: float = (0.15 + excess * 0.35) * (1.1 - 0.06 * setup.telaio) * dt
-			if smp.ramp_crest and car.speed > 6.1:
-				ramp_risk += 0.55 * dt
+			car.stability -= (0.32 + excess * 0.28) * dt * 2.1
+			car.lateral += rng.next_range(-1.0, 1.0) * car.speed * dt * 0.07
+			var ramp_risk: float = (0.12 + excess * 0.38) * risk_mult * (1.12 - 0.40 * stab_scale) * dt
+			if smp.ramp_crest and car.speed > 5.3:
+				ramp_risk += 0.42 * risk_mult * dt
 			if rng.next_float() < ramp_risk or car.stability <= 0.0:
 				_begin_course_out(car, smp)
 				return
 		else:
-			car.stability = minf(1.0, car.stability + recover * 0.6)
+			car.stability = minf(1.0, car.stability + recover * 0.65)
 	else:
 		car.stability = minf(1.0, car.stability + recover)
-		car.lateral = move_toward(car.lateral, 0.0, 0.35 * dt)
+		car.lateral = move_toward(car.lateral, lane_c, 0.42 * dt)
 
-	var half_width: float = track.width * 0.5
-	if absf(car.lateral) > half_width:
-		_begin_course_out(car, smp)
+	# Spondine keep the car in its lane unless a jump launches it out.
+	var offset: float = car.lateral - lane_c
+	if absf(offset) > lane_half:
+		var wall_risk: float = (0.08 + car.speed * 0.035) * risk_mult * (1.18 - 0.45 * stab_scale) * dt * 8.0
+		if car.speed > 3.4 and (rng.next_float() < wall_risk or car.stability < 0.22):
+			_begin_course_out(car, smp)
+			return
+		car.lateral = lane_c + signf(offset) * lane_half
+		car.stability = maxf(0.0, car.stability - 0.08 * dt * 6.0)
+		car.speed *= 0.985
 
 
 func _begin_course_out(car: CarState, smp: TrackSample) -> void:
@@ -216,7 +207,7 @@ func _begin_course_out(car: CarState, smp: TrackSample) -> void:
 	car.course_out_timer = COURSE_OUT_RECOVER
 	car.course_out_count += 1
 	car.stability = 0.0
-	var outward := Vector2(-smp.tangent.y, smp.tangent.x) * signf(car.lateral if absf(car.lateral) > 0.01 else 1.0)
+	var outward := Vector2(-smp.tangent.y, smp.tangent.x) * signf((car.lateral - track.lane_center(car.lane)) if absf(car.lateral - track.lane_center(car.lane)) > 0.01 else 1.0)
 	car.fly_velocity = smp.tangent * car.speed * 0.85 + outward * (1.4 + car.speed * 0.25)
 	car.heading = smp.heading
 
@@ -231,7 +222,7 @@ func _step_course_out(car: CarState, dt: float) -> void:
 	car.heading += 2.4 * dt
 	if car.course_out_timer <= 0.0:
 		car.course_out = false
-		car.lateral = 0.0
+		car.lateral = track.lane_center(car.lane)
 		car.speed = 0.0
 		car.stability = 0.55
 		_place_on_track(car)
@@ -241,5 +232,11 @@ func _place_on_track(car: CarState) -> void:
 	var smp: TrackSample = track.sample(car.s)
 	car.heading = smp.heading
 	car.position = track.world_position(car.s, car.lateral)
+	_sync_section_flags(car, smp)
+
+
+func _sync_section_flags(car: CarState, smp: TrackSample) -> void:
 	car.on_curve = smp.on_curve
 	car.on_ramp = smp.on_ramp
+	car.on_bridge = smp.on_bridge or smp.level == 1
+	car.on_underpass = smp.on_underpass or track.is_under_bridge_xy(car.position)

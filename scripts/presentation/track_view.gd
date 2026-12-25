@@ -1,71 +1,61 @@
 class_name TrackView
 extends Node2D
 
+## Presentation root for the 4-lane circuit.
+## Ground, bridge shadow and overpass are separate layers so the car can
+## pass under the deck with correct 2D occlusion.
+
+const Z_GROUND: int = -40
+const Z_BRIDGE_SHADOW: int = -20
+const Z_CAR_UNDER: int = 10
+const Z_BRIDGE: int = 40
+const Z_CAR_OPEN: int = 55
+const Z_CAR_BRIDGE: int = 70
+
 var track: RaceTrack
+var ground: TrackGroundView
+var bridge_shadow: TrackBridgeView
+var bridge: TrackBridgeView
 var _samples: Array[TrackSample] = []
+var _occlusion: PackedVector2Array = PackedVector2Array()
 
 
 func setup(p_track: RaceTrack) -> void:
 	track = p_track
-	_samples = track.sample_polyline(0.12)
-	queue_redraw()
+	_samples = track.sample_polyline(0.10)
+	ground = TrackGroundView.new()
+	ground.name = "Ground"
+	ground.z_index = Z_GROUND
+	ground.setup(track, _samples)
+	add_child(ground)
+
+	bridge_shadow = TrackBridgeView.new()
+	bridge_shadow.name = "BridgeShadow"
+	bridge_shadow.z_index = Z_BRIDGE_SHADOW
+	bridge_shadow.setup(track, _samples, true)
+	add_child(bridge_shadow)
+
+	bridge = TrackBridgeView.new()
+	bridge.name = "Bridge"
+	bridge.z_index = Z_BRIDGE
+	bridge.setup(track, _samples, false)
+	add_child(bridge)
+	_occlusion = bridge.occlusion_polygon()
 
 
-func _draw() -> void:
-	if track == null or _samples.size() < 2:
-		return
-	_draw_infield()
-	_draw_track_ribbon()
-	_draw_start_line()
-	_draw_ramp_markers()
+func car_draw_z(car_iso: Vector2, on_bridge: bool, under_bridge: bool) -> int:
+	if on_bridge:
+		return Z_CAR_BRIDGE
+	if under_bridge or point_under_bridge(car_iso):
+		return Z_CAR_UNDER
+	return Z_CAR_OPEN
 
 
-func _draw_infield() -> void:
-	var inner: PackedVector2Array = PackedVector2Array()
-	var half: float = track.width * 0.5
-	for smp in _samples:
-		var left := Vector2(-smp.tangent.y, smp.tangent.x)
-		var p := Vector3(smp.position.x + left.x * (-half - 0.08), smp.position.y + left.y * (-half - 0.08), 0.0)
-		inner.append(IsoMath.world_to_iso(p))
-	if inner.size() >= 3:
-		draw_colored_polygon(inner, Color(0.18, 0.42, 0.24))
+func shadow_draw_z(car_iso: Vector2, on_bridge: bool, under_bridge: bool) -> int:
+	return car_draw_z(car_iso, on_bridge, under_bridge) - 1
 
 
-func _draw_track_ribbon() -> void:
-	var half: float = track.width * 0.5
-	for i in range(_samples.size() - 1):
-		var a: TrackSample = _samples[i]
-		var b: TrackSample = _samples[i + 1]
-		var a_left := Vector2(-a.tangent.y, a.tangent.x)
-		var b_left := Vector2(-b.tangent.y, b.tangent.x)
-		var a_l := IsoMath.world_to_iso(Vector3(a.position.x + a_left.x * half, a.position.y + a_left.y * half, a.position.z))
-		var a_r := IsoMath.world_to_iso(Vector3(a.position.x - a_left.x * half, a.position.y - a_left.y * half, a.position.z))
-		var b_l := IsoMath.world_to_iso(Vector3(b.position.x + b_left.x * half, b.position.y + b_left.y * half, b.position.z))
-		var b_r := IsoMath.world_to_iso(Vector3(b.position.x - b_left.x * half, b.position.y - b_left.y * half, b.position.z))
-		var surface := Color(0.28, 0.29, 0.32)
-		if a.on_ramp or b.on_ramp:
-			surface = Color(0.46, 0.34, 0.18)
-		elif a.on_curve or b.on_curve:
-			surface = Color(0.32, 0.33, 0.38)
-		draw_colored_polygon(PackedVector2Array([a_l, a_r, b_r, b_l]), surface)
-		draw_line(a_l, b_l, Color(0.82, 0.18, 0.16), 2.0)
-		draw_line(a_r, b_r, Color(0.92, 0.92, 0.90), 2.0)
-
-
-func _draw_start_line() -> void:
-	var smp: TrackSample = track.sample(0.0)
-	var left := Vector2(-smp.tangent.y, smp.tangent.x)
-	var half: float = track.width * 0.5
-	var p_l := IsoMath.world_to_iso(Vector3(smp.position.x + left.x * half, smp.position.y + left.y * half, 0.02))
-	var p_r := IsoMath.world_to_iso(Vector3(smp.position.x - left.x * half, smp.position.y - left.y * half, 0.02))
-	draw_line(p_l, p_r, Color(0.95, 0.95, 0.2), 3.0)
-
-
-func _draw_ramp_markers() -> void:
-	for smp in _samples:
-		if not smp.on_ramp:
-			continue
-		if int(smp.s * 8.0) % 3 != 0:
-			continue
-		var iso: Vector2 = IsoMath.world_to_iso(smp.position + Vector3(0, 0, 0.02))
-		draw_circle(iso, 1.6, Color(0.95, 0.78, 0.28, 0.85))
+func point_under_bridge(iso: Vector2) -> bool:
+	if _occlusion.size() < 3:
+		return false
+	return Geometry2D.is_point_in_polygon(iso, _occlusion)

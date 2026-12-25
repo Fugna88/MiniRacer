@@ -4,7 +4,8 @@ extends Node2D
 ## The player never drives: Mini4WD races are observational.
 
 const COUNTDOWN_SEC: float = 3.0
-const PRESET_ORDER: Array[String] = ["bilanciata", "alta_velocita", "alta_stabilita"]
+const CAMERA_ZOOM_WIDE: float = 3.25
+const CAMERA_ZOOM_COMPACT: float = 2.85
 
 var catalog: Catalog
 var sim: RaceSim
@@ -14,7 +15,7 @@ var camera: Camera2D
 var world: Node2D
 var track_view: TrackView
 
-var player_preset: String = "bilanciata"
+var loadout: Dictionary = {}
 var race_seed: int = 20261225
 var countdown: float = COUNTDOWN_SEC
 var accum: float = 0.0
@@ -31,7 +32,8 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.11, 0.26, 0.16))
 	catalog = Catalog.new()
 	catalog.load_all()
-	track = catalog.build_track("loop_v01")
+	track = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
+	loadout = catalog.stock_loadout()
 	shadow_tex = SpriteFactory.make_shadow_texture()
 	_build_world()
 	_build_camera()
@@ -64,24 +66,16 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and event.keycode == KEY_R):
 		_start_race()
-	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_1:
-			_select_preset("bilanciata")
-		elif event.keycode == KEY_2:
-			_select_preset("alta_velocita")
-		elif event.keycode == KEY_3:
-			_select_preset("alta_stabilita")
 
 
 func _build_world() -> void:
 	world = Node2D.new()
 	world.name = "World"
-	world.y_sort_enabled = true
+	world.y_sort_enabled = false
 	add_child(world)
 
 	track_view = TrackView.new()
 	track_view.name = "TrackView"
-	track_view.z_index = -10
 	track_view.setup(track)
 	world.add_child(track_view)
 
@@ -90,25 +84,34 @@ func _build_camera() -> void:
 	camera = Camera2D.new()
 	camera.name = "RaceCamera"
 	camera.enabled = true
-	camera.position_smoothing_enabled = false
-	camera.zoom = Vector2(1.45, 1.45)
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 10.0
+	camera.zoom = Vector2(CAMERA_ZOOM_WIDE, CAMERA_ZOOM_WIDE)
 	add_child(camera)
 	camera.make_current()
+	get_viewport().size_changed.connect(_update_camera_zoom)
+	_update_camera_zoom()
+
+
+func _update_camera_zoom() -> void:
+	if camera == null:
+		return
+	var width: float = get_viewport().get_visible_rect().size.x
+	var z: float = CAMERA_ZOOM_COMPACT if width < 720.0 else CAMERA_ZOOM_WIDE
+	camera.zoom = Vector2(z, z)
 
 
 func _build_hud() -> void:
 	hud = RaceHud.new()
 	hud.name = "HUD"
-	hud.preset_selected.connect(_select_preset)
+	hud.loadout_changed.connect(_on_loadout_changed)
 	hud.restart_pressed.connect(_start_race)
 	add_child(hud)
-	hud.set_active_preset(player_preset)
+	hud.bind_catalog(catalog, loadout)
 
 
-func _select_preset(preset_id: String) -> void:
-	player_preset = preset_id
-	if hud != null:
-		hud.set_active_preset(player_preset)
+func _on_loadout_changed(new_loadout: Dictionary) -> void:
+	loadout = new_loadout.duplicate(true)
 	_start_race()
 
 
@@ -117,12 +120,9 @@ func _start_race() -> void:
 	config.track_id = track.id
 	config.seed = race_seed
 	config.player_index = 0
+	config.player_lane = track.player_lane
 	config.setups.clear()
-	config.setups.append(catalog.assemble_setup(player_preset))
-	for preset_id in PRESET_ORDER:
-		if preset_id == player_preset:
-			continue
-		config.setups.append(catalog.assemble_setup(preset_id))
+	config.setups.append(catalog.assemble_setup(loadout))
 
 	sim = RaceSim.new()
 	sim.start(config, track)
@@ -156,16 +156,14 @@ func _rebuild_car_views() -> void:
 		var shadow := Sprite2D.new()
 		shadow.texture = shadow_tex
 		shadow.centered = true
-		shadow.scale = Vector2(1.7, 1.7)
-		shadow.z_index = 0
+		shadow.scale = Vector2(1.85, 1.85)
 		world.add_child(shadow)
 		shadow_sprites.append(shadow)
 
 		var body := Sprite2D.new()
 		body.centered = true
 		body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		body.scale = Vector2(1.25, 1.25)
-		body.z_index = 1
+		body.scale = Vector2(1.45, 1.45)
 		world.add_child(body)
 		car_sprites.append(body)
 
@@ -184,28 +182,36 @@ func _render(alpha: float) -> void:
 		var pos_prev: Vector3 = prev.get("position", pos_now)
 		var pos: Vector3 = pos_prev.lerp(pos_now, alpha)
 		var heading: float = lerp_angle(float(prev.get("heading", 0.0)), float(now.get("heading", 0.0)), alpha)
+		var on_bridge: bool = bool(now.get("on_bridge", false)) or pos.z >= track.bridge_height * 0.45
+		var under: bool = (not on_bridge) and (
+			bool(now.get("on_underpass", false)) or track.is_under_bridge_xy(pos)
+		)
 
-		var ground := Vector3(pos.x, pos.y, 0.0)
-		var shadow_iso: Vector2 = IsoMath.world_to_iso(ground)
+		# Shadow stays on the driven surface: ground lane or bridge deck.
+		var surface := Vector3(pos.x, pos.y, pos.z)
+		var shadow_iso: Vector2 = IsoMath.world_to_iso(surface)
 		var car_iso: Vector2 = IsoMath.world_to_iso(pos)
+		var ground_iso: Vector2 = IsoMath.world_to_iso(Vector3(pos.x, pos.y, 0.0))
 		var height: float = pos.z
 		var shadow: Sprite2D = shadow_sprites[i]
-		shadow.position = shadow_iso
-		var shadow_scale: float = clampf(1.7 - height * 0.55, 1.05, 1.8)
+		shadow.position = shadow_iso + Vector2(0.0, 6.0)
+		var shadow_scale: float = clampf(1.85 - height * 0.12, 1.35, 1.9)
 		shadow.scale = Vector2(shadow_scale, shadow_scale)
-		shadow.modulate = Color(1, 1, 1, clampf(0.95 - height * 0.45, 0.35, 0.95))
+		shadow.modulate = Color(1, 1, 1, 0.9)
 
 		var body: Sprite2D = car_sprites[i]
 		body.position = car_iso
 		var frames: Array = car_frames[i]
 		var frame_idx: int = SpriteFactory.heading_to_frame(heading)
 		body.texture = frames[frame_idx]
-		body.z_index = 2 + int(IsoMath.depth_key(pos))
-		shadow.z_index = 1 + int(IsoMath.depth_key(ground))
+		var occ_point: Vector2 = ground_iso if under else car_iso
+		body.z_index = track_view.car_draw_z(occ_point, on_bridge, under)
+		shadow.z_index = track_view.shadow_draw_z(occ_point, on_bridge, under)
 		if bool(now.get("course_out", false)):
 			body.modulate = Color(1.0, 0.7, 0.7)
 		else:
 			body.modulate = Color.WHITE
+		shadow.modulate = Color(1, 1, 1, 0.9)
 
 
 func _follow_camera(delta: float) -> void:

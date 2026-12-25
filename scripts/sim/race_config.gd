@@ -4,10 +4,11 @@ extends RefCounted
 ## Serializable race start packet: track + seed + setups.
 ## Future multiplayer can exchange this payload and resimulate identically.
 
-var track_id: String = "loop_v01"
+var track_id: String = "circuito_4corsie"
 var seed: int = 1
 var setups: Array[CarSetup] = []
 var player_index: int = 0
+var player_lane: int = 1
 
 
 func to_dict() -> Dictionary:
@@ -18,15 +19,17 @@ func to_dict() -> Dictionary:
 		"track_id": track_id,
 		"seed": seed,
 		"player_index": player_index,
+		"player_lane": player_lane,
 		"setups": packed,
 	}
 
 
 static func from_dict(data: Dictionary) -> RaceConfig:
 	var config := RaceConfig.new()
-	config.track_id = str(data.get("track_id", "loop_v01"))
+	config.track_id = str(data.get("track_id", "circuito_4corsie"))
 	config.seed = int(data.get("seed", 1))
 	config.player_index = int(data.get("player_index", 0))
+	config.player_lane = int(data.get("player_lane", 1))
 	config.setups.clear()
 	var raw: Variant = data.get("setups", [])
 	if typeof(raw) == TYPE_ARRAY:

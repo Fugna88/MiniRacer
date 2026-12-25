@@ -1,0 +1,15 @@
+{
+  "id": "custom",
+  "nome": "Setup Officina",
+  "colore": "#d62828",
+  "parti": {
+    "motore": "stock",
+    "rapporti": "stock",
+    "trasmissione": "stock",
+    "gomme": "stock",
+    "telaio": "stock",
+    "rulli": "stock",
+    "batteria": "stock",
+    "aero": "stock"
+  }
+}
