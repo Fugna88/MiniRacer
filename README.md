@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 7** di un gioco di corse in stile Mini4WD: menu pre-gara **Scegli Auto → Scegli Pista → Officina / Gara**, poi gara osservabile a **4 macchine** su **ovale puro a 4 corsie**, con cambio corsia a ponte, dossi, parabolica sopraelevata, salti selettivi, settori, officina e **Tipo Telaio**. Grafica 2D pixel-art isometrica, sprite 16 direzioni, fondali seamless, minimappa top-down e audio DMG-01.
+Prototipo **Blocks 7–9** di un gioco di corse in stile Mini4WD: **Menu Hub** con Officina, Selezione Auto, Seleziona Pista e Gara, poi corsa osservabile a **4 macchine**. Grafica 2D pixel-art isometrica, sprite 16 direzioni, fondali, prop, mappa città, audio DMG-01 e Auto-Setup.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 
@@ -25,6 +25,7 @@ Verifica headless (se Godot è nel `PATH`):
 
 ```bash
 godot --headless --path . -s res://tests/run_headless.gd
+godot --headless --path . --script res://tools/auto_setup_runner.gd -- --track=circuito_4corsie --iterations=20
 ```
 
 ## Gioca nel browser
@@ -49,17 +50,19 @@ Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 
 ## Controlli
 
-All'avvio si apre il flusso pre-gara in italiano:
+All'avvio si apre il **Menu Hub** in italiano:
 
-1. **Scegli Auto**: 9 vetture HD (solo in questo menu). Ogni modello preimposta un **Tipo Telaio**, ancora modificabile in officina.
-2. **Scegli Pista**: 4 circuiti giocabili — **Ovale Mini4WD — Blocco 5**, **Pista 01 — Facile**, **Pista 02 — Media**, **Pista 03 — Difficile**.
-3. **Officina / Gara**: configuratore e simulatore esistenti. **Cambia Auto/Pista** (o **Menu** in verticale) torna alla selezione.
+1. **Officina**: garage con `bg_garage_workshop.png`, Tipo Telaio e 8 categorie di upgrade.
+2. **Selezione Auto**: hobby shop con le 9 vetture HD.
+3. **Seleziona Pista**: mappa città con 4 pin (Garage, Soggiorno, Campo da basket, Scuola).
+4. **Gara**: avvia subito la corsa con auto e pista correnti.
+5. **Auto-Setup**: benchmark di più setup sulla pista scelta, tabella del migliore e applicazione in un click.
 
 La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara ogni vettura usa lo sprite isometrico 16 direzioni del proprio modello; le foto HD restano nel menu.
 
 - Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
 - Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait), anche nei menu
-- Pulsante **Cambia Auto/Pista**: torna a Scegli Auto / Scegli Pista
+- Pulsante **Cambia Auto/Pista**: torna al Menu Hub
 - Pulsante **Audio: On / Off**: mute di BGM e SFX, disponibile nei menu e in gara, layout orizzontale e verticale
 - **Tipo Telaio**: Posteriore RWD, Posteriore 4WD, Anteriore FWD, Anteriore 4WD
 - Per ciascuna delle 8 categorie: `Stock / V1 / V2 / V3 / Estrema`
@@ -82,6 +85,8 @@ assets/cars/minimap/   9 sheet top-down 16 dir per la minimappa
 assets/backgrounds/    4 fondali isometrici 2:1 seamless 512×512, uno per circuito
 assets/backgrounds/props/ 16 prop isometrici fuori pista (garage, soggiorno, basket, scuola)
 assets/audio/          Pacchetto DMG-01: BGM menu/gara/risultati/overworld e SFX
+assets/menu_hub/       Sfondi hub/officina/shop, mappa città e 4 pin
+tools/auto_setup_runner.gd  Runner headless JSON per benchmark Auto-Setup
 scripts/sim/           Simulazione deterministica (niente SceneTree)
 scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk, Tipo Telaio, auto e piste
 scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina, menu selezione, audio
@@ -187,4 +192,4 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 
 ## Note
 
-Questo è il Block 7: sprite 16 direzioni in pista e minimappa, fondali isometrici 2:1, prop fuori pista per i 4 circuiti e pacchetto audio DMG-01 sul layer di presentazione. La simulazione resta quella del Block 5/6. Garage persistente, negozi, storia (`overworld_dmg.ogg` già in `assets/audio/`) e netcode restano per i blocchi successivi.
+Questo è il blocco 7–9: sprite e audio, Menu Hub con mappa città e officina, Auto-Setup in UI e runner headless JSON. La simulazione resta quella del Block 5/6. Storia e netcode restano per i blocchi successivi.

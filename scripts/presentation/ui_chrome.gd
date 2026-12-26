@@ -150,6 +150,27 @@ static func toggle_audio() -> void:
 		audio.call("toggle_muted")
 
 
+static func cover_rect(view_size: Vector2, tex_size: Vector2) -> Rect2:
+	if view_size.x <= 1.0 or view_size.y <= 1.0 or tex_size.x <= 1.0 or tex_size.y <= 1.0:
+		return Rect2(Vector2.ZERO, view_size)
+	var scale: float = maxf(view_size.x / tex_size.x, view_size.y / tex_size.y)
+	var drawn: Vector2 = tex_size * scale
+	var origin: Vector2 = (view_size - drawn) * 0.5
+	return Rect2(origin, drawn)
+
+
+static func make_cover_background(path: String) -> TextureRect:
+	var bg := TextureRect.new()
+	bg.name = "CoverBackground"
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.texture = load_menu_texture(path)
+	return bg
+
+
 static func load_menu_texture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null

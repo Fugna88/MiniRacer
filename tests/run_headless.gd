@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless verification for MiniRacer Block 7.
+## Headless verification for MiniRacer Blocks 7-9.
 ## Run: godot --headless --path . -s res://tests/run_headless.gd
 
 var _failures: int = 0
@@ -35,6 +35,8 @@ func _run_all() -> void:
 	_check_all_playable_tracks()
 	_check_selection_menus()
 	_check_block7_assets_and_presentation()
+	_check_block8_hub_and_assets()
+	_check_block9_auto_setup()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -1068,8 +1070,8 @@ func _check_selection_menus() -> void:
 		cars.queue_free()
 		return
 	var title: Label = cars.find_child("Title", true, false) as Label
-	if title == null or title.text != "Scegli Auto":
-		_fail("car select should be titled Scegli Auto")
+	if title == null or title.text != "Selezione Auto":
+		_fail("car select should be titled Selezione Auto")
 		cars.queue_free()
 		return
 	var card_count := 0
@@ -1095,45 +1097,40 @@ func _check_selection_menus() -> void:
 		return
 	cars.queue_free()
 
-	var tracks := TrackSelectMenu.new()
+	var tracks := CityMapMenu.new()
 	root.add_child(tracks)
 	tracks.bind_catalog(catalog, catalog.default_track_id)
 	tracks.set_layout_vertical(false)
 	var track_title: Label = tracks.find_child("Title", true, false) as Label
-	if track_title == null or track_title.text != "Scegli Pista":
-		_fail("track select should be titled Scegli Pista")
+	if track_title == null or track_title.text != "Seleziona Pista":
+		_fail("city map should be titled Seleziona Pista")
 		tracks.queue_free()
 		return
 	for track_id in ["circuito_4corsie", "pista_01_facile", "pista_02_media", "pista_03_difficile"]:
-		if tracks.find_child("TrackCard_%s" % track_id, true, false) == null:
-			_fail("track select missing card %s" % track_id)
+		if tracks.find_child("Pin_%s" % track_id, true, false) == null:
+			_fail("city map missing pin %s" % track_id)
 			tracks.queue_free()
 			return
-	var facile: PanelContainer = tracks.find_child("TrackCard_pista_01_facile", true, false) as PanelContainer
-	if facile == null:
-		_fail("Facile track card missing")
-		tracks.queue_free()
-		return
-	var badge: Label = facile.find_child("TrackBadge", true, false) as Label
-	if badge == null or badge.text != "Facile":
-		_fail("Pista 01 should show the Facile badge")
+	var garage_anchor: Vector2 = tracks.pin_anchor("circuito_4corsie")
+	if absf(garage_anchor.x - 0.205) > 0.0001 or absf(garage_anchor.y - 0.640) > 0.0001:
+		_fail("garage pin should sit at 20.5%%, 64.0%%")
 		tracks.queue_free()
 		return
 	tracks.set_layout_vertical(true)
 	if not tracks.is_vertical_layout():
-		_fail("track select should enter vertical layout")
+		_fail("city map should enter vertical layout")
 		tracks.queue_free()
 		return
 	var confirm: Button = tracks.find_child("ConfirmTrack", true, false) as Button
-	if confirm == null or confirm.text != "Officina / Gara":
-		_fail("track select should continue to Officina / Gara")
+	if confirm == null or confirm.text != "Usa questa pista":
+		_fail("city map should confirm the selected track")
 		tracks.queue_free()
 		return
 	if tracks.find_child("AudioToggle", true, false) == null:
-		_fail("track select should expose an Audio On/Off toggle")
+		_fail("city map should expose an Audio On/Off toggle")
 		tracks.queue_free()
 		return
-	_ok("Italian car/track selection menus, 9 cars, 4 playable tracks, dual layout")
+	_ok("Italian hobby shop and city map, 9 cars, 4 playable tracks, dual layout")
 	tracks.queue_free()
 
 
@@ -1318,3 +1315,139 @@ func _check_block7_assets_and_presentation() -> void:
 		_fail("expected 16 prop textures, got %d" % prop_files)
 		return
 	_ok("16 isometric off-track props load and sit outside all 4 circuits")
+
+
+func _check_block8_hub_and_assets() -> void:
+	var files: Array[Dictionary] = [
+		{"path": "res://assets/menu_hub/bg_main_menu.png", "size": Vector2i(640, 360)},
+		{"path": "res://assets/menu_hub/bg_garage_workshop.png", "size": Vector2i(640, 360)},
+		{"path": "res://assets/menu_hub/bg_hobby_shop.png", "size": Vector2i(640, 360)},
+		{"path": "res://assets/menu_hub/map_city.png", "size": Vector2i(640, 360)},
+		{"path": "res://assets/menu_hub/pin_garage.png", "size": Vector2i(48, 48)},
+		{"path": "res://assets/menu_hub/pin_soggiorno.png", "size": Vector2i(48, 48)},
+		{"path": "res://assets/menu_hub/pin_basket.png", "size": Vector2i(48, 48)},
+		{"path": "res://assets/menu_hub/pin_scuola.png", "size": Vector2i(48, 48)},
+	]
+	for spec in files:
+		var path: String = str(spec["path"])
+		if not FileAccess.file_exists(path):
+			_fail("missing menu hub asset %s" % path)
+			return
+		var got: Vector2i = _png_size(path)
+		if got != spec["size"]:
+			_fail("%s should be %s, got %s" % [path, spec["size"], got])
+			return
+	_ok("8 menu hub backgrounds and pins match 640x360 / 48x48")
+
+	var catalog := _catalog()
+	var hub := MenuHub.new()
+	root.add_child(hub)
+	hub.bind_state(catalog, catalog.default_car_id, catalog.default_track_id, false)
+	for button_name in ["WorkshopButton", "CarsButton", "TracksButton", "RaceButton", "AutoSetupToggle"]:
+		if hub.find_child(button_name, true, false) == null:
+			_fail("menu hub missing %s" % button_name)
+			hub.queue_free()
+			return
+	var race_btn: Button = hub.find_child("RaceButton", true, false) as Button
+	var cars_btn: Button = hub.find_child("CarsButton", true, false) as Button
+	var tracks_btn: Button = hub.find_child("TracksButton", true, false) as Button
+	var workshop_btn: Button = hub.find_child("WorkshopButton", true, false) as Button
+	if workshop_btn == null or workshop_btn.text != "Officina":
+		_fail("hub Officina button missing")
+		hub.queue_free()
+		return
+	if cars_btn == null or cars_btn.text != "Selezione Auto":
+		_fail("hub Selezione Auto button missing")
+		hub.queue_free()
+		return
+	if tracks_btn == null or tracks_btn.text != "Seleziona Pista":
+		_fail("hub Seleziona Pista button missing")
+		hub.queue_free()
+		return
+	if race_btn == null or race_btn.text != "Gara":
+		_fail("hub Gara button missing")
+		hub.queue_free()
+		return
+	hub.set_layout_vertical(true)
+	if not hub.is_vertical_layout():
+		_fail("menu hub should enter vertical layout")
+		hub.queue_free()
+		return
+	_ok("Main Menu Hub exposes Officina, Selezione Auto, Seleziona Pista, Gara and Auto-Setup")
+	hub.queue_free()
+
+	var workshop := WorkshopMenu.new()
+	root.add_child(workshop)
+	workshop.bind_catalog(catalog, catalog.stock_loadout())
+	if workshop.find_child("Title", true, false) == null:
+		_fail("workshop title missing")
+		workshop.queue_free()
+		return
+	var title: Label = workshop.find_child("Title", true, false) as Label
+	if title == null or title.text != "Officina":
+		_fail("workshop should be titled Officina")
+		workshop.queue_free()
+		return
+	if workshop.find_child("LayoutSelector", true, false) == null:
+		_fail("workshop should expose Tipo Telaio")
+		workshop.queue_free()
+		return
+	_ok("Officina workshop loads garage configurator")
+	workshop.queue_free()
+
+
+func _check_block9_auto_setup() -> void:
+	var catalog := _catalog()
+	var report: Dictionary = AutoSetup.run_benchmark(catalog, "circuito_4corsie", 4, 21)
+	var rows: Array = report.get("setups_tested", [])
+	if rows.size() != 4:
+		_fail("auto-setup should evaluate 4 setups, got %d" % rows.size())
+		return
+	var best: Dictionary = report.get("optimal_setup", {})
+	if best.is_empty() or str(best.get("id", "")).is_empty():
+		_fail("auto-setup should pick an optimal setup")
+		return
+	_ok("Auto-Setup benchmark scored %d setups, best=%s" % [rows.size(), str(best.get("id", ""))])
+
+	var output: Array = []
+	var exe: String = OS.get_executable_path()
+	var project_path: String = ProjectSettings.globalize_path("res://")
+	var args: PackedStringArray = PackedStringArray([
+		"--headless",
+		"--path", project_path,
+		"--script", "res://tools/auto_setup_runner.gd",
+		"--",
+		"--track=circuito_4corsie",
+		"--iterations=4",
+	])
+	var code: int = OS.execute(exe, args, output, true)
+	if code != 0:
+		_fail("auto_setup_runner exited %d: %s" % [code, str(output)])
+		return
+	var json_line := ""
+	for line in output:
+		var text: String = str(line).strip_edges()
+		if text.begins_with("{") and text.ends_with("}"):
+			json_line = text
+	if json_line.is_empty():
+		# OS.execute may join stdout into one string.
+		var joined: String = "\n".join(PackedStringArray(output))
+		var start: int = joined.find("{")
+		var end: int = joined.rfind("}")
+		if start >= 0 and end > start:
+			json_line = joined.substr(start, end - start + 1)
+	var parsed: Variant = JSON.parse_string(json_line)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		_fail("auto_setup_runner should print JSON, got %s" % str(output))
+		return
+	var payload: Dictionary = parsed
+	if str(payload.get("track_id", "")) != "circuito_4corsie":
+		_fail("runner track_id mismatch")
+		return
+	if int(payload.get("iterations", 0)) != 4:
+		_fail("runner should honor --iterations=4")
+		return
+	if typeof(payload.get("optimal_setup", {})) != TYPE_DICTIONARY:
+		_fail("runner JSON missing optimal_setup")
+		return
+	_ok("headless auto_setup_runner printed JSON for 4 oval setups")
