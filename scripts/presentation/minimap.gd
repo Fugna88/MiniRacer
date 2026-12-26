@@ -1,20 +1,21 @@
 class_name RaceMinimap
 extends Control
 
-## Compact overhead map: static track texture plus a live car-color dot.
+## Compact overhead map: static track texture plus live car-color dots.
 
 const MAP_W: int = 148
 const MAP_H: int = 148
 const PAD: float = 10.0
+const MAX_DOTS: int = 4
 
 var track: RaceTrack
 var _bg: TextureRect
-var _dot: ColorRect
+var _dots: Array[ColorRect] = []
 var _car_color: Color = Color(0.84, 0.16, 0.16)
 var _min_xy: Vector2 = Vector2.ZERO
 var _span: Vector2 = Vector2.ONE
 var _built: bool = false
-var _last_dot: Vector2 = Vector2(-999, -999)
+var _last_dots: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -29,12 +30,8 @@ func _ready() -> void:
 	_bg.stretch_mode = TextureRect.STRETCH_SCALE
 	_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_bg)
-	_dot = ColorRect.new()
-	_dot.name = "CarDot"
-	_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dot.size = Vector2(8, 8)
-	_dot.color = _car_color
-	add_child(_dot)
+	_ensure_dots(1)
+	_dots[0].color = _car_color
 
 
 func setup(p_track: RaceTrack) -> void:
@@ -45,21 +42,37 @@ func setup(p_track: RaceTrack) -> void:
 
 func set_car_color(color: Color) -> void:
 	_car_color = color
-	if _dot != null:
-		_dot.color = color
+	_ensure_dots(1)
+	if not _dots.is_empty():
+		_dots[0].color = color
 
 
 func set_car_world(pos: Vector3) -> void:
-	if not _built or _dot == null:
+	set_cars([{"position": pos, "color_hex": _car_color.to_html(false)}])
+
+
+func set_cars(cars: Array) -> void:
+	if not _built:
 		return
-	var p: Vector2 = _world_to_map(Vector2(pos.x, pos.y))
+	_ensure_dots(maxi(cars.size(), 1))
 	var sx: float = size.x / float(MAP_W) if size.x > 1.0 else 1.0
 	var sy: float = size.y / float(MAP_H) if size.y > 1.0 else 1.0
-	p = Vector2(p.x * sx, p.y * sy)
-	if p.distance_squared_to(_last_dot) < 0.20:
-		return
-	_last_dot = p
-	_dot.position = p - _dot.size * 0.5
+	for i in _dots.size():
+		var dot: ColorRect = _dots[i]
+		if i >= cars.size():
+			dot.visible = false
+			continue
+		var car: Dictionary = cars[i]
+		dot.visible = true
+		dot.color = Color.html(str(car.get("color_hex", "#ffffff")))
+		var pos: Vector3 = car.get("position", Vector3.ZERO)
+		var p: Vector2 = _world_to_map(Vector2(pos.x, pos.y))
+		p = Vector2(p.x * sx, p.y * sy)
+		if i < _last_dots.size() and p.distance_squared_to(_last_dots[i]) < 0.20:
+			continue
+		if i < _last_dots.size():
+			_last_dots[i] = p
+		dot.position = p - dot.size * 0.5
 
 
 func apply_metrics(side: float) -> void:
@@ -68,7 +81,35 @@ func apply_metrics(side: float) -> void:
 	if _bg != null:
 		_bg.position = Vector2.ZERO
 		_bg.size = Vector2(side, side)
-	_last_dot = Vector2(-999, -999)
+	for i in _last_dots.size():
+		_last_dots[i] = Vector2(-999, -999)
+	var scale: float = side / float(MAP_W)
+	for i in _dots.size():
+		var side_dot: float = (9.0 if i == 0 else 7.0) * maxf(scale, 0.85)
+		_dots[i].size = Vector2(side_dot, side_dot)
+
+
+func dot_count() -> int:
+	var n := 0
+	for dot in _dots:
+		if dot.visible:
+			n += 1
+	return n
+
+
+func _ensure_dots(count: int) -> void:
+	var want: int = clampi(count, 1, MAX_DOTS)
+	while _dots.size() < want:
+		var dot := ColorRect.new()
+		dot.name = "CarDot%d" % _dots.size()
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dot.size = Vector2(8, 8)
+		dot.color = _car_color
+		add_child(dot)
+		_dots.append(dot)
+		_last_dots.append(Vector2(-999, -999))
+	for i in _dots.size():
+		_dots[i].visible = i < want
 
 
 func _bake_background() -> void:

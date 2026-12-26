@@ -8,6 +8,8 @@ signal layout_changed(vertical: bool)
 enum LayoutMode { HORIZONTAL, VERTICAL }
 
 var _lap: Label
+var _sector: Label
+var _pos: Label
 var _speed: Label
 var _time: Label
 var _status: Label
@@ -40,6 +42,8 @@ var _layout_locked: bool = false
 var _minimap: RaceMinimap
 var _bottom: PanelContainer
 var _last_lap_text: String = ""
+var _last_sector_text: String = ""
+var _last_pos_text: String = ""
 var _last_speed_text: String = ""
 var _last_time_text: String = ""
 var _last_status_text: String = ""
@@ -102,7 +106,13 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 	var lap_shown: int = mini(int(car.get("lap", 0)) + (0 if bool(car.get("finished", false)) else 1), laps_total)
 	if bool(car.get("finished", false)):
 		lap_shown = laps_total
+	var sectors_total: int = int(snap.get("sectors_per_lap", 4))
+	var sector_shown: int = clampi(int(car.get("sector", 1)), 1, sectors_total)
+	var race_pos: int = int(car.get("race_pos", 1))
+	var field: int = maxi(cars.size(), 1)
 	_set_label(_lap, "Giro %d/%d" % [lap_shown, laps_total], "_last_lap_text")
+	_set_label(_sector, "Settore %d/%d" % [sector_shown, sectors_total], "_last_sector_text")
+	_set_label(_pos, "Pos: %d° / %d" % [race_pos, field], "_last_pos_text")
 	_set_label(_speed, "Velocità %.1f" % float(car.get("speed", 0.0)), "_last_speed_text")
 	_set_label(_time, "Tempo %.2fs" % float(snap.get("time", 0.0)), "_last_time_text")
 	var battery: float = float(car.get("battery", 1.0)) * 100.0
@@ -119,14 +129,23 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 		status_text = "VIA TRA %d" % int(ceil(countdown))
 		status_color = Color(1.0, 0.92, 0.35)
 	elif bool(car.get("course_out", false)):
-		status_text = "FUORI PISTA"
+		status_text = "FUORI PISTA  %.1fs" % maxf(float(car.get("course_out_timer", 0.0)), 0.0)
 		status_color = Color(1.0, 0.35, 0.28)
 	elif bool(car.get("finished", false)):
 		status_text = "ARRIVO  %.2fs" % float(car.get("finish_time", 0.0))
 		status_color = Color(0.55, 1.0, 0.55)
+	elif bool(car.get("airborne", false)):
+		status_text = "SALTO"
+		status_color = Color(0.55, 0.85, 1.0)
+	elif bool(car.get("landing", false)):
+		status_text = "ATTERRAGGIO"
+		status_color = Color(1.0, 0.82, 0.35)
 	elif bool(car.get("on_underpass", false)):
 		status_text = "SOTTOPASSO"
 		status_color = Color(0.75, 0.85, 1.0)
+	elif bool(car.get("on_lane_changer", false)):
+		status_text = "CAMBIO CORSIA"
+		status_color = Color(0.75, 0.9, 1.0)
 	elif bool(car.get("on_bridge", false)):
 		status_text = "PONTE"
 		status_color = Color(0.95, 0.9, 0.55)
@@ -137,8 +156,8 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 		_status.text = status_text
 		_status.modulate = status_color
 		_last_status_text = status_text
-	var pos: Vector3 = car.get("position", Vector3.ZERO)
-	update_minimap(pos)
+	if _minimap != null:
+		_minimap.set_cars(cars)
 
 
 func _set_label(label: Label, text: String, last_prop: String) -> void:
@@ -161,20 +180,24 @@ func _build() -> void:
 	_top.add_child(top_box)
 
 	_title = Label.new()
-	_title.text = "MiniRacer  ·  Block 3"
+	_title.text = "MiniRacer  ·  Block 4"
 	_title.add_theme_font_size_override("font_size", 20)
 	top_box.add_child(_title)
 
 	_metrics_row = GridContainer.new()
-	_metrics_row.columns = 4
+	_metrics_row.columns = 3
 	_metrics_row.add_theme_constant_override("h_separation", 12)
 	_metrics_row.add_theme_constant_override("v_separation", 4)
 	top_box.add_child(_metrics_row)
 	_lap = _make_label("Giro 1/3")
+	_sector = _make_label("Settore 1/4")
+	_pos = _make_label("Pos: 1° / 4")
 	_speed = _make_label("Velocità 0.0")
 	_time = _make_label("Tempo 0.00s")
 	_status = _make_label("IN GARA")
 	_metrics_row.add_child(_lap)
+	_metrics_row.add_child(_sector)
+	_metrics_row.add_child(_pos)
 	_metrics_row.add_child(_speed)
 	_metrics_row.add_child(_time)
 	_metrics_row.add_child(_status)
@@ -443,7 +466,7 @@ func _apply_ui_scale() -> void:
 			_hint.text = "Scegli Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
 	if _stats != null:
 		_stats.add_theme_font_size_override("font_size", int(round(13.0 * s)))
-	for label in [_lap, _speed, _time, _status, _battery_caption, _stability_caption]:
+	for label in [_lap, _sector, _pos, _speed, _time, _status, _battery_caption, _stability_caption]:
 		if label != null:
 			label.add_theme_font_size_override("font_size", int(round(16.0 * s)))
 	if _battery_caption != null:
@@ -509,8 +532,8 @@ func _on_resize() -> void:
 		_top.custom_minimum_size = Vector2(size.x - margin * 2.0, 0.0)
 		_metrics_row.columns = 1
 	else:
-		_top.custom_minimum_size = Vector2(minf(560.0 * _ui_scale, size.x - margin * 2.0), 0.0)
-		_metrics_row.columns = 4
+		_top.custom_minimum_size = Vector2(minf(640.0 * _ui_scale, size.x - margin * 2.0), 0.0)
+		_metrics_row.columns = 3
 	_top.reset_size()
 
 	var bottom_h: float = (168.0 if vertical else 60.0) * _ui_scale

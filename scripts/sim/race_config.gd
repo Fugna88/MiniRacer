@@ -9,6 +9,7 @@ var seed: int = 1
 var setups: Array[CarSetup] = []
 var player_index: int = 0
 var player_lane: int = 1
+var lanes: Array[int] = []
 
 
 func to_dict() -> Dictionary:
@@ -20,6 +21,7 @@ func to_dict() -> Dictionary:
 		"seed": seed,
 		"player_index": player_index,
 		"player_lane": player_lane,
+		"lanes": lanes.duplicate(),
 		"setups": packed,
 	}
 
@@ -31,9 +33,14 @@ static func from_dict(data: Dictionary) -> RaceConfig:
 	config.player_index = int(data.get("player_index", 0))
 	config.player_lane = int(data.get("player_lane", 1))
 	config.setups.clear()
+	config.lanes.clear()
 	var raw: Variant = data.get("setups", [])
 	if typeof(raw) == TYPE_ARRAY:
 		for item in raw:
 			if typeof(item) == TYPE_DICTIONARY:
 				config.setups.append(CarSetup.from_dict(item))
+	var raw_lanes: Variant = data.get("lanes", [])
+	if typeof(raw_lanes) == TYPE_ARRAY:
+		for item in raw_lanes:
+			config.lanes.append(int(item))
 	return config

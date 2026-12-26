@@ -7,6 +7,8 @@ const COUNTDOWN_SEC: float = 3.0
 const CAMERA_ZOOM_WIDE: float = 4.85
 const CAMERA_ZOOM_COMPACT: float = 4.35
 const CAMERA_ZOOM_VERTICAL: float = 4.55
+const AI_COLORS: Array[String] = ["#1d4ed8", "#16a34a", "#eab308"]
+const AI_NAMES: Array[String] = ["Blu", "Verde", "Gialla"]
 
 var catalog: Catalog
 var sim: RaceSim
@@ -18,6 +20,7 @@ var track_view: TrackView
 
 var loadout: Dictionary = {}
 var race_seed: int = 20261225
+var _race_index: int = 0
 var countdown: float = COUNTDOWN_SEC
 var accum: float = 0.0
 var prev_snap: Dictionary = {}
@@ -146,13 +149,35 @@ func _on_loadout_changed(new_loadout: Dictionary) -> void:
 
 
 func _start_race() -> void:
+	var seed_now: int = race_seed + _race_index
+	_race_index += 1
 	var config := RaceConfig.new()
 	config.track_id = track.id
-	config.seed = race_seed
+	config.seed = seed_now
 	config.player_index = 0
 	config.player_lane = track.player_lane
 	config.setups.clear()
-	config.setups.append(catalog.assemble_setup(loadout))
+	config.lanes.clear()
+	var player_setup: CarSetup = catalog.assemble_setup(loadout)
+	player_setup.id = "player"
+	player_setup.display_name = "Giocatore"
+	config.setups.append(player_setup)
+	config.lanes.append(track.player_lane)
+
+	var ai_rng := SeededRng.new(seed_now ^ 0x51F2A11)
+	var next_lane: int = 0
+	for i in AI_COLORS.size():
+		while next_lane == track.player_lane or config.lanes.has(next_lane):
+			next_lane += 1
+		var ai_setup: CarSetup = catalog.assemble_ai_setup(
+			ai_rng,
+			AI_COLORS[i],
+			AI_NAMES[i],
+			"ai_%d" % i
+		)
+		config.setups.append(ai_setup)
+		config.lanes.append(next_lane)
+		next_lane += 1
 
 	sim = RaceSim.new()
 	sim.start(config, track)
@@ -216,6 +241,12 @@ func _render(alpha: float) -> void:
 		var pos_prev: Vector3 = prev.get("position", pos_now)
 		var pos: Vector3 = pos_prev.lerp(pos_now, alpha)
 		var heading: float = lerp_angle(float(prev.get("heading", 0.0)), float(now.get("heading", 0.0)), alpha)
+		var airborne_now: bool = bool(now.get("airborne", false))
+		var surface_now: float = float(now.get("surface_z", pos.z))
+		if airborne_now:
+			# Keep a readable hop even when the physical gap is only a few iso pixels.
+			var gap_now: float = maxf(pos.z - surface_now, 0.0)
+			pos.z = surface_now + maxf(gap_now * 2.6, 0.20)
 		var elevated: bool = (
 			bool(now.get("on_bridge", false))
 			or bool(now.get("on_ramp", false))
@@ -227,14 +258,22 @@ func _render(alpha: float) -> void:
 			or track_view.point_under_bridge(IsoMath.world_to_iso(Vector3(pos.x, pos.y, 0.0)))
 		)
 
-		var shadow_iso: Vector2 = IsoMath.world_to_iso(Vector3(pos.x, pos.y, pos.z))
+		var airborne: bool = airborne_now
+		var surface_z: float = surface_now
+		if airborne:
+			surface_z = lerpf(float(prev.get("surface_z", surface_z)), surface_z, alpha)
+			elevated = elevated or pos.z >= 0.08
+			under = false
+		var shadow_iso: Vector2 = IsoMath.world_to_iso(Vector3(pos.x, pos.y, surface_z if airborne else pos.z))
 		var car_iso: Vector2 = IsoMath.world_to_iso(pos)
 		var ground_iso: Vector2 = IsoMath.world_to_iso(Vector3(pos.x, pos.y, 0.0))
 		var height: float = pos.z
+		var air_gap: float = maxf(pos.z - surface_z, 0.0) if airborne else 0.0
 		var shadow: Sprite2D = shadow_sprites[i]
 		shadow.position = shadow_iso + Vector2(0.0, 4.0 * _car_scale)
-		var shadow_scale: float = _car_scale * clampf(1.15 - height * 0.08, 0.92, 1.18)
+		var shadow_scale: float = _car_scale * clampf(1.15 - height * 0.08 - air_gap * 0.55, 0.72, 1.18)
 		shadow.scale = Vector2(shadow_scale, shadow_scale)
+		shadow.modulate = Color(1, 1, 1, 0.55 if airborne else 1.0)
 
 		var body: Sprite2D = car_sprites[i]
 		body.position = car_iso
@@ -244,15 +283,18 @@ func _render(alpha: float) -> void:
 			body.texture = frames[frame_idx]
 			_car_frame_idx[i] = frame_idx
 		var occ_point: Vector2 = ground_iso if under else car_iso
-		body.z_index = track_view.car_draw_z(occ_point, elevated, under)
+		body.z_index = track_view.car_draw_z(occ_point, elevated or airborne, under)
 		shadow.z_index = track_view.shadow_draw_z(occ_point, elevated, under)
 		if bool(now.get("course_out", false)):
-			body.modulate = Color(1.0, 0.7, 0.7)
+			var flash_on: bool = int(Time.get_ticks_msec() / 90) % 2 == 0
+			body.modulate = Color(1.0, 0.35, 0.28) if flash_on else Color(1.0, 0.92, 0.55)
+		elif airborne:
+			body.modulate = Color(0.92, 0.97, 1.0)
 		else:
 			body.modulate = Color.WHITE
 		if i == 0:
 			_follow_iso = car_iso
-			track_view.update_occlusion(ground_iso, elevated)
+			track_view.update_occlusion(ground_iso, elevated or airborne)
 
 
 func _follow_camera(delta: float) -> void:
