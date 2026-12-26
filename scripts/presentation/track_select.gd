@@ -25,6 +25,10 @@ var _cards: Dictionary = {}
 var _layout_locked: bool = false
 var _vertical: bool = false
 var _ui_scale: float = 1.0
+var _press_track_id: String = ""
+var _press_global: Vector2 = Vector2.ZERO
+var _press_scroll_y: float = 0.0
+var _press_dragged: bool = false
 
 
 func _ready() -> void:
@@ -183,7 +187,7 @@ func _make_card(entry: Dictionary) -> PanelContainer:
 	var playable: bool = bool(entry.get("giocabile", false))
 	var card := PanelContainer.new()
 	card.name = "TrackCard_%s" % track_id
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.add_theme_stylebox_override("panel", UiChrome.panel_style(track_id == selected_track_id, not playable))
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -238,14 +242,53 @@ func _make_card(entry: Dictionary) -> PanelContainer:
 
 
 func _on_card_input(track_id: String, event: InputEvent) -> void:
+	# Godot 4 Web emulates mouse from touch. Handle mouse only so tap tracking
+	# stays in one global viewport coordinate space.
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
-		if mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
-			_select_track(track_id)
-	elif event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		if touch.pressed:
-			_select_track(track_id)
+		if mouse.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mouse.pressed:
+			_begin_press(track_id, mouse.global_position)
+		else:
+			_end_press(track_id, mouse.global_position)
+	elif event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if _press_track_id == track_id and (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_track_press(motion.global_position)
+
+
+func _tap_slop_px() -> float:
+	return maxf(28.0, 28.0 * _ui_scale)
+
+
+func _scroll_slop_px() -> float:
+	return maxf(18.0, 18.0 * _ui_scale)
+
+
+func _begin_press(track_id: String, global_pos: Vector2) -> void:
+	_press_track_id = track_id
+	_press_global = global_pos
+	_press_scroll_y = float(_scroll.scroll_vertical) if _scroll != null else 0.0
+	_press_dragged = false
+
+
+func _track_press(global_pos: Vector2) -> void:
+	if _press_track_id.is_empty():
+		return
+	if _press_global.distance_to(global_pos) > _tap_slop_px():
+		_press_dragged = true
+	if _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > _scroll_slop_px():
+		_press_dragged = true
+
+
+func _end_press(track_id: String, global_pos: Vector2) -> void:
+	_track_press(global_pos)
+	var scrolled: bool = _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > _scroll_slop_px()
+	if _press_track_id == track_id and not _press_dragged and not scrolled:
+		_select_track(track_id)
+	_press_track_id = ""
+	_press_dragged = false
 
 
 func _select_track(track_id: String) -> void:

@@ -1107,6 +1107,43 @@ func _check_selection_menus() -> void:
 		_fail("car select should send the player to Officina")
 		cars.queue_free()
 		return
+	cars.bind_catalog(catalog, "")
+	vai_officina = cars.find_child("ConfirmCar", true, false) as Button
+	if vai_officina == null or not vai_officina.disabled:
+		_fail("VAI IN OFFICINA should stay disabled until a car is tapped")
+		cars.queue_free()
+		return
+	var tap_card: Control = cars.find_child("CarCard_%s" % catalog.default_car_id, true, false) as Control
+	if tap_card == null:
+		_fail("car select missing default card for tap check")
+		cars.queue_free()
+		return
+	var tap_pos: Vector2 = tap_card.get_global_rect().get_center()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = tap_card.get_local_mouse_position()
+	press.global_position = tap_pos
+	cars.call("_on_card_input", catalog.default_car_id, press)
+	var mixed_touch := InputEventScreenTouch.new()
+	mixed_touch.pressed = true
+	mixed_touch.position = Vector2(8.0, 8.0)
+	cars.call("_on_card_input", catalog.default_car_id, mixed_touch)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = tap_card.get_local_mouse_position()
+	release.global_position = tap_pos
+	cars.call("_on_card_input", catalog.default_car_id, release)
+	if cars.selected_car_id != catalog.default_car_id:
+		_fail("mobile/web tap should select the car card, got %s" % cars.selected_car_id)
+		cars.queue_free()
+		return
+	vai_officina = cars.find_child("ConfirmCar", true, false) as Button
+	if vai_officina == null or vai_officina.disabled:
+		_fail("VAI IN OFFICINA should enable immediately after a car tap")
+		cars.queue_free()
+		return
 	cars.set_layout_vertical(true)
 	if not cars.is_vertical_layout():
 		_fail("car select should enter vertical layout")

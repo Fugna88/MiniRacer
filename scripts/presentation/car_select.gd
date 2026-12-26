@@ -5,8 +5,6 @@ signal car_confirmed(car_id: String)
 signal back_pressed
 signal layout_changed(vertical: bool)
 
-const TAP_SLOP_PX: float = 12.0
-
 var catalog: Catalog
 var selected_car_id: String = ""
 var _root: Control
@@ -28,6 +26,7 @@ var _vertical: bool = false
 var _ui_scale: float = 1.0
 var _press_car_id: String = ""
 var _press_global: Vector2 = Vector2.ZERO
+var _press_scroll_y: float = 0.0
 var _press_dragged: bool = false
 
 
@@ -220,6 +219,8 @@ func _make_card(car: Dictionary) -> PanelContainer:
 
 
 func _on_card_input(car_id: String, event: InputEvent) -> void:
+	# Godot 4 Web emulates mouse from touch. Handle mouse only so tap tracking
+	# stays in one global viewport coordinate space.
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
@@ -232,34 +233,36 @@ func _on_card_input(car_id: String, event: InputEvent) -> void:
 		var motion := event as InputEventMouseMotion
 		if _press_car_id == car_id and (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			_track_press(motion.global_position)
-	elif event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		if touch.pressed:
-			_begin_press(car_id, touch.position)
-		else:
-			_end_press(car_id, touch.position)
-	elif event is InputEventScreenDrag:
-		var drag := event as InputEventScreenDrag
-		if _press_car_id == car_id:
-			_track_press(drag.position)
+
+
+func _tap_slop_px() -> float:
+	return maxf(28.0, 28.0 * _ui_scale)
+
+
+func _scroll_slop_px() -> float:
+	return maxf(18.0, 18.0 * _ui_scale)
 
 
 func _begin_press(car_id: String, global_pos: Vector2) -> void:
 	_press_car_id = car_id
 	_press_global = global_pos
+	_press_scroll_y = float(_scroll.scroll_vertical) if _scroll != null else 0.0
 	_press_dragged = false
 
 
 func _track_press(global_pos: Vector2) -> void:
 	if _press_car_id.is_empty():
 		return
-	if _press_global.distance_to(global_pos) > TAP_SLOP_PX:
+	if _press_global.distance_to(global_pos) > _tap_slop_px():
+		_press_dragged = true
+	if _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > _scroll_slop_px():
 		_press_dragged = true
 
 
 func _end_press(car_id: String, global_pos: Vector2) -> void:
 	_track_press(global_pos)
-	if _press_car_id == car_id and not _press_dragged:
+	var scrolled: bool = _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > _scroll_slop_px()
+	if _press_car_id == car_id and not _press_dragged and not scrolled:
 		_select_car(car_id)
 	_press_car_id = ""
 	_press_dragged = false
