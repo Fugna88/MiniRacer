@@ -58,7 +58,7 @@ static func wall_laterals(track: RaceTrack) -> Array[Dictionary]:
 
 
 static func draw_wall_crowns(canvas: CanvasItem, track: RaceTrack, samples: Array[TrackSample], elevated: bool) -> void:
-	var h: float = track.wall_height
+	var h: float = wall_draw_height(track)
 	for wall in wall_laterals(track):
 		var lateral: float = float(wall["lateral"])
 		var outer: bool = bool(wall["outer"])
@@ -78,13 +78,22 @@ static func draw_wall_crowns(canvas: CanvasItem, track: RaceTrack, samples: Arra
 
 
 static func draw_walls(canvas: CanvasItem, track: RaceTrack, a: TrackSample, b: TrackSample) -> void:
-	var h: float = track.wall_height
-	# Draw spondine thicker than the logical gap so the isometric tops stay readable.
-	var thick: float = maxf(track.wall_thickness, 0.11)
+	var h: float = wall_draw_height(track)
+	# Keep spondine close to the logical gap so a Mini4WD-scale car still has lane clearance.
+	var thick: float = wall_draw_thickness(track)
 	for wall in wall_laterals(track):
 		var lateral: float = float(wall["lateral"])
 		var outer: bool = bool(wall["outer"])
-		_draw_wall_segment(canvas, a, b, lateral, thick, h, wall_color(a, outer))
+		draw_wall_segment(canvas, a, b, lateral, thick, h, wall_color(a, outer))
+
+
+static func wall_draw_thickness(track: RaceTrack) -> float:
+	return maxf(track.wall_thickness, 0.07)
+
+
+static func wall_draw_height(track: RaceTrack) -> float:
+	# Visual spondine stay below the cabin so the near rail only covers wheels/side.
+	return minf(track.wall_height, 0.085)
 
 
 static func draw_bridge_volume(canvas: CanvasItem, track: RaceTrack, a: TrackSample, b: TrackSample) -> void:
@@ -193,7 +202,7 @@ static func draw_pillar(canvas: CanvasItem, track: RaceTrack, smp: TrackSample) 
 		canvas.draw_circle(iso_bot, 3.2, Color(0.35, 0.36, 0.38))
 
 
-static func _draw_wall_segment(
+static func draw_wall_segment(
 	canvas: CanvasItem,
 	a: TrackSample,
 	b: TrackSample,

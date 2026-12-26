@@ -3,6 +3,9 @@ extends CanvasLayer
 
 signal loadout_changed(loadout: Dictionary)
 signal restart_pressed
+signal layout_changed(vertical: bool)
+
+enum LayoutMode { HORIZONTAL, VERTICAL }
 
 var _lap: Label
 var _speed: Label
@@ -21,6 +24,9 @@ var _top: PanelContainer
 var _officina: PanelContainer
 var _toggle: Button
 var _restart: Button
+var _layout_btn: Button
+var _metrics_row: GridContainer
+var _buttons: GridContainer
 var _option_buttons: Dictionary = {}
 var _category_labels: Array[Label] = []
 var _category_list: VBoxContainer
@@ -29,6 +35,16 @@ var _loadout: Dictionary = {}
 var _open: bool = false
 var _updating_ui: bool = false
 var _ui_scale: float = 1.0
+var _layout: int = LayoutMode.HORIZONTAL
+var _layout_locked: bool = false
+var _minimap: RaceMinimap
+var _bottom: PanelContainer
+var _last_lap_text: String = ""
+var _last_speed_text: String = ""
+var _last_time_text: String = ""
+var _last_status_text: String = ""
+var _last_battery: float = -1.0
+var _last_stability: float = -1.0
 
 
 func _ready() -> void:
@@ -50,8 +66,32 @@ func bind_catalog(catalog: Catalog, loadout: Dictionary) -> void:
 	_on_resize()
 
 
+func bind_track(track: RaceTrack, car_color: Color) -> void:
+	if _minimap == null:
+		return
+	_minimap.setup(track)
+	_minimap.set_car_color(car_color)
+
+
 func current_loadout() -> Dictionary:
 	return _loadout.duplicate(true)
+
+
+func is_vertical_layout() -> bool:
+	return _layout == LayoutMode.VERTICAL
+
+
+func set_layout_vertical(vertical: bool) -> void:
+	_layout_locked = true
+	_layout = LayoutMode.VERTICAL if vertical else LayoutMode.HORIZONTAL
+	_refresh_layout_button()
+	_on_resize()
+	layout_changed.emit(is_vertical_layout())
+
+
+func update_minimap(pos: Vector3) -> void:
+	if _minimap != null:
+		_minimap.set_car_world(pos)
 
 
 func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, countdown: float) -> void:
@@ -62,32 +102,52 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 	var lap_shown: int = mini(int(car.get("lap", 0)) + (0 if bool(car.get("finished", false)) else 1), laps_total)
 	if bool(car.get("finished", false)):
 		lap_shown = laps_total
-	_lap.text = "Giro %d/%d" % [lap_shown, laps_total]
-	_speed.text = "Velocità %.1f" % float(car.get("speed", 0.0))
-	_time.text = "Tempo %.2fs" % float(snap.get("time", 0.0))
-	_battery.value = float(car.get("battery", 1.0)) * 100.0
-	_stability.value = float(car.get("stability", 1.0)) * 100.0
+	_set_label(_lap, "Giro %d/%d" % [lap_shown, laps_total], "_last_lap_text")
+	_set_label(_speed, "Velocità %.1f" % float(car.get("speed", 0.0)), "_last_speed_text")
+	_set_label(_time, "Tempo %.2fs" % float(snap.get("time", 0.0)), "_last_time_text")
+	var battery: float = float(car.get("battery", 1.0)) * 100.0
+	var stability: float = float(car.get("stability", 1.0)) * 100.0
+	if absf(battery - _last_battery) >= 0.2:
+		_battery.value = battery
+		_last_battery = battery
+	if absf(stability - _last_stability) >= 0.2:
+		_stability.value = stability
+		_last_stability = stability
+	var status_text := "IN GARA"
+	var status_color := Color(0.85, 0.95, 0.9)
 	if countdown > 0.0:
-		_status.text = "VIA TRA %d" % int(ceil(countdown))
-		_status.modulate = Color(1.0, 0.92, 0.35)
+		status_text = "VIA TRA %d" % int(ceil(countdown))
+		status_color = Color(1.0, 0.92, 0.35)
 	elif bool(car.get("course_out", false)):
-		_status.text = "FUORI PISTA"
-		_status.modulate = Color(1.0, 0.35, 0.28)
+		status_text = "FUORI PISTA"
+		status_color = Color(1.0, 0.35, 0.28)
 	elif bool(car.get("finished", false)):
-		_status.text = "ARRIVO  %.2fs" % float(car.get("finish_time", 0.0))
-		_status.modulate = Color(0.55, 1.0, 0.55)
+		status_text = "ARRIVO  %.2fs" % float(car.get("finish_time", 0.0))
+		status_color = Color(0.55, 1.0, 0.55)
 	elif bool(car.get("on_underpass", false)):
-		_status.text = "SOTTOPASSO"
-		_status.modulate = Color(0.75, 0.85, 1.0)
+		status_text = "SOTTOPASSO"
+		status_color = Color(0.75, 0.85, 1.0)
 	elif bool(car.get("on_bridge", false)):
-		_status.text = "PONTE"
-		_status.modulate = Color(0.95, 0.9, 0.55)
+		status_text = "PONTE"
+		status_color = Color(0.95, 0.9, 0.55)
 	elif float(car.get("stability", 1.0)) < 0.45:
-		_status.text = "INSTABILE"
-		_status.modulate = Color(1.0, 0.7, 0.25)
-	else:
-		_status.text = "IN GARA"
-		_status.modulate = Color(0.85, 0.95, 0.9)
+		status_text = "INSTABILE"
+		status_color = Color(1.0, 0.7, 0.25)
+	if status_text != _last_status_text:
+		_status.text = status_text
+		_status.modulate = status_color
+		_last_status_text = status_text
+	var pos: Vector3 = car.get("position", Vector3.ZERO)
+	update_minimap(pos)
+
+
+func _set_label(label: Label, text: String, last_prop: String) -> void:
+	if label == null:
+		return
+	if str(get(last_prop)) == text:
+		return
+	label.text = text
+	set(last_prop, text)
 
 
 func _build() -> void:
@@ -101,21 +161,23 @@ func _build() -> void:
 	_top.add_child(top_box)
 
 	_title = Label.new()
-	_title.text = "MiniRacer  ·  Block 1"
+	_title.text = "MiniRacer  ·  Block 3"
 	_title.add_theme_font_size_override("font_size", 20)
 	top_box.add_child(_title)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	top_box.add_child(row)
+	_metrics_row = GridContainer.new()
+	_metrics_row.columns = 4
+	_metrics_row.add_theme_constant_override("h_separation", 12)
+	_metrics_row.add_theme_constant_override("v_separation", 4)
+	top_box.add_child(_metrics_row)
 	_lap = _make_label("Giro 1/3")
 	_speed = _make_label("Velocità 0.0")
 	_time = _make_label("Tempo 0.00s")
 	_status = _make_label("IN GARA")
-	row.add_child(_lap)
-	row.add_child(_speed)
-	row.add_child(_time)
-	row.add_child(_status)
+	_metrics_row.add_child(_lap)
+	_metrics_row.add_child(_speed)
+	_metrics_row.add_child(_time)
+	_metrics_row.add_child(_status)
 
 	_battery = _make_bar(Color(0.25, 0.75, 0.38))
 	_stability = _make_bar(Color(0.35, 0.62, 0.95))
@@ -162,15 +224,22 @@ func _build() -> void:
 	_category_list.add_theme_constant_override("separation", 6)
 	scroll.add_child(_category_list)
 
-	var bottom := PanelContainer.new()
-	bottom.name = "BottomBar"
-	bottom.mouse_filter = Control.MOUSE_FILTER_STOP
-	bottom.add_theme_stylebox_override("panel", _panel_style())
-	_root.add_child(bottom)
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 10)
-	bottom.add_child(buttons)
+	_minimap = RaceMinimap.new()
+	_minimap.name = "Minimap"
+	_root.add_child(_minimap)
+
+	_bottom = PanelContainer.new()
+	_bottom.name = "BottomBar"
+	_bottom.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bottom.add_theme_stylebox_override("panel", _panel_style())
+	_root.add_child(_bottom)
+	_buttons = GridContainer.new()
+	_buttons.name = "Buttons"
+	_buttons.columns = 3
+	_buttons.add_theme_constant_override("h_separation", 10)
+	_buttons.add_theme_constant_override("v_separation", 8)
+	_bottom.add_child(_buttons)
+	var buttons: GridContainer = _buttons
 
 	_toggle = Button.new()
 	_toggle.text = "Setup / Officina"
@@ -183,6 +252,13 @@ func _build() -> void:
 	_restart.custom_minimum_size = Vector2(120, 44)
 	_restart.pressed.connect(func() -> void: restart_pressed.emit())
 	buttons.add_child(_restart)
+
+	_layout_btn = Button.new()
+	_layout_btn.name = "LayoutToggle"
+	_layout_btn.text = "HUD: Orizz."
+	_layout_btn.custom_minimum_size = Vector2(132, 44)
+	_layout_btn.pressed.connect(_toggle_layout)
+	buttons.add_child(_layout_btn)
 
 
 func _rebuild_options() -> void:
@@ -260,6 +336,16 @@ func _toggle_officina() -> void:
 	_on_resize()
 
 
+func _toggle_layout() -> void:
+	set_layout_vertical(_layout != LayoutMode.VERTICAL)
+
+
+func _refresh_layout_button() -> void:
+	if _layout_btn == null:
+		return
+	_layout_btn.text = "HUD: Vert." if _layout == LayoutMode.VERTICAL else "HUD: Orizz."
+
+
 func _make_label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -326,6 +412,8 @@ func _display_size() -> Vector2:
 
 
 func _compute_ui_scale() -> float:
+	if get_viewport() == null:
+		return 1.0
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var display: Vector2 = _display_size()
 	if display.x <= 0.0 or vp.x <= 0.0:
@@ -335,6 +423,8 @@ func _compute_ui_scale() -> float:
 
 
 func _is_compact() -> bool:
+	if get_viewport() == null:
+		return _display_size().x < 720.0
 	return _display_size().x < 720.0 or get_viewport().get_visible_rect().size.x < 720.0
 
 
@@ -347,7 +437,7 @@ func _apply_ui_scale() -> void:
 	if _hint != null:
 		_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_hint.add_theme_font_size_override("font_size", int(round(12.0 * s)))
-		if _is_compact():
+		if _is_compact() or _layout == LayoutMode.VERTICAL:
 			_hint.text = "Scegli Stock / V1 / V2 / V3 / Estrema.\nOgni cambio riavvia la gara di prova."
 		else:
 			_hint.text = "Scegli Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
@@ -368,6 +458,8 @@ func _apply_ui_scale() -> void:
 		_toggle.add_theme_font_size_override("font_size", int(round(16.0 * s)))
 	if _restart != null:
 		_restart.add_theme_font_size_override("font_size", int(round(16.0 * s)))
+	if _layout_btn != null:
+		_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
 	for label in _category_labels:
 		if label != null:
 			label.custom_minimum_size = Vector2(132.0 * s, 0.0)
@@ -390,23 +482,56 @@ func _scale_option_popup(option: OptionButton) -> void:
 	popup.add_theme_constant_override("item_end_padding", int(round(12.0 * s)))
 
 
+func _maybe_autolayout() -> void:
+	if _layout_locked:
+		return
+	var display: Vector2 = _display_size()
+	var vp: Vector2 = display
+	if get_viewport() != null:
+		vp = get_viewport().get_visible_rect().size
+	var portrait: bool = display.y > display.x + 40.0 or vp.y > vp.x + 40.0
+	_layout = LayoutMode.VERTICAL if portrait else LayoutMode.HORIZONTAL
+	_refresh_layout_button()
+
+
 func _on_resize() -> void:
+	if get_viewport() == null:
+		return
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	_ui_scale = _compute_ui_scale()
+	_maybe_autolayout()
 	_apply_ui_scale()
-	var bottom: Control = _root.get_node("BottomBar")
 	var margin: float = 10.0 * _ui_scale
+	var vertical: bool = _layout == LayoutMode.VERTICAL
+	var compact: bool = _is_compact() or vertical
 	_top.position = Vector2(margin, margin)
-	_top.custom_minimum_size = Vector2(minf(520.0 * _ui_scale, size.x - margin * 2.0), 0.0)
+	if vertical:
+		_top.custom_minimum_size = Vector2(size.x - margin * 2.0, 0.0)
+		_metrics_row.columns = 1
+	else:
+		_top.custom_minimum_size = Vector2(minf(560.0 * _ui_scale, size.x - margin * 2.0), 0.0)
+		_metrics_row.columns = 4
 	_top.reset_size()
-	bottom.size = Vector2(size.x - margin * 2.0, 60.0 * _ui_scale)
-	bottom.position = Vector2(margin, size.y - bottom.size.y - margin)
-	var compact: bool = _is_compact()
+
+	var bottom_h: float = (168.0 if vertical else 60.0) * _ui_scale
+	_bottom.size = Vector2(size.x - margin * 2.0, bottom_h)
+	_bottom.position = Vector2(margin, size.y - _bottom.size.y - margin)
+	_buttons.columns = 1 if vertical else 3
 	_toggle.custom_minimum_size = Vector2((150.0 if compact else 180.0) * _ui_scale, 44.0 * _ui_scale)
 	_restart.custom_minimum_size = Vector2(120.0 * _ui_scale, 44.0 * _ui_scale)
+	_layout_btn.custom_minimum_size = Vector2((120.0 if compact else 132.0) * _ui_scale, 44.0 * _ui_scale)
+
+	var map_side: float = (112.0 if vertical or compact else 148.0) * minf(_ui_scale, 1.35)
+	if _minimap != null:
+		_minimap.apply_metrics(map_side)
+		_minimap.position = Vector2(
+			size.x - map_side - margin,
+			size.y - _bottom.size.y - map_side - margin * 2.0
+		)
+
 	if _open:
 		var panel_w: float = size.x - margin * 2.0 if compact else minf(460.0 * _ui_scale, size.x - margin * 2.0)
-		var panel_h: float = minf(size.y * (0.62 if compact else 0.70), size.y - 150.0 * _ui_scale)
+		var panel_h: float = minf(size.y * (0.58 if compact else 0.70), size.y - 150.0 * _ui_scale)
 		_officina.custom_minimum_size = Vector2(panel_w, 0.0)
 		_officina.size = Vector2(panel_w, panel_h)
 		if _hint != null:
@@ -414,7 +539,7 @@ func _on_resize() -> void:
 			_hint.custom_minimum_size = Vector2(hint_w, 0.0)
 			_hint.size = Vector2(hint_w, _hint.size.y)
 		if compact:
-			_officina.position = Vector2(margin, size.y - bottom.size.y - panel_h - margin * 2.0)
+			_officina.position = Vector2(margin, size.y - _bottom.size.y - panel_h - margin * 2.0)
 		else:
 			_officina.position = Vector2(size.x - panel_w - margin, margin)
 	_stats.custom_minimum_size = Vector2(_top.size.x - 24.0 * _ui_scale, 0.0)

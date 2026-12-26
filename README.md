@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 1** di un gioco di corse in stile Mini4WD: una macchina osservabile, circuito chiuso a **4 corsie** con ponte/sottopasso, spondine e officina di setup. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
+Prototipo **Block 3** di un gioco di corse in stile Mini4WD: una macchina osservabile, circuito chiuso a **4 corsie** con ponte/sottopasso, spondine e officina di setup. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, pista, caso seminato e tenuta in curva/rampa.
 
@@ -52,9 +52,11 @@ Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 La gara parte da sola dopo un breve countdown. In pista c'è **una sola macchina**, configurabile dall'officina.
 
 - Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
+- Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait)
 - Per ciascuna delle 8 categorie: `Stock / V1 / V2 / V3 / Estrema`
 - Ogni cambio aggiorna le statistiche e **riavvia subito** la gara di prova
 - **Riavvia**, tasto `R` o Invio: riparte il test con il setup corrente
+- Minimappa in basso a destra: circuito visto dall'alto, ponte/sottopasso e pallino del colore della macchina
 
 Il pannello mostra le statistiche aggregate: **Vel**, **Acc**, **Grip**, **Stab**, **Risk %**, **Totale CR**.
 
@@ -89,7 +91,7 @@ Il loadout iniziale è in `data/loadout.json` (tutto Stock).
 `Catalog.assemble_setup()` somma i bonus e produce le statistiche usate dalla simulazione.  
 La pista è in `data/tracks/circuito_4corsie.json`.
 
-## Pista Block 1
+## Pista
 
 Circuito chiuso ispirato ai tracciati Mini4WD, con **4 corsie** (pronte per gare future fino a 4 macchine):
 
@@ -99,7 +101,9 @@ Circuito chiuso ispirato ai tracciati Mini4WD, con **4 corsie** (pronte per gare
 - Occlusione isometrica: in sottopasso il ponte copre la macchina; sul ponte la macchina sta sopra l'impalcato
 - Ombre: la macchina proietta l'ombra sul piano che sta percorrendo; il ponte ombreggia il tratto sotto
 
-La camera isometrica è **molto più vicina** e resta centrata sulla macchina, così sprite, ombra e spondine restano leggibili su PC e mobile.
+La macchina è in scala Mini4WD rispetto alla corsia, con spazio libero verso le spondine. La camera isometrica è **ancora più vicina** e resta centrata sulla macchina, così sprite, ombra e spondine restano nitidi su PC e mobile.
+
+Occlusione isometrica delle spondine: il muretto lontano sta dietro la macchina, quello vicino copre ruote e fiancata. In sottopasso l'intero impalcato copre la macchina; sul ponte la macchina sta sopra il piano e i parapetti.
 
 ## Setup: 8 categorie
 
@@ -139,7 +143,9 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 - Sprite pixel-art della macchina generati a runtime su **16 angoli**
 - Ombra della macchina sul piano corrente (corsia o ponte)
 - HUD: giro, velocità, tempo, batteria, stabilità, stato (anche Sottopasso / Ponte)
+- Layout HUD orizzontale o verticale, minimappa top-down in basso a destra
+- Pista e sfondo minimappa statici: niente `queue_redraw()` a ogni frame; geometria precalcolata e pallino separato
 
 ## Note
 
-Questo è il Block 1 del loop di gara: una macchina, officina 8×4, pista a 4 corsie con ponte. Garage persistente, negozi, storia, gare a 4 e netcode restano per i blocchi successivi. L'architettura è già pronta per innestarli.
+Questo è il Block 3 del loop di gara: una macchina, officina 8×4, pista a 4 corsie con ponte, camera ravvicinata, occlusione, minimappa e HUD dual-layout. Garage persistente, negozi, storia, gare a 4 e netcode restano per i blocchi successivi. L'architettura è già pronta per innestarli.
