@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 7** di un gioco di corse in stile Mini4WD: menu pre-gara **Scegli Auto → Scegli Pista → Officina / Gara**, poi gara osservabile a **4 macchine** su **ovale puro a 4 corsie**, con cambio corsia a ponte, dossi, parabolica sopraelevata, salti selettivi, settori, officina e **Tipo Telaio**. Grafica 2D pixel-art isometrica, sprite 16 direzioni, fondali seamless, minimappa top-down e audio DMG-01.
+Prototipo **Block 8/9** di un gioco di corse in stile Mini4WD: **Menu Principale** con Officina, Selezione Auto, Seleziona Pista e Gara, mappa città interattiva, poi gara osservabile a **4 macchine** su **ovale puro a 4 corsie**, con cambio corsia a ponte, dossi, parabolica sopraelevata, salti selettivi, settori, officina e **Tipo Telaio**. Grafica 2D pixel-art isometrica, sprite 16 direzioni, fondali seamless, minimappa top-down e audio DMG-01. Include **Auto-Setup** e un runner headless JSON.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 
@@ -27,6 +27,12 @@ Verifica headless (se Godot è nel `PATH`):
 godot --headless --path . -s res://tests/run_headless.gd
 ```
 
+Benchmark Auto-Setup headless (JSON su stdout, senza modificare `sim/`):
+
+```bash
+godot --headless --path . --script res://tools/auto_setup_runner.gd -- --track=circuito_4corsie --iterations=20
+```
+
 ## Gioca nel browser
 
 La versione web è pubblicata su GitHub Pages:
@@ -49,17 +55,20 @@ Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 
 ## Controlli
 
-All'avvio si apre il flusso pre-gara in italiano:
+All'avvio si apre il **Menu Principale** in italiano, con 4 pulsanti:
 
-1. **Scegli Auto**: 9 vetture HD (solo in questo menu). Ogni modello preimposta un **Tipo Telaio**, ancora modificabile in officina.
-2. **Scegli Pista**: 4 circuiti giocabili — **Ovale Mini4WD — Blocco 5**, **Pista 01 — Facile**, **Pista 02 — Media**, **Pista 03 — Difficile**.
-3. **Officina / Gara**: configuratore e simulatore esistenti. **Cambia Auto/Pista** (o **Menu** in verticale) torna alla selezione.
+1. **Officina**: configuratore setup sul fondale garage (`menu_garage_dmg.ogg`).
+2. **Selezione Auto**: hobby shop con le 9 vetture HD. Ogni modello preimposta un **Tipo Telaio**, ancora modificabile in officina.
+3. **Seleziona Pista**: mappa città con 4 pin — Garage (Ovale Blocco 5), Soggiorno (Pista 01), Campo da basket (Pista 02), Scuola (Pista 03). Musica `overworld_dmg.ogg`.
+4. **Gara**: lancia subito la corsa con auto e pista correnti (`race_track_dmg.ogg`).
+
+Il toggle **Auto-Setup** abilita il benchmark: prova 12–24 combinazioni di telaio/upgrade sulla pista scelta, mostra tempi e Course Out, e applica il setup migliore con un click. **Menu Hub** in gara torna al menu principale.
 
 La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara ogni vettura usa lo sprite isometrico 16 direzioni del proprio modello; le foto HD restano nel menu.
 
 - Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
 - Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait), anche nei menu
-- Pulsante **Cambia Auto/Pista**: torna a Scegli Auto / Scegli Pista
+- Pulsante **Menu Hub**: torna al Menu Principale
 - Pulsante **Audio: On / Off**: mute di BGM e SFX, disponibile nei menu e in gara, layout orizzontale e verticale
 - **Tipo Telaio**: Posteriore RWD, Posteriore 4WD, Anteriore FWD, Anteriore 4WD
 - Per ciascuna delle 8 categorie: `Stock / V1 / V2 / V3 / Estrema`
@@ -76,19 +85,21 @@ Separazione netta tra simulazione e presentazione, pensata per garage, negozi, o
 
 ```
 data/                  JSON di pezzi, telai, loadout, catalogo 9 auto e menu piste
-assets/cars/menu/      9 immagini HD usate solo in Scegli Auto (e miniatura in officina)
+assets/cars/menu/      9 immagini HD usate solo in Selezione Auto (e miniatura in officina)
 assets/cars/ingame_iso/ 9 sheet isometrici 16 dir (768×48) per la pista
 assets/cars/minimap/   9 sheet top-down 16 dir per la minimappa
 assets/backgrounds/    4 fondali isometrici 2:1 seamless 512×512, uno per circuito
 assets/backgrounds/props/ 16 prop isometrici fuori pista (garage, soggiorno, basket, scuola)
+assets/menu_hub/       Fondali 640×360 del menu, officina, hobby shop, mappa città e 4 pin
 assets/audio/          Pacchetto DMG-01: BGM menu/gara/risultati/overworld e SFX
 scripts/sim/           Simulazione deterministica (niente SceneTree)
 scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk, Tipo Telaio, auto e piste
-scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina, menu selezione, audio
-scripts/game/          Flusso pre-gara, timestep fisso, camera ravvicinata, input
-scenes/game.tscn       Scena principale: Scegli Auto → Scegli Pista → Officina / Gara
+scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina, menu hub, audio
+scripts/game/          Flusso menu hub, Auto-Setup, timestep fisso, camera ravvicinata, input
+tools/auto_setup_runner.gd  Runner headless CLI/JSON per benchmark setup
+scenes/game.tscn       Scena principale: Menu Principale → Officina / Auto / Pista / Gara
 scenes/race.tscn       Simulatore di gara
-tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto / cataloghi / asset Block 7
+tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto / cataloghi / Block 8–9
 ```
 
 ### Simulazione
@@ -187,4 +198,4 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 
 ## Note
 
-Questo è il Block 7: sprite 16 direzioni in pista e minimappa, fondali isometrici 2:1, prop fuori pista per i 4 circuiti e pacchetto audio DMG-01 sul layer di presentazione. La simulazione resta quella del Block 5/6. Garage persistente, negozi, storia (`overworld_dmg.ogg` già in `assets/audio/`) e netcode restano per i blocchi successivi.
+Questo è il Block 8/9: Menu Principale a 4 pulsanti, Officina e Hobby Shop con fondali dedicati, mappa città con pin, Auto-Setup in-game e runner headless JSON. La simulazione resta quella del Block 5/6/7, senza modifiche a `sim/`. Storia e netcode restano per i blocchi successivi.

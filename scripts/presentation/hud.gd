@@ -355,7 +355,7 @@ func _build() -> void:
 
 	_menu_btn = Button.new()
 	_menu_btn.name = "MenuButton"
-	_menu_btn.text = "Cambia Auto/Pista"
+	_menu_btn.text = "Menu Hub"
 	_menu_btn.custom_minimum_size = Vector2(168, 44)
 	_menu_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_menu_btn.pressed.connect(func() -> void: menu_pressed.emit())
@@ -620,7 +620,7 @@ func _apply_ui_scale() -> void:
 		_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
 	if _menu_btn != null:
 		_menu_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
-		_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Cambia Auto/Pista"
+		_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Menu Hub"
 	if _audio_btn != null:
 		_audio_btn.add_theme_font_size_override("font_size", int(round(14.0 * s)))
 		_audio_btn.custom_minimum_size = Vector2(120.0 * s, 36.0 * s)

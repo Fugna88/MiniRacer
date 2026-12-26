@@ -163,3 +163,77 @@ static func load_menu_texture(path: String) -> Texture2D:
 		if err == OK:
 			return ImageTexture.create_from_image(image)
 	return null
+
+
+static func cover_draw_rect(view_size: Vector2, tex_size: Vector2) -> Rect2:
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0 or view_size.x <= 0.0 or view_size.y <= 0.0:
+		return Rect2(Vector2.ZERO, view_size)
+	var scale: float = maxf(view_size.x / tex_size.x, view_size.y / tex_size.y)
+	var draw_size: Vector2 = tex_size * scale
+	var origin: Vector2 = (view_size - draw_size) * 0.5
+	return Rect2(origin, draw_size)
+
+
+static func contain_draw_rect(view_size: Vector2, tex_size: Vector2) -> Rect2:
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0 or view_size.x <= 0.0 or view_size.y <= 0.0:
+		return Rect2(Vector2.ZERO, view_size)
+	var scale: float = minf(view_size.x / tex_size.x, view_size.y / tex_size.y)
+	var draw_size: Vector2 = tex_size * scale
+	var origin: Vector2 = (view_size - draw_size) * 0.5
+	return Rect2(origin, draw_size)
+
+
+static func make_cover_clip() -> Control:
+	var clip := Control.new()
+	clip.name = "CoverClip"
+	clip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return clip
+
+
+static func make_cover_texture(path: String) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.name = "CoverTexture"
+	rect.texture = load_menu_texture(path)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+static func apply_cover(rect: TextureRect, view_size: Vector2) -> Rect2:
+	var tex_size := Vector2(640, 360)
+	if rect != null and rect.texture != null:
+		tex_size = Vector2(rect.texture.get_width(), rect.texture.get_height())
+	var draw: Rect2 = cover_draw_rect(view_size, tex_size)
+	if rect != null:
+		rect.position = draw.position
+		rect.size = draw.size
+	return draw
+
+
+static func play_bgm(method: String) -> void:
+	var audio: Node = audio_node()
+	if audio != null and audio.has_method(method):
+		audio.call(method)
+
+
+static func place_header_tools(
+	header_row: HBoxContainer,
+	tools_row: HBoxContainer,
+	layout_btn: Button,
+	audio_btn: Button,
+	vertical: bool
+) -> void:
+	if header_row == null or tools_row == null or layout_btn == null or audio_btn == null:
+		return
+	var target: HBoxContainer = tools_row if vertical else header_row
+	if layout_btn.get_parent() != target:
+		layout_btn.reparent(target)
+	if audio_btn.get_parent() != target:
+		audio_btn.reparent(target)
+	tools_row.visible = vertical
+	layout_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL if vertical else Control.SIZE_SHRINK_END
+	audio_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL if vertical else Control.SIZE_SHRINK_END

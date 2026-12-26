@@ -2,13 +2,19 @@ class_name CarSelectMenu
 extends CanvasLayer
 
 signal car_confirmed(car_id: String)
+signal back_pressed
 signal layout_changed(vertical: bool)
+
+const BG_PATH: String = "res://assets/menu_hub/bg_hobby_shop.png"
 
 var catalog: Catalog
 var selected_car_id: String = ""
 var _root: Control
-var _bg: ColorRect
+var _clip: Control
+var _cover: TextureRect
 var _header: PanelContainer
+var _header_row: HBoxContainer
+var _tools_row: HBoxContainer
 var _title: Label
 var _subtitle: Label
 var _layout_btn: Button
@@ -17,6 +23,7 @@ var _scroll: ScrollContainer
 var _grid: GridContainer
 var _footer: PanelContainer
 var _detail: Label
+var _back: Button
 var _confirm: Button
 var _cards: Dictionary = {}
 var _layout_locked: bool = false
@@ -59,11 +66,10 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
 
-	_bg = ColorRect.new()
-	_bg.color = UiChrome.BG
-	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_bg)
+	_clip = UiChrome.make_cover_clip()
+	_root.add_child(_clip)
+	_cover = UiChrome.make_cover_texture(BG_PATH)
+	_clip.add_child(_cover)
 
 	_header = PanelContainer.new()
 	_header.name = "Header"
@@ -73,20 +79,20 @@ func _build() -> void:
 	header_box.add_theme_constant_override("separation", 4)
 	_header.add_child(header_box)
 
-	var header_row := HBoxContainer.new()
-	header_row.add_theme_constant_override("separation", 10)
-	header_box.add_child(header_row)
+	_header_row = HBoxContainer.new()
+	_header_row.add_theme_constant_override("separation", 10)
+	header_box.add_child(_header_row)
 
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header_row.add_child(titles)
+	_header_row.add_child(titles)
 	_title = Label.new()
 	_title.name = "Title"
-	_title.text = "Scegli Auto"
+	_title.text = "Selezione Auto"
 	UiChrome.apply_label(_title, 24)
 	titles.add_child(_title)
 	_subtitle = Label.new()
-	_subtitle.text = "Selezione Vettura  ·  Block 7"
+	_subtitle.text = "Hobby Shop  ·  9 vetture HD"
 	UiChrome.apply_label(_subtitle, 14, UiChrome.ACCENT)
 	titles.add_child(_subtitle)
 
@@ -96,14 +102,18 @@ func _build() -> void:
 	_layout_btn.custom_minimum_size = Vector2(132, 44)
 	UiChrome.apply_button(_layout_btn, 15)
 	_layout_btn.pressed.connect(_toggle_layout)
-	header_row.add_child(_layout_btn)
+	_header_row.add_child(_layout_btn)
 
 	_audio_btn = Button.new()
 	_audio_btn.name = "AudioToggle"
 	_audio_btn.custom_minimum_size = Vector2(120, 44)
 	UiChrome.apply_button(_audio_btn, 15)
 	_audio_btn.pressed.connect(_toggle_audio)
-	header_row.add_child(_audio_btn)
+	_header_row.add_child(_audio_btn)
+	_tools_row = HBoxContainer.new()
+	_tools_row.add_theme_constant_override("separation", 10)
+	_tools_row.visible = false
+	header_box.add_child(_tools_row)
 	UiChrome.sync_audio_button(_audio_btn)
 	var audio: Node = UiChrome.audio_node()
 	if audio != null and audio.has_signal("mute_changed"):
@@ -133,13 +143,26 @@ func _build() -> void:
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UiChrome.apply_label(_detail, 14)
 	footer_box.add_child(_detail)
+	var actions := BoxContainer.new()
+	actions.name = "CarActions"
+	actions.add_theme_constant_override("separation", 10)
+	footer_box.add_child(actions)
+	_back = Button.new()
+	_back.name = "BackToHub"
+	_back.text = "Menu Principale"
+	_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_back.custom_minimum_size = Vector2(180, 48)
+	UiChrome.apply_button(_back, 16)
+	_back.pressed.connect(func() -> void: back_pressed.emit())
+	actions.add_child(_back)
 	_confirm = Button.new()
 	_confirm.name = "ConfirmCar"
-	_confirm.text = "Scegli Pista"
+	_confirm.text = "Conferma Auto"
+	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm.custom_minimum_size = Vector2(220, 48)
 	UiChrome.apply_button(_confirm, 16, true)
 	_confirm.pressed.connect(_on_confirm)
-	footer_box.add_child(_confirm)
+	actions.add_child(_confirm)
 
 
 func _rebuild_cards() -> void:
@@ -260,6 +283,19 @@ func _on_mute_changed(_muted: bool) -> void:
 	UiChrome.sync_audio_button(_audio_btn)
 
 
+func _place_header_tools() -> void:
+	if _header_row == null or _tools_row == null or _layout_btn == null or _audio_btn == null:
+		return
+	var target: HBoxContainer = _tools_row if _vertical else _header_row
+	if _layout_btn.get_parent() != target:
+		_layout_btn.reparent(target)
+	if _audio_btn.get_parent() != target:
+		_audio_btn.reparent(target)
+	_tools_row.visible = _vertical
+	_layout_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _vertical else Control.SIZE_SHRINK_END
+	_audio_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _vertical else Control.SIZE_SHRINK_END
+
+
 func _refresh_layout_button() -> void:
 	if _layout_btn != null:
 		_layout_btn.text = "HUD: Vert." if _vertical else "HUD: Orizz."
@@ -277,7 +313,9 @@ func _on_resize() -> void:
 		return
 	_ui_scale = UiChrome.ui_scale(get_viewport())
 	_maybe_autolayout()
+	_place_header_tools()
 	var size: Vector2 = get_viewport().get_visible_rect().size
+	UiChrome.apply_cover(_cover, size)
 	var margin: float = 10.0 * _ui_scale
 	_title.add_theme_font_size_override("font_size", int(round(24.0 * _ui_scale)))
 	_subtitle.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
@@ -289,13 +327,19 @@ func _on_resize() -> void:
 		_audio_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
 		_audio_btn.custom_minimum_size = Vector2(120.0 * _ui_scale, 44.0 * _ui_scale)
 		UiChrome.sync_audio_button(_audio_btn)
-	_confirm.custom_minimum_size = Vector2((size.x - margin * 4.0) if _vertical else 240.0 * _ui_scale, 48.0 * _ui_scale)
+	if _back != null:
+		_back.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))
+		_back.custom_minimum_size = Vector2(160.0 * _ui_scale, 48.0 * _ui_scale)
+	_confirm.custom_minimum_size = Vector2(180.0 * _ui_scale, 48.0 * _ui_scale)
+	var actions: BoxContainer = _footer.find_child("CarActions", true, false) as BoxContainer
+	if actions != null:
+		actions.vertical = _vertical
 
 	_header.position = Vector2(margin, margin)
 	_header.size = Vector2(size.x - margin * 2.0, 0.0)
 	_header.reset_size()
 
-	var footer_h: float = (118.0 if _vertical else 96.0) * _ui_scale
+	var footer_h: float = (168.0 if _vertical else 104.0) * _ui_scale
 	_footer.custom_minimum_size = Vector2(size.x - margin * 2.0, footer_h)
 	_footer.size = Vector2(size.x - margin * 2.0, footer_h)
 	_footer.position = Vector2(margin, size.y - footer_h - margin)
