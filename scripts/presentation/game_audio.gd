@@ -13,7 +13,7 @@ const SFX_LANDING: String = AUDIO_DIR + "sfx_landing_dmg.ogg"
 const SFX_DRIFT: String = AUDIO_DIR + "sfx_drift_dmg.ogg"
 const SFX_CRASH: String = AUDIO_DIR + "sfx_crash_dmg.ogg"
 
-enum BgmMode { NONE, MENU, RACE, RESULTS }
+enum BgmMode { NONE, MENU, RACE, RESULTS, OVERWORLD }
 
 signal mute_changed(muted: bool)
 
@@ -112,6 +112,14 @@ func play_race() -> void:
 	_play_bgm(BgmMode.RACE)
 
 
+func play_overworld() -> void:
+	_race_active = false
+	_results_latched = false
+	_stop_race_sfx()
+	_pending_bgm = BgmMode.OVERWORLD
+	_play_bgm(BgmMode.OVERWORLD)
+
+
 func play_results() -> void:
 	_race_active = false
 	_results_latched = true
@@ -183,6 +191,8 @@ func _play_bgm(mode: int) -> void:
 			path = BGM_RACE
 		BgmMode.RESULTS:
 			path = BGM_RESULTS
+		BgmMode.OVERWORLD:
+			path = BGM_OVERWORLD
 		BgmMode.MENU:
 			path = BGM_MENU
 		_:

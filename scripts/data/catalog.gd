@@ -23,6 +23,7 @@ const CAR_MINIMAP_DIR: String = "res://assets/cars/minimap/"
 const BACKGROUND_DIR: String = "res://assets/backgrounds/"
 const PROP_DIR: String = "res://assets/backgrounds/props/"
 const AUDIO_DIR: String = "res://assets/audio/"
+const MENU_HUB_DIR: String = "res://assets/menu_hub/"
 const TRACK_PROPS: Dictionary = {
 	"circuito_4corsie": [
 		"garage_workbench.png",

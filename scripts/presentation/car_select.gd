@@ -2,12 +2,14 @@ class_name CarSelectMenu
 extends CanvasLayer
 
 signal car_confirmed(car_id: String)
+signal back_pressed
 signal layout_changed(vertical: bool)
 
 var catalog: Catalog
 var selected_car_id: String = ""
 var _root: Control
-var _bg: ColorRect
+var _bg: TextureRect
+var _back: Button
 var _header: PanelContainer
 var _title: Label
 var _subtitle: Label
@@ -59,10 +61,7 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
 
-	_bg = ColorRect.new()
-	_bg.color = UiChrome.BG
-	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg = UiChrome.make_cover_background(Catalog.MENU_HUB_DIR + "bg_hobby_shop.png")
 	_root.add_child(_bg)
 
 	_header = PanelContainer.new()
@@ -82,11 +81,11 @@ func _build() -> void:
 	header_row.add_child(titles)
 	_title = Label.new()
 	_title.name = "Title"
-	_title.text = "Scegli Auto"
+	_title.text = "Selezione Auto"
 	UiChrome.apply_label(_title, 24)
 	titles.add_child(_title)
 	_subtitle = Label.new()
-	_subtitle.text = "Selezione Vettura  ·  Block 7"
+	_subtitle.text = "Hobby Shop  ·  9 vetture HD"
 	UiChrome.apply_label(_subtitle, 14, UiChrome.ACCENT)
 	titles.add_child(_subtitle)
 
@@ -135,11 +134,18 @@ func _build() -> void:
 	footer_box.add_child(_detail)
 	_confirm = Button.new()
 	_confirm.name = "ConfirmCar"
-	_confirm.text = "Scegli Pista"
+	_confirm.text = "Conferma Auto"
 	_confirm.custom_minimum_size = Vector2(220, 48)
 	UiChrome.apply_button(_confirm, 16, true)
 	_confirm.pressed.connect(_on_confirm)
 	footer_box.add_child(_confirm)
+	_back = Button.new()
+	_back.name = "BackToHub"
+	_back.text = "Menu Hub"
+	_back.custom_minimum_size = Vector2(180, 44)
+	UiChrome.apply_button(_back, 15)
+	_back.pressed.connect(func() -> void: back_pressed.emit())
+	footer_box.add_child(_back)
 
 
 func _rebuild_cards() -> void:
@@ -295,7 +301,7 @@ func _on_resize() -> void:
 	_header.size = Vector2(size.x - margin * 2.0, 0.0)
 	_header.reset_size()
 
-	var footer_h: float = (118.0 if _vertical else 96.0) * _ui_scale
+	var footer_h: float = (162.0 if _vertical else 140.0) * _ui_scale
 	_footer.custom_minimum_size = Vector2(size.x - margin * 2.0, footer_h)
 	_footer.size = Vector2(size.x - margin * 2.0, footer_h)
 	_footer.position = Vector2(margin, size.y - footer_h - margin)
