@@ -2,7 +2,7 @@
 .godot/
 *.translation
 export.cfg
-export_presets.cfg
+# export_presets.cfg is tracked: Web preset for GitHub Pages, no secrets
 
 # Imported leftovers / OS
 .import/
@@ -16,7 +16,7 @@ export_presets.cfg
 Thumbs.db
 *.tmp
 
-# Android / iOS build output
+# Android / iOS / Web build output
 android/
 ios/
 build/

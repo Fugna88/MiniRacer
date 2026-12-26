@@ -7,7 +7,7 @@ Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contan
 ## Requisiti
 
 - [Godot 4.3+](https://godotengine.org/download) (consigliato 4.x stabile; il progetto è stato verificato con Godot 4.8)
-- PC, oppure export Android/iOS in seguito (renderer GL Compatibility)
+- PC, browser (versione web), oppure export Android/iOS in seguito (renderer GL Compatibility)
 
 ## Come aprire e avviare
 
@@ -26,6 +26,26 @@ Verifica headless (se Godot è nel `PATH`):
 ```bash
 godot --headless --path . -s res://tests/run_headless.gd
 ```
+
+## Gioca nel browser
+
+La versione web è pubblicata su GitHub Pages:
+
+**https://fugna88.github.io/MiniRacer/**
+
+Si apre da PC e da smartphone. Sul telefono usa i pulsanti **Setup / Officina** e **Riavvia**.
+
+### Prima pubblicazione (una tantum)
+
+GitHub Pages gratuito richiede un repository **pubblico**.
+
+1. Apri il repository su GitHub.
+2. Vai in **Settings → Pages**.
+3. In **Build and deployment**, imposta **Source** su **GitHub Actions**.
+4. Fai merge su `main`, oppure apri **Actions** e lancia a mano il workflow **Deploy Web to GitHub Pages**.
+5. Quando il workflow è verde, il gioco è online all’indirizzo sopra.
+
+Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 
 ## Controlli
 

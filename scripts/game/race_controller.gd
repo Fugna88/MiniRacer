@@ -97,7 +97,13 @@ func _update_camera_zoom() -> void:
 	if camera == null:
 		return
 	var width: float = get_viewport().get_visible_rect().size.x
-	var z: float = CAMERA_ZOOM_COMPACT if width < 720.0 else CAMERA_ZOOM_WIDE
+	var display_width: float = float(DisplayServer.window_get_size().x)
+	if OS.has_feature("web"):
+		var js_width: Variant = JavaScriptBridge.eval("window.innerWidth", true)
+		if js_width != null and float(js_width) > 0.0:
+			display_width = float(js_width)
+	var compact: bool = width < 720.0 or (display_width > 0.0 and display_width < 720.0)
+	var z: float = CAMERA_ZOOM_COMPACT if compact else CAMERA_ZOOM_WIDE
 	camera.zoom = Vector2(z, z)
 
 
