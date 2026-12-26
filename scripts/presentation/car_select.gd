@@ -5,6 +5,8 @@ signal car_confirmed(car_id: String)
 signal back_pressed
 signal layout_changed(vertical: bool)
 
+const TAP_SLOP_PX: float = 12.0
+
 var catalog: Catalog
 var selected_car_id: String = ""
 var _root: Control
@@ -24,6 +26,9 @@ var _cards: Dictionary = {}
 var _layout_locked: bool = false
 var _vertical: bool = false
 var _ui_scale: float = 1.0
+var _press_car_id: String = ""
+var _press_global: Vector2 = Vector2.ZERO
+var _press_dragged: bool = false
 
 
 func _ready() -> void:
@@ -85,7 +90,8 @@ func _build() -> void:
 	UiChrome.apply_label(_title, 24)
 	titles.add_child(_title)
 	_subtitle = Label.new()
-	_subtitle.text = "Hobby Shop  ·  9 vetture HD"
+	_subtitle.name = "CarSelectSubtitle"
+	_subtitle.text = "Hobby Shop · 9 vetture HD (scorri per vederle tutte)"
 	UiChrome.apply_label(_subtitle, 14, UiChrome.ACCENT)
 	titles.add_child(_subtitle)
 
@@ -111,6 +117,7 @@ func _build() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.name = "CarScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_scroll)
 	_grid = GridContainer.new()
 	_grid.name = "CarGrid"
@@ -165,7 +172,7 @@ func _make_card(car: Dictionary) -> PanelContainer:
 	var car_id: String = str(car.get("id", ""))
 	var card := PanelContainer.new()
 	card.name = "CarCard_%s" % car_id
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.add_theme_stylebox_override("panel", UiChrome.panel_style(car_id == selected_car_id))
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -217,12 +224,47 @@ func _make_card(car: Dictionary) -> PanelContainer:
 func _on_card_input(car_id: String, event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
-		if mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
-			_select_car(car_id)
+		if mouse.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mouse.pressed:
+			_begin_press(car_id, mouse.global_position)
+		else:
+			_end_press(car_id, mouse.global_position)
+	elif event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if _press_car_id == car_id and (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_track_press(motion.global_position)
 	elif event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
-			_select_car(car_id)
+			_begin_press(car_id, touch.position)
+		else:
+			_end_press(car_id, touch.position)
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if _press_car_id == car_id:
+			_track_press(drag.position)
+
+
+func _begin_press(car_id: String, global_pos: Vector2) -> void:
+	_press_car_id = car_id
+	_press_global = global_pos
+	_press_dragged = false
+
+
+func _track_press(global_pos: Vector2) -> void:
+	if _press_car_id.is_empty():
+		return
+	if _press_global.distance_to(global_pos) > TAP_SLOP_PX:
+		_press_dragged = true
+
+
+func _end_press(car_id: String, global_pos: Vector2) -> void:
+	_track_press(global_pos)
+	if _press_car_id == car_id and not _press_dragged:
+		_select_car(car_id)
+	_press_car_id = ""
+	_press_dragged = false
 
 
 func _select_car(car_id: String) -> void:
@@ -283,6 +325,7 @@ func _on_resize() -> void:
 		return
 	_ui_scale = UiChrome.ui_scale(get_viewport())
 	_maybe_autolayout()
+	UiChrome.apply_menu_background(_bg, "bg_hobby_shop", _vertical)
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var margin: float = 10.0 * _ui_scale
 	_title.add_theme_font_size_override("font_size", int(round(24.0 * _ui_scale)))
@@ -312,22 +355,29 @@ func _on_resize() -> void:
 		size.x - margin * 2.0,
 		maxf(_footer.position.y - _scroll.position.y - margin, 80.0)
 	)
-	_grid.columns = 1 if _vertical else (2 if size.x < 980.0 else 3)
+	if _vertical:
+		_grid.columns = 2 if size.x >= 340.0 else 1
+	else:
+		_grid.columns = 2 if size.x < 980.0 else 3
 	var card_w: float = (_scroll.size.x - 16.0 * _ui_scale) / float(_grid.columns) - 8.0
-	var image_h: float = (220.0 if _vertical else 150.0) * minf(_ui_scale, 1.55)
+	var image_h: float
+	if _vertical:
+		image_h = (108.0 if _grid.columns >= 2 else 132.0) * minf(_ui_scale, 1.35)
+	else:
+		image_h = 150.0 * minf(_ui_scale, 1.55)
 	for card in _cards.values():
 		if card == null:
 			continue
-		(card as Control).custom_minimum_size = Vector2(maxf(card_w, 160.0), 0.0)
+		(card as Control).custom_minimum_size = Vector2(maxf(card_w, 140.0), 0.0)
 		var image: TextureRect = (card as Node).find_child("CarImage", true, false) as TextureRect
 		if image != null:
-			image.custom_minimum_size = Vector2(maxf(card_w - 24.0, 120.0), image_h)
+			image.custom_minimum_size = Vector2(maxf(card_w - 24.0, 100.0), image_h)
 		var name_label: Label = (card as Node).find_child("CarName", true, false) as Label
 		var cat_label: Label = (card as Node).find_child("CarCategory", true, false) as Label
 		var layout_label: Label = (card as Node).find_child("CarLayout", true, false) as Label
 		if name_label != null:
-			name_label.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))
+			name_label.add_theme_font_size_override("font_size", int(round((14.0 if _vertical else 16.0) * _ui_scale)))
 		if cat_label != null:
-			cat_label.add_theme_font_size_override("font_size", int(round(13.0 * _ui_scale)))
+			cat_label.add_theme_font_size_override("font_size", int(round(12.0 * _ui_scale)))
 		if layout_label != null:
-			layout_label.add_theme_font_size_override("font_size", int(round(13.0 * _ui_scale)))
+			layout_label.add_theme_font_size_override("font_size", int(round(12.0 * _ui_scale)))

@@ -7,7 +7,7 @@ config_version=5
 [application]
 
 config/name="MiniRacer"
-config/description="Mini4WD-style observational racing prototype — Blocks 7-9 sprites, hub, auto-setup"
+config/description="Mini4WD-style observational racing prototype — Block 10 UI polish, 32-dir iso sprites"
 run/main_scene="res://scenes/game.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
