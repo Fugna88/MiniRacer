@@ -88,8 +88,11 @@ func _ready() -> void:
 	_car_scale = SpriteFactory.display_scale()
 	_build_world()
 	_build_camera()
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_hud()
 	_start_race()
+	if track_view != null:
+		track_view.cache_static_layers()
 	var audio: Node = UiChrome.audio_node()
 	if audio != null and audio.has_method("play_race"):
 		audio.call("play_race")
@@ -154,6 +157,7 @@ func _build_camera() -> void:
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 12.0
 	camera.zoom = Vector2(CAMERA_ZOOM_WIDE, CAMERA_ZOOM_WIDE)
+	camera.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(camera)
 	camera.make_current()
 	get_viewport().size_changed.connect(_update_camera_zoom)
@@ -360,7 +364,10 @@ func _render(alpha: float) -> void:
 			body.texture = frames[frame_idx]
 			_car_frame_idx[i] = frame_idx
 		var occ_point: Vector2 = ground_iso if under else car_iso
-		body.z_index = track_view.car_draw_z(occ_point, elevated or airborne, under)
+		var draw_z: int = track_view.car_draw_z(occ_point, elevated or airborne, under)
+		if not elevated and not airborne and not under:
+			draw_z += int(round(pos.z * 18.0))
+		body.z_index = draw_z
 		shadow.z_index = track_view.shadow_draw_z(occ_point, elevated, under)
 		if bool(now.get("course_out", false)):
 			var flash_on: bool = int(Time.get_ticks_msec() / 90) % 2 == 0

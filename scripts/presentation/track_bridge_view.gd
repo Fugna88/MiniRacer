@@ -21,6 +21,7 @@ func setup(p_track: RaceTrack, p_samples: Array[TrackSample], p_shadow_pass: boo
 	samples = p_samples
 	shadow_pass = p_shadow_pass
 	_precompute()
+	set_process(false)
 	queue_redraw()
 
 
@@ -80,7 +81,7 @@ func _precompute_bridge() -> void:
 	for i in range(_lane_samples.size() - 1):
 		var a: TrackSample = _lane_samples[i]
 		var b: TrackSample = _lane_samples[i + 1]
-		if a.position.z < 0.04 and b.position.z < 0.04:
+		if a.position.z < 0.02 and b.position.z < 0.02:
 			continue
 		_volume_quads.append_array(_volume_for(a, b))
 		if a.position.z >= track.bridge_height * 0.72:
@@ -101,23 +102,18 @@ func _draw() -> void:
 		return
 	if shadow_pass:
 		for quad in _shadow_quads:
-			if _can_fill(quad):
-				draw_colored_polygon(quad, Color(0.02, 0.03, 0.04, 0.38))
+			TrackPaint.draw_quad_tris(self, quad, Color(0.02, 0.03, 0.04, 0.38))
 		return
 	for item in _volume_quads:
-		if _can_fill(item["pts"]):
-			draw_colored_polygon(item["pts"], item["color"])
+		TrackPaint.draw_quad_tris(self, item["pts"], item["color"])
 	for quad in _portal_quads:
-		if _can_fill(quad):
-			draw_colored_polygon(quad, Color(0.05, 0.06, 0.07, 0.55))
+		TrackPaint.draw_quad_tris(self, quad, Color(0.05, 0.06, 0.07, 0.55))
 	for quad in _abutment_quads:
-		if _can_fill(quad):
-			draw_colored_polygon(quad, Color(0.42, 0.44, 0.47, 0.92))
+		TrackPaint.draw_quad_tris(self, quad, Color(0.42, 0.44, 0.47, 0.92))
 	for quad in _deck_quads:
-		if _can_fill(quad["pts"]):
-			draw_colored_polygon(quad["pts"], quad["color"])
-		draw_line(quad["a_l"], quad["b_l"], Color(0.95, 0.95, 0.92, 0.70), 2.0)
-		draw_line(quad["a_r"], quad["b_r"], Color(0.95, 0.95, 0.92, 0.70), 2.0)
+		TrackPaint.draw_quad_tris(self, quad["pts"], quad["color"])
+		draw_line(quad["a_l"], quad["b_l"], Color(0.95, 0.95, 0.92, 0.70), 1.35)
+		draw_line(quad["a_r"], quad["b_r"], Color(0.95, 0.95, 0.92, 0.70), 1.35)
 	for pillar in _pillars:
 		draw_line(pillar["bot"], pillar["top"], Color(0.62, 0.64, 0.67), 5.0)
 		draw_circle(pillar["bot"], 3.2, Color(0.35, 0.36, 0.38))

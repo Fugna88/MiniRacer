@@ -218,7 +218,7 @@ func _build() -> void:
 	_car_thumb.custom_minimum_size = Vector2(42, 42)
 	_car_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_car_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_car_thumb.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_car_thumb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_car_thumb.visible = false
 	title_row.add_child(_car_thumb)
 	var title_col := VBoxContainer.new()
@@ -670,24 +670,29 @@ func _on_resize() -> void:
 	_ui_scale = _compute_ui_scale()
 	_maybe_autolayout()
 	_apply_ui_scale()
-	var margin: float = 10.0 * _ui_scale
+	var pad: Vector4 = UiChrome.padded_margin(get_viewport(), _ui_scale)
+	var margin: float = pad.x
 	var vertical: bool = _layout == LayoutMode.VERTICAL
 	var compact: bool = _is_compact() or vertical
-	_top.position = Vector2(margin, margin)
+	_top.position = Vector2(pad.x, pad.y)
 	if vertical:
-		_top.custom_minimum_size = Vector2(size.x - margin * 2.0, 0.0)
+		_top.custom_minimum_size = Vector2(size.x - pad.x - pad.z, 0.0)
 		_metrics_row.columns = 1
 	else:
-		_top.custom_minimum_size = Vector2(minf(720.0 * _ui_scale, size.x - margin * 2.0), 0.0)
+		_top.custom_minimum_size = Vector2(minf(720.0 * _ui_scale, size.x - pad.x - pad.z), 0.0)
 		_metrics_row.columns = 3
 	_top.reset_size()
+	_top.size.x = minf(_top.size.x, size.x - pad.x - pad.z)
+	_top.size.y = minf(_top.size.y, size.y - pad.y - pad.w)
+	if _top.position.y + _top.size.y > size.y - pad.w:
+		_top.position.y = maxf(pad.y, size.y - pad.w - _top.size.y)
 
 	_buttons.columns = 1 if vertical else 4
 	var button_h: float = 44.0 * _ui_scale
 	var bottom_h: float = ((button_h * 4.0) + (8.0 * _ui_scale * 3.0) + (20.0 * _ui_scale)) if vertical else (button_h + 16.0 * _ui_scale)
-	_bottom.custom_minimum_size = Vector2(size.x - margin * 2.0, bottom_h)
-	_bottom.size = Vector2(size.x - margin * 2.0, bottom_h)
-	_bottom.position = Vector2(margin, size.y - bottom_h - margin)
+	_bottom.custom_minimum_size = Vector2(size.x - pad.x - pad.z, bottom_h)
+	_bottom.size = Vector2(size.x - pad.x - pad.z, bottom_h)
+	_bottom.position = Vector2(pad.x, size.y - bottom_h - pad.w)
 	_bottom.reset_size()
 	_toggle.custom_minimum_size = Vector2((150.0 if compact else 180.0) * _ui_scale, button_h)
 	_restart.custom_minimum_size = Vector2(120.0 * _ui_scale, button_h)
@@ -699,15 +704,15 @@ func _on_resize() -> void:
 	if _minimap != null:
 		_minimap.apply_metrics(map_side)
 		_minimap.position = Vector2(
-			size.x - map_side - margin,
-			size.y - _bottom.size.y - map_side - margin * 2.0
+			size.x - map_side - pad.z,
+			size.y - _bottom.size.y - map_side - pad.w - margin
 		)
 
 	if _open:
-		var panel_w: float = size.x - margin * 2.0 if compact else minf(460.0 * _ui_scale, size.x - margin * 2.0)
-		panel_w = minf(panel_w, size.x - margin * 2.0)
+		var panel_w: float = size.x - pad.x - pad.z if compact else minf(460.0 * _ui_scale, size.x - pad.x - pad.z)
+		panel_w = minf(panel_w, size.x - pad.x - pad.z)
 		var top_reserved: float = _top.position.y + maxf(_top.size.y, _top.get_combined_minimum_size().y) + margin
-		var reserved_bottom: float = maxf(_bottom.size.y, bottom_h) + margin * 2.0
+		var reserved_bottom: float = maxf(_bottom.size.y, bottom_h) + pad.w + margin
 		var available_h: float = size.y - reserved_bottom - margin
 		if compact:
 			available_h = size.y - top_reserved - reserved_bottom
@@ -725,11 +730,11 @@ func _on_resize() -> void:
 			_hint.size = Vector2(hint_w, _hint.size.y)
 			_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if compact:
-			_officina.position = Vector2(margin, top_reserved)
+			_officina.position = Vector2(pad.x, top_reserved)
 		else:
-			_officina.position = Vector2(maxf(margin, size.x - panel_w - margin), margin)
+			_officina.position = Vector2(maxf(pad.x, size.x - panel_w - pad.z), pad.y)
 		_officina.size = Vector2(panel_w, panel_h)
 		_officina.set_deferred("size", Vector2(panel_w, panel_h))
-		if _officina.position.x + panel_w > size.x - margin:
-			_officina.position.x = maxf(margin, size.x - panel_w - margin)
+		if _officina.position.x + panel_w > size.x - pad.z:
+			_officina.position.x = maxf(pad.x, size.x - panel_w - pad.z)
 	_stats.custom_minimum_size = Vector2(_top.size.x - 24.0 * _ui_scale, 0.0)

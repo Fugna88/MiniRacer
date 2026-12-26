@@ -127,6 +127,32 @@ static func is_portrait(viewport: Viewport) -> bool:
 	return display.y > display.x + 40.0 or vp.y > vp.x + 40.0
 
 
+static func safe_insets(viewport: Viewport) -> Vector4:
+	## left, top, right, bottom padding in viewport pixels.
+	if viewport == null:
+		return Vector4.ZERO
+	var win: Vector2i = DisplayServer.window_get_size()
+	if win.x <= 0 or win.y <= 0:
+		return Vector4.ZERO
+	var safe: Rect2i = DisplayServer.get_display_safe_area()
+	if safe.size.x <= 0 or safe.size.y <= 0:
+		return Vector4.ZERO
+	var left: float = maxf(float(safe.position.x), 0.0)
+	var top: float = maxf(float(safe.position.y), 0.0)
+	var right: float = maxf(float(win.x - safe.end.x), 0.0)
+	var bottom: float = maxf(float(win.y - safe.end.y), 0.0)
+	var vp: Vector2 = viewport.get_visible_rect().size
+	var sx: float = vp.x / float(win.x) if win.x > 0 else 1.0
+	var sy: float = vp.y / float(win.y) if win.y > 0 else 1.0
+	return Vector4(left * sx, top * sy, right * sx, bottom * sy)
+
+
+static func padded_margin(viewport: Viewport, ui_scale: float, base: float = 10.0) -> Vector4:
+	var insets: Vector4 = safe_insets(viewport)
+	var m: float = base * ui_scale
+	return Vector4(m + insets.x, m + insets.y, m + insets.z, m + insets.w)
+
+
 static func audio_node() -> Node:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:

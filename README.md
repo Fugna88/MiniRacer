@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 10** di un gioco di corse in stile Mini4WD: **Menu Hub** con card illustrate, fondali portrait, Selezione Auto a scorrimento, mappa città a due livelli, poi corsa osservabile a **4 macchine**. Grafica 2D pixel-art isometrica, sprite 32 direzioni in pista, minimappa 16 direzioni, fondali, prop, audio DMG-01 e Auto-Setup.
+Prototipo **Block 11** di un gioco di corse in stile Mini4WD: splash iniziale, scelta modalità, **Arcade Hub** a 3 bande, Officina di conferma, mappa città, poi corsa osservabile a **4 macchine**. Grafica 2D pixel-art isometrica, sprite 32 direzioni in pista, minimappa 16 direzioni, fondali, prop, audio rulli/atterraggio DMG-01 e Auto-Setup.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 
@@ -50,15 +50,16 @@ Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 
 ## Controlli
 
-All'avvio si apre il **Menu Hub** in italiano:
+All'avvio si apre la **splash** `TAP TO START`, poi la scelta modalità:
 
-1. **Officina**: garage con fondale landscape/portrait, Tipo Telaio e 8 categorie di upgrade.
-2. **Selezione Auto**: hobby shop con le 9 vetture HD; scorri per vederle tutte, anche su smartphone.
-3. **Seleziona Pista**: mappa città con 4 pin (Garage, Soggiorno, Campo da basket, Scuola) e sotto-selettore numerato delle piste del luogo.
-4. **Gara**: avvia subito la corsa con auto e pista correnti.
-5. **Auto-Setup**: benchmark di più setup sulla pista scelta, tabella del migliore e applicazione in un click.
+1. **CARRIERA**: visibile ma disabilitata (`IN ARRIVO`).
+2. **ARCADE**: apre l'Arcade Hub a 3 bande.
+3. **SELEZIONA AUTO**: hobby shop con le 9 vetture HD, poi **VAI IN OFFICINA** e **CONFERMA SETUP**.
+4. **SELEZIONA TRACCIATO**: mappa città con 4 pin (Garage, Soggiorno, Campo da basket, Scuola) e sotto-selettore numerato delle piste del luogo.
+5. **AVVIA GARA**: resta bloccata finché auto+Officina e tracciato non sono confermati.
+6. **Auto-Setup**: benchmark di più setup sulla pista scelta, tabella del migliore e applicazione in un click.
 
-Il Menu Hub usa 4 card illustrate in griglia 2×2. I fondali passano automaticamente da 640×360 (landscape) a 360×640 (portrait).
+I fondali passano automaticamente da 640×360 (landscape) a 360×640 (portrait).
 
 La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara ogni vettura usa lo sprite isometrico 32 direzioni del proprio modello; le foto HD restano nel menu. La camera è più ravvicinata sulla macchina del giocatore.
 
@@ -93,7 +94,7 @@ scripts/sim/           Simulazione deterministica (niente SceneTree)
 scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk, Tipo Telaio, auto e piste
 scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina, menu selezione, audio
 scripts/game/          Flusso pre-gara, timestep fisso, camera ravvicinata, input
-scenes/game.tscn       Scena principale: Scegli Auto → Scegli Pista → Officina / Gara
+scenes/game.tscn       Scena principale: Splash → Modalità → Arcade Hub → Auto / Officina / Pista / Gara
 scenes/race.tscn       Simulatore di gara
 tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto / cataloghi / asset Block 7
 ```
@@ -190,9 +191,9 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 - HUD: Giro, Settore X/4, Posizione, velocità, tempo, batteria, stabilità, stato (`SALTO`, `ATTERRAGGIO`, `FUORI PISTA`, Sottopasso, Ponte, Dosso, Parabolica)
 - Camera di gara più ravvicinata (~30%) su desktop e smartphone portrait
 - Layout HUD orizzontale o verticale, minimappa top-down con sprite 16 dir e bordo colorato
-- Audio DMG-01 sul layer UI: BGM menu/gara/risultati, motore in loop con pitch dalla velocità, SFX salto/atterraggio/drift/crash, mute e unlock autoplay web al primo tap
+- Audio DMG-01 sul layer UI: BGM menu/gara/risultati, rulli in loop con pitch dalla velocità, SFX salto/atterraggio/drift/crash, mute e unlock autoplay web al primo tap
 - Pista e sfondo minimappa statici: niente `queue_redraw()` a ogni frame; geometria precalcolata e marker separati
 
 ## Note
 
-Questo è il Block 10: polish UI, fondali portrait, card del Menu Hub, scorrimento touch in Selezione Auto, selezione pista a due livelli, sprite isometrici 32 direzioni e camera di gara più ravvicinata. La simulazione resta quella del Block 5/6. Storia e netcode restano per i blocchi successivi.
+Questo è il Block 11: flusso arcade da gioco finito, splash, hub a 3 bande, spondine sottili, audio rulli, HUD in safe-area, pin mappa responsive, cache statica della pista e stitching Z isometrico. La simulazione resta quella del Block 5/6. Storia, Carriera e netcode restano per i blocchi successivi.
