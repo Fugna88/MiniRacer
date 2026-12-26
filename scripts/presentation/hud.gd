@@ -47,6 +47,8 @@ var _layout: int = LayoutMode.HORIZONTAL
 var _layout_locked: bool = false
 var _minimap: RaceMinimap
 var _bottom: PanelContainer
+var _shop_scroll: ScrollContainer
+var _shop_box: VBoxContainer
 var _last_lap_text: String = ""
 var _last_sector_text: String = ""
 var _last_pos_text: String = ""
@@ -269,9 +271,12 @@ func _build() -> void:
 	_officina.clip_contents = true
 	_root.add_child(_officina)
 
-	var shop := VBoxContainer.new()
-	shop.add_theme_constant_override("separation", 6)
-	_officina.add_child(shop)
+	_shop_box = VBoxContainer.new()
+	_shop_box.add_theme_constant_override("separation", 6)
+	_shop_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_shop_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_officina.add_child(_shop_box)
+	var shop: VBoxContainer = _shop_box
 
 	_shop_title = Label.new()
 	_shop_title.text = "Officina / Gara"
@@ -285,10 +290,13 @@ func _build() -> void:
 	_hint.add_theme_font_size_override("font_size", 12)
 	shop.add_child(_hint)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	shop.add_child(scroll)
+	_shop_scroll = ScrollContainer.new()
+	_shop_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_shop_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_shop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_shop_scroll.custom_minimum_size = Vector2(0, 64)
+	shop.add_child(_shop_scroll)
+	var scroll: ScrollContainer = _shop_scroll
 
 	_category_list = VBoxContainer.new()
 	_category_list.name = "CategoryList"
@@ -366,6 +374,8 @@ func _rebuild_options() -> void:
 		row.add_child(label)
 		var option := OptionButton.new()
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		option.fit_to_longest_item = false
+		option.clip_text = true
 		option.custom_minimum_size = Vector2(180.0 * _ui_scale, 36.0 * _ui_scale)
 		option.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
 		_scale_option_popup(option)
@@ -417,6 +427,8 @@ func _add_layout_selector() -> void:
 	_layout_option = OptionButton.new()
 	_layout_option.name = "LayoutSelector"
 	_layout_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_layout_option.fit_to_longest_item = false
+	_layout_option.clip_text = true
 	_layout_option.custom_minimum_size = Vector2(180.0 * _ui_scale, 36.0 * _ui_scale)
 	_layout_option.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
 	_scale_option_popup(_layout_option)
@@ -458,6 +470,7 @@ func _toggle_officina() -> void:
 	_officina.visible = _open
 	_toggle.text = "Chiudi Officina" if _open else "Setup / Officina"
 	_on_resize()
+	call_deferred("_on_resize")
 
 
 func _toggle_layout() -> void:
@@ -561,7 +574,7 @@ func _apply_ui_scale() -> void:
 		if _is_compact() or _layout == LayoutMode.VERTICAL:
 			_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema.\nOgni cambio riavvia la gara di prova."
 		else:
-			_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
+			_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema.\nOgni cambio riavvia la gara di prova."
 	if _stats != null:
 		_stats.add_theme_font_size_override("font_size", int(round(13.0 * s)))
 	for label in [_lap, _sector, _pos, _speed, _time, _status, _battery_caption, _stability_caption]:
@@ -666,18 +679,30 @@ func _on_resize() -> void:
 	if _open:
 		var panel_w: float = size.x - margin * 2.0 if compact else minf(460.0 * _ui_scale, size.x - margin * 2.0)
 		panel_w = minf(panel_w, size.x - margin * 2.0)
-		var top_reserved: float = _top.position.y + _top.size.y + margin
-		var bottom_reserved: float = bottom_h + margin * 2.0
-		var panel_h: float = minf(size.y * (0.52 if compact else 0.70), size.y - top_reserved - bottom_reserved)
-		panel_h = maxf(panel_h, 160.0 * _ui_scale)
-		_officina.custom_minimum_size = Vector2(panel_w, 0.0)
+		var top_reserved: float = _top.position.y + maxf(_top.size.y, _top.get_combined_minimum_size().y) + margin
+		var reserved_bottom: float = maxf(_bottom.size.y, bottom_h) + margin * 2.0
+		var available_h: float = size.y - reserved_bottom - margin
+		if compact:
+			available_h = size.y - top_reserved - reserved_bottom
+		available_h = maxf(available_h, 140.0 * _ui_scale)
+		var panel_h: float = available_h
+		_officina.custom_minimum_size = Vector2(panel_w, panel_h)
 		_officina.size = Vector2(panel_w, panel_h)
+		if _shop_box != null:
+			_shop_box.custom_minimum_size = Vector2(maxf(panel_w - 24.0 * _ui_scale, 80.0), 0.0)
+		if _shop_scroll != null:
+			_shop_scroll.custom_minimum_size = Vector2(0.0, 64.0 * _ui_scale)
 		if _hint != null:
 			var hint_w: float = maxf(panel_w - 36.0 * _ui_scale, 80.0)
 			_hint.custom_minimum_size = Vector2(hint_w, 0.0)
 			_hint.size = Vector2(hint_w, _hint.size.y)
+			_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if compact:
-			_officina.position = Vector2(margin, maxf(top_reserved, size.y - bottom_h - panel_h - margin * 2.0))
+			_officina.position = Vector2(margin, top_reserved)
 		else:
-			_officina.position = Vector2(size.x - panel_w - margin, margin)
+			_officina.position = Vector2(maxf(margin, size.x - panel_w - margin), margin)
+		_officina.size = Vector2(panel_w, panel_h)
+		_officina.set_deferred("size", Vector2(panel_w, panel_h))
+		if _officina.position.x + panel_w > size.x - margin:
+			_officina.position.x = maxf(margin, size.x - panel_w - margin)
 	_stats.custom_minimum_size = Vector2(_top.size.x - 24.0 * _ui_scale, 0.0)
