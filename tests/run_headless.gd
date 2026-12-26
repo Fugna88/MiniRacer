@@ -38,6 +38,7 @@ func _run_all() -> void:
 	_check_block8_hub_and_assets()
 	_check_block9_auto_setup()
 	_check_block10_ui_sprites_camera()
+	_check_block11_arcade_flow_and_assets()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -1101,6 +1102,11 @@ func _check_selection_menus() -> void:
 		_fail("car select should expose an Audio On/Off toggle")
 		cars.queue_free()
 		return
+	var vai_officina: Button = cars.find_child("ConfirmCar", true, false) as Button
+	if vai_officina == null or vai_officina.text != "VAI IN OFFICINA":
+		_fail("car select should send the player to Officina")
+		cars.queue_free()
+		return
 	cars.set_layout_vertical(true)
 	if not cars.is_vertical_layout():
 		_fail("car select should enter vertical layout")
@@ -1237,9 +1243,11 @@ func _check_block7_assets_and_presentation() -> void:
 		"race_track_dmg.ogg",
 		"results_victory_dmg.ogg",
 		"overworld_dmg.ogg",
-		"sfx_motor_loop_dmg.ogg",
 		"sfx_jump_dmg.ogg",
 		"sfx_landing_dmg.ogg",
+		"sfx_landing_dmg.wav",
+		"sfx_rollers_loop_dmg.ogg",
+		"sfx_rollers_loop_dmg.wav",
 		"sfx_drift_dmg.ogg",
 		"sfx_crash_dmg.ogg",
 	]
@@ -1248,7 +1256,7 @@ func _check_block7_assets_and_presentation() -> void:
 		if not FileAccess.file_exists(audio_path):
 			_fail("missing audio file %s" % audio_path)
 			return
-	_ok("DMG-01 audio package: 4 BGM + 5 SFX ogg files")
+	_ok("DMG-01 audio package: 4 BGM + rollers/landing SFX")
 
 	if SpriteFactory.minimap_heading_to_frame(0.0) != 0:
 		_fail("minimap frame 0 should face East")
@@ -1388,8 +1396,8 @@ func _check_block8_hub_and_assets() -> void:
 	var catalog := _catalog()
 	var hub := MenuHub.new()
 	root.add_child(hub)
-	hub.bind_state(catalog, catalog.default_car_id, catalog.default_track_id, false)
-	for button_name in ["WorkshopButton", "CarsButton", "TracksButton", "RaceButton", "AutoSetupToggle"]:
+	hub.bind_state(catalog, "", "", false, false, false)
+	for button_name in ["CarsButton", "TracksButton", "RaceButton", "AutoSetupToggle"]:
 		if hub.find_child(button_name, true, false) == null:
 			_fail("menu hub missing %s" % button_name)
 			hub.queue_free()
@@ -1397,25 +1405,24 @@ func _check_block8_hub_and_assets() -> void:
 	var race_btn: Button = hub.find_child("RaceButton", true, false) as Button
 	var cars_btn: Button = hub.find_child("CarsButton", true, false) as Button
 	var tracks_btn: Button = hub.find_child("TracksButton", true, false) as Button
-	var workshop_btn: Button = hub.find_child("WorkshopButton", true, false) as Button
-	if workshop_btn == null or workshop_btn.text != "Officina":
-		_fail("hub Officina button missing")
-		hub.queue_free()
-		return
-	if cars_btn == null or cars_btn.text != "Selezione Auto":
+	if cars_btn == null or cars_btn.text != "SELEZIONA AUTO":
 		_fail("hub Selezione Auto button missing")
 		hub.queue_free()
 		return
-	if tracks_btn == null or tracks_btn.text != "Seleziona Pista":
-		_fail("hub Seleziona Pista button missing")
+	if tracks_btn == null or tracks_btn.text != "SELEZIONA TRACCIATO":
+		_fail("hub Seleziona Tracciato button missing")
 		hub.queue_free()
 		return
-	if race_btn == null or race_btn.text != "Gara":
-		_fail("hub Gara button missing")
+	if race_btn == null or race_btn.text != "AVVIA GARA":
+		_fail("hub Avvia Gara button missing")
 		hub.queue_free()
 		return
-	if hub.find_child("HubCardGrid", true, false) == null:
-		_fail("menu hub should show a 2x2 image-card grid")
+	if hub.find_child("ArcadeBands", true, false) == null:
+		_fail("arcade hub should show 3 vertical bands")
+		hub.queue_free()
+		return
+	if race_btn.disabled != true:
+		_fail("Avvia Gara should stay locked until car and track are confirmed")
 		hub.queue_free()
 		return
 	var gara_image: TextureRect = race_btn.find_child("CardImage", true, false) as TextureRect
@@ -1432,7 +1439,7 @@ func _check_block8_hub_and_assets() -> void:
 		_fail("menu hub should enter vertical layout")
 		hub.queue_free()
 		return
-	_ok("Main Menu Hub exposes Officina, Selezione Auto, Seleziona Pista, Gara and Auto-Setup")
+	_ok("Arcade Hub exposes 3 bands, Auto-Setup and locked Avvia Gara")
 	hub.queue_free()
 
 	var workshop := WorkshopMenu.new()
@@ -1449,6 +1456,11 @@ func _check_block8_hub_and_assets() -> void:
 		return
 	if workshop.find_child("LayoutSelector", true, false) == null:
 		_fail("workshop should expose Tipo Telaio")
+		workshop.queue_free()
+		return
+	var confirm_setup: Button = workshop.find_child("ConfirmSetup", true, false) as Button
+	if confirm_setup == null or confirm_setup.text != "CONFERMA SETUP":
+		_fail("workshop should expose CONFERMA SETUP")
 		workshop.queue_free()
 		return
 	_ok("Officina workshop loads garage configurator")
@@ -1541,3 +1553,92 @@ func _check_block10_ui_sprites_camera() -> void:
 		_fail("race camera should sit closer to the player car")
 		return
 	_ok("32-dir iso sprites and closer race camera zoom")
+
+
+func _check_block11_arcade_flow_and_assets() -> void:
+	if not FileAccess.file_exists("res://assets/menu_hub/title_splash.jpg"):
+		_fail("missing title splash title_splash.jpg")
+		return
+	var splash_size: Vector2i = _png_size("res://assets/menu_hub/title_splash.jpg")
+	if splash_size != Vector2i(1792, 1008):
+		_fail("title splash should be 1792x1008, got %s" % splash_size)
+		return
+	_ok("title splash 1792x1008 is present")
+
+	var splash := TitleSplash.new()
+	root.add_child(splash)
+	var prompt: Label = splash.find_child("TapToStart", true, false) as Label
+	if prompt == null or prompt.text != "TAP TO START":
+		_fail("title splash should show TAP TO START")
+		splash.queue_free()
+		return
+	var splash_bg: TextureRect = splash.find_child("TitleSplash", true, false) as TextureRect
+	if splash_bg == null or splash_bg.texture == null:
+		_fail("title splash should display title_splash.jpg")
+		splash.queue_free()
+		return
+	_ok("title splash shows TAP TO START over the splash art")
+	splash.queue_free()
+
+	var modes := ModeSelect.new()
+	root.add_child(modes)
+	var career: Button = modes.find_child("CareerButton", true, false) as Button
+	var arcade: Button = modes.find_child("ArcadeButton", true, false) as Button
+	if career == null or not career.disabled:
+		_fail("CARRIERA should be visible and disabled")
+		modes.queue_free()
+		return
+	if modes.find_child("ComingSoon", true, false) == null:
+		_fail("CARRIERA should show an IN ARRIVO badge")
+		modes.queue_free()
+		return
+	if arcade == null or arcade.disabled:
+		_fail("ARCADE should be selectable")
+		modes.queue_free()
+		return
+	_ok("mode select keeps CARRIERA locked and ARCADE open")
+	modes.queue_free()
+
+	var catalog := _catalog()
+	var hub := MenuHub.new()
+	root.add_child(hub)
+	hub.bind_state(catalog, catalog.default_car_id, catalog.default_track_id, false, true, true)
+	if not hub.race_unlocked():
+		_fail("Avvia Gara should unlock after car+workshop and track confirmation")
+		hub.queue_free()
+		return
+	hub.bind_state(catalog, catalog.default_car_id, "", false, true, false)
+	if hub.race_unlocked():
+		_fail("Avvia Gara should stay locked without a track")
+		hub.queue_free()
+		return
+	_ok("Arcade Hub unlocks Avvia Gara only after car and track confirmation")
+	hub.queue_free()
+
+	if TrackPaint.wall_draw_thickness(catalog.build_track(Catalog.DEFAULT_TRACK_ID)) > 0.04:
+		_fail("visual spondine should stay slender")
+		return
+	_ok("visual track rails use a thin Mini4WD profile")
+
+	var audio: Node = root.get_node_or_null("GameAudio")
+	if audio == null:
+		audio = load("res://scripts/presentation/game_audio.gd").new()
+		root.add_child(audio)
+	if audio.has_method("rollers_path"):
+		var rollers: String = str(audio.call("rollers_path"))
+		if rollers.find("sfx_rollers_loop_dmg") < 0:
+			_fail("race audio should use sfx_rollers_loop_dmg, got %s" % rollers)
+			return
+	if audio.has_method("landing_path"):
+		var landing: String = str(audio.call("landing_path"))
+		if landing.find("sfx_landing_dmg") < 0:
+			_fail("landing SFX should use sfx_landing_dmg, got %s" % landing)
+			return
+	_ok("race audio uses rollers loop and updated landing SFX")
+
+	var vp_w: int = int(ProjectSettings.get_setting("display/window/size/viewport_width", 0))
+	var vp_h: int = int(ProjectSettings.get_setting("display/window/size/viewport_height", 0))
+	if vp_w < 1920 or vp_h < 1080:
+		_fail("in-race viewport should be at least 1920x1080, got %dx%d" % [vp_w, vp_h])
+		return
+	_ok("race viewport is 1920x1080 for sharper rendering")

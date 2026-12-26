@@ -240,7 +240,7 @@ func _build() -> void:
 	footer_box.add_child(actions)
 	_back = Button.new()
 	_back.name = "BackToHub"
-	_back.text = "Menu Hub"
+	_back.text = "Arcade Hub"
 	_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UiChrome.apply_button(_back, 16)
 	_back.pressed.connect(func() -> void: back_pressed.emit())
@@ -382,7 +382,7 @@ func _on_resize() -> void:
 	_maybe_autolayout()
 	UiChrome.apply_menu_background(_bg, "map_city", _vertical)
 	var size: Vector2 = get_viewport().get_visible_rect().size
-	var margin: float = 10.0 * _ui_scale
+	var pad: Vector4 = UiChrome.padded_margin(get_viewport(), _ui_scale)
 	_title.add_theme_font_size_override("font_size", int(round(24.0 * _ui_scale)))
 	_subtitle.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
 	_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
@@ -391,23 +391,27 @@ func _on_resize() -> void:
 	_detail.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
 	_back.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))
 	_confirm.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))
-	_header.position = Vector2(margin, margin)
+	_header.position = Vector2(pad.x, pad.y)
 	_header.size = Vector2(0.0, 0.0)
 	_header.reset_size()
-	_footer.custom_minimum_size = Vector2(size.x - margin * 2.0, 0.0)
-	_footer.size = Vector2(size.x - margin * 2.0, 0.0)
+	_footer.custom_minimum_size = Vector2(size.x - pad.x - pad.z, 0.0)
+	_footer.size = Vector2(size.x - pad.x - pad.z, 0.0)
 	_footer.reset_size()
 	var footer_h: float = maxf(_footer.get_combined_minimum_size().y, 132.0 * _ui_scale)
-	_footer.size = Vector2(size.x - margin * 2.0, footer_h)
-	_footer.position = Vector2(margin, size.y - footer_h - margin)
+	_footer.size = Vector2(size.x - pad.x - pad.z, footer_h)
+	_footer.position = Vector2(pad.x, size.y - footer_h - pad.w)
 	_place_pins(size)
 
 
 func _place_pins(view_size: Vector2) -> void:
 	var map_size: Vector2 = _map_size()
 	var cover: Rect2 = UiChrome.cover_rect(view_size, map_size)
-	var pin_scale: float = clampf(cover.size.x / map_size.x, 0.85, 1.8)
-	var pin_size: Vector2 = PIN_SIZE * pin_scale
+	var map_scale: float = cover.size.x / maxf(map_size.x, 1.0)
+	var pin_side: float = PIN_SIZE.x * map_scale
+	var min_tap: float = 44.0 * maxf(_ui_scale, 1.0)
+	var max_tap: float = minf(view_size.x, view_size.y) * 0.16
+	pin_side = clampf(pin_side, min_tap, maxf(max_tap, min_tap))
+	var pin_size := Vector2(pin_side, pin_side)
 	for location in LOCATIONS:
 		var track_ids: Array = location.get("track_ids", [])
 		var pin_key: String = str(track_ids[0]) if not track_ids.is_empty() else str(location.get("id", ""))
@@ -415,11 +419,12 @@ func _place_pins(view_size: Vector2) -> void:
 		if pin == null:
 			continue
 		pin.size = pin_size
+		pin.custom_minimum_size = pin_size
 		var nx: float = float(location.get("px" if _vertical else "x", 0.0))
 		var ny: float = float(location.get("py" if _vertical else "y", 0.0))
 		var tip := Vector2(
 			cover.position.x + nx * cover.size.x,
 			cover.position.y + ny * cover.size.y
 		)
-		# Pin art is anchored at the tip, bottom-center of the 48x48 icon.
+		# Pin art is anchored at the tip, bottom-center of the icon.
 		pin.position = tip - Vector2(pin_size.x * 0.5, pin_size.y)

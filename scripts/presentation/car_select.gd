@@ -41,8 +41,6 @@ func _ready() -> void:
 func bind_catalog(p_catalog: Catalog, p_selected_id: String = "") -> void:
 	catalog = p_catalog
 	selected_car_id = p_selected_id
-	if selected_car_id.is_empty() and catalog != null:
-		selected_car_id = catalog.default_car_id
 	_rebuild_cards()
 	_refresh_selection()
 	_on_resize()
@@ -141,14 +139,14 @@ func _build() -> void:
 	footer_box.add_child(_detail)
 	_confirm = Button.new()
 	_confirm.name = "ConfirmCar"
-	_confirm.text = "Conferma Auto"
+	_confirm.text = "VAI IN OFFICINA"
 	_confirm.custom_minimum_size = Vector2(220, 48)
 	UiChrome.apply_button(_confirm, 16, true)
 	_confirm.pressed.connect(_on_confirm)
 	footer_box.add_child(_confirm)
 	_back = Button.new()
 	_back.name = "BackToHub"
-	_back.text = "Menu Hub"
+	_back.text = "Arcade Hub"
 	_back.custom_minimum_size = Vector2(180, 44)
 	UiChrome.apply_button(_back, 15)
 	_back.pressed.connect(func() -> void: back_pressed.emit())
@@ -279,6 +277,10 @@ func _refresh_selection() -> void:
 			card.add_theme_stylebox_override("panel", UiChrome.panel_style(str(car_id) == selected_car_id))
 	if catalog == null or _detail == null:
 		return
+	if selected_car_id.is_empty():
+		_detail.text = "Scegli una vettura, poi vai in Officina"
+		_confirm.disabled = true
+		return
 	var car: Dictionary = catalog.get_car(selected_car_id)
 	var layout: Dictionary = catalog.get_layout(catalog.default_layout_for_car(selected_car_id))
 	_detail.text = "%s  ·  %s  ·  Tipo Telaio predefinito: %s" % [
@@ -327,7 +329,8 @@ func _on_resize() -> void:
 	_maybe_autolayout()
 	UiChrome.apply_menu_background(_bg, "bg_hobby_shop", _vertical)
 	var size: Vector2 = get_viewport().get_visible_rect().size
-	var margin: float = 10.0 * _ui_scale
+	var pad: Vector4 = UiChrome.padded_margin(get_viewport(), _ui_scale)
+	var margin: float = pad.x
 	_title.add_theme_font_size_override("font_size", int(round(24.0 * _ui_scale)))
 	_subtitle.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
 	_detail.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
@@ -340,19 +343,19 @@ func _on_resize() -> void:
 		UiChrome.sync_audio_button(_audio_btn)
 	_confirm.custom_minimum_size = Vector2((size.x - margin * 4.0) if _vertical else 240.0 * _ui_scale, 48.0 * _ui_scale)
 
-	_header.position = Vector2(margin, margin)
-	_header.size = Vector2(size.x - margin * 2.0, 0.0)
+	_header.position = Vector2(pad.x, pad.y)
+	_header.size = Vector2(size.x - pad.x - pad.z, 0.0)
 	_header.reset_size()
 
 	var footer_h: float = (162.0 if _vertical else 140.0) * _ui_scale
-	_footer.custom_minimum_size = Vector2(size.x - margin * 2.0, footer_h)
-	_footer.size = Vector2(size.x - margin * 2.0, footer_h)
-	_footer.position = Vector2(margin, size.y - footer_h - margin)
+	_footer.custom_minimum_size = Vector2(size.x - pad.x - pad.z, footer_h)
+	_footer.size = Vector2(size.x - pad.x - pad.z, footer_h)
+	_footer.position = Vector2(pad.x, size.y - footer_h - pad.w)
 	_footer.reset_size()
 
-	_scroll.position = Vector2(margin, _header.position.y + _header.size.y + margin)
+	_scroll.position = Vector2(pad.x, _header.position.y + _header.size.y + margin)
 	_scroll.size = Vector2(
-		size.x - margin * 2.0,
+		size.x - pad.x - pad.z,
 		maxf(_footer.position.y - _scroll.position.y - margin, 80.0)
 	)
 	if _vertical:

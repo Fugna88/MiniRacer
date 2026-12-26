@@ -64,8 +64,9 @@ static func _can_fill(pts: PackedVector2Array) -> bool:
 	return not Geometry2D.triangulate_polygon(pts).is_empty()
 
 
-static func wall_draw_thickness(track: RaceTrack) -> float:
-	return maxf(track.wall_thickness, 0.07)
+static func wall_draw_thickness(_track: RaceTrack) -> float:
+	# Visual Mini4WD rails stay slender; physics thickness lives in sim/.
+	return 0.028
 
 
 static func wall_draw_height(track: RaceTrack) -> float:
@@ -94,6 +95,7 @@ static func draw_wall_segment(
 	var a_in: Vector3 = IsoMath.offset_point(a.position, a.tangent, lateral - thick * 0.5)
 	var b_out: Vector3 = IsoMath.offset_point(b.position, b.tangent, lateral + thick * 0.5)
 	var b_in: Vector3 = IsoMath.offset_point(b.position, b.tangent, lateral - thick * 0.5)
+	# Keep wall feet stitched to banked / ramped lane edges.
 	var a_out_t := Vector3(a_out.x, a_out.y, a_out.z + height)
 	var a_in_t := Vector3(a_in.x, a_in.y, a_in.z + height)
 	var b_out_t := Vector3(b_out.x, b_out.y, b_out.z + height)
@@ -121,9 +123,45 @@ static func draw_wall_segment(
 		IsoMath.world_to_iso(b_in_t),
 		IsoMath.world_to_iso(b_out_t),
 	])
-	if _can_fill(face):
-		canvas.draw_colored_polygon(face, color.darkened(0.16))
-	if _can_fill(cap):
-		canvas.draw_colored_polygon(cap, color.lightened(0.10))
-	canvas.draw_line(IsoMath.world_to_iso(a_out_t), IsoMath.world_to_iso(b_out_t), color.lightened(0.18), 2.4)
-	canvas.draw_line(IsoMath.world_to_iso(a_in_t), IsoMath.world_to_iso(b_in_t), color.lightened(0.12), 2.0)
+	_draw_quad_tris(canvas, face, color.darkened(0.16))
+	_draw_quad_tris(canvas, cap, color.lightened(0.10))
+	canvas.draw_line(IsoMath.world_to_iso(a_out_t), IsoMath.world_to_iso(b_out_t), color.lightened(0.18), 1.15)
+	canvas.draw_line(IsoMath.world_to_iso(a_in_t), IsoMath.world_to_iso(b_in_t), color.lightened(0.12), 0.95)
+
+
+static func wall_point(track: RaceTrack, smp: TrackSample, lateral_from_lane: float, extra_z: float = 0.0) -> Vector3:
+	var left: Vector2 = IsoMath.left_normal(smp.tangent)
+	var z: float = smp.position.z
+	if track != null:
+		z = track.lane_height_at(smp.s, smp.lane, smp.lateral + lateral_from_lane)
+	return Vector3(
+		smp.position.x + left.x * lateral_from_lane,
+		smp.position.y + left.y * lateral_from_lane,
+		z + extra_z
+	)
+
+
+static func draw_quad_tris(canvas: CanvasItem, pts: PackedVector2Array, color: Color) -> void:
+	_draw_quad_tris(canvas, pts, color)
+
+
+static func _draw_quad_tris(canvas: CanvasItem, pts: PackedVector2Array, color: Color) -> void:
+	if pts.size() < 3:
+		return
+	if pts.size() == 4:
+		_draw_tri_if_valid(canvas, PackedVector2Array([pts[0], pts[1], pts[2]]), color)
+		_draw_tri_if_valid(canvas, PackedVector2Array([pts[0], pts[2], pts[3]]), color)
+		return
+	if _can_fill(pts):
+		canvas.draw_colored_polygon(pts, color)
+
+
+static func _draw_tri_if_valid(canvas: CanvasItem, pts: PackedVector2Array, color: Color) -> void:
+	if pts.size() < 3:
+		return
+	var area: float = absf((pts[1] - pts[0]).cross(pts[2] - pts[0]))
+	if area < 0.35:
+		return
+	if Geometry2D.triangulate_polygon(pts).is_empty():
+		return
+	canvas.draw_colored_polygon(pts, color)

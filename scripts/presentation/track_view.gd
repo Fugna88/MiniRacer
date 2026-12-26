@@ -14,7 +14,7 @@ const Z_BRIDGE: int = 40
 const Z_BRIDGE_WALL_FAR: int = 44
 const Z_CAR_BRIDGE: int = 52
 const Z_BRIDGE_WALL_NEAR: int = 60
-const WALL_CHUNK_STEP: int = 5
+const WALL_CHUNK_STEP: int = 8
 
 var track: RaceTrack
 var ground: TrackGroundView
@@ -50,6 +50,77 @@ func setup(p_track: RaceTrack) -> void:
 	add_child(bridge)
 	_occlusion = bridge.occlusion_polygon()
 	_build_wall_chunks()
+	set_process(false)
+
+
+func cache_static_layers() -> void:
+	if OS.has_feature("headless") or DisplayServer.get_name() == "headless":
+		return
+	call_deferred("_bake_static_layers")
+
+
+func _bake_static_layers() -> void:
+	if ground == null or not is_inside_tree():
+		return
+	var bounds: Rect2 = _iso_bounds()
+	if bounds.size.x < 8.0 or bounds.size.y < 8.0:
+		return
+	var pad: float = 48.0
+	var origin: Vector2 = bounds.position - Vector2(pad, pad)
+	var size: Vector2 = bounds.size + Vector2(pad * 2.0, pad * 2.0)
+	var vp := SubViewport.new()
+	vp.name = "TrackBakeViewport"
+	vp.disable_3d = true
+	vp.transparent_bg = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	vp.size = Vector2i(maxi(int(ceil(size.x)), 8), maxi(int(ceil(size.y)), 8))
+	add_child(vp)
+	var bake_root := Node2D.new()
+	bake_root.position = -origin
+	vp.add_child(bake_root)
+	var baked_ground := TrackGroundView.new()
+	baked_ground.setup(track, _samples)
+	bake_root.add_child(baked_ground)
+	var baked_shadow := TrackBridgeView.new()
+	baked_shadow.setup(track, _samples, true)
+	bake_root.add_child(baked_shadow)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var tex: ViewportTexture = vp.get_texture()
+	if tex == null:
+		vp.queue_free()
+		return
+	var img: Image = tex.get_image()
+	if img == null or img.is_empty():
+		vp.queue_free()
+		return
+	var sprite := Sprite2D.new()
+	sprite.name = "BakedGround"
+	sprite.centered = false
+	sprite.texture = ImageTexture.create_from_image(img)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = origin
+	sprite.z_index = Z_GROUND
+	add_child(sprite)
+	ground.visible = false
+	bridge_shadow.visible = false
+	vp.queue_free()
+
+
+func _iso_bounds() -> Rect2:
+	var min_x: float = INF
+	var min_y: float = INF
+	var max_x: float = -INF
+	var max_y: float = -INF
+	for smp in _samples:
+		var iso: Vector2 = IsoMath.world_to_iso(smp.position)
+		min_x = minf(min_x, iso.x)
+		min_y = minf(min_y, iso.y)
+		max_x = maxf(max_x, iso.x)
+		max_y = maxf(max_y, iso.y)
+	var pad_world: float = 3.2
+	var extra: Vector2 = Vector2(IsoMath.TILE_W, IsoMath.TILE_H) * pad_world
+	return Rect2(Vector2(min_x, min_y) - extra, Vector2(max_x - min_x, max_y - min_y) + extra * 2.0)
 
 
 func update_occlusion(car_iso: Vector2, elevated: bool) -> void:
@@ -97,16 +168,8 @@ func _build_wall_chunks() -> void:
 	var thick: float = TrackPaint.wall_draw_thickness(track)
 	for lane in track.lane_count:
 		var lane_samples: Array[TrackSample] = track.sample_lane_polyline(lane, 0.10)
-		_stabilize_tangents(lane_samples)
 		_add_lane_walls(lane_samples, lane, thick)
 	_add_overpass_walls(thick)
-
-
-func _stabilize_tangents(lane_samples: Array[TrackSample]) -> void:
-	for smp in lane_samples:
-		var base: TrackSample = track.sample(smp.s)
-		smp.tangent = base.tangent
-		smp.heading = base.heading
 
 
 func _add_lane_walls(lane_samples: Array[TrackSample], lane: int, thick: float) -> void:
@@ -132,7 +195,6 @@ func _add_lane_walls(lane_samples: Array[TrackSample], lane: int, thick: float) 
 
 func _add_overpass_walls(thick: float) -> void:
 	var lane_samples: Array[TrackSample] = track.sample_lane_polyline(track.overpass_lane, 0.10)
-	_stabilize_tangents(lane_samples)
 	var i: int = 0
 	while i < lane_samples.size() - 1:
 		var j: int = mini(i + WALL_CHUNK_STEP, lane_samples.size() - 1)
@@ -157,7 +219,8 @@ func _spawn_wall(a: TrackSample, b: TrackSample, lateral: float, thick: float, o
 		height,
 		TrackPaint.wall_color(a, outer),
 		outer,
-		elevated
+		elevated,
+		track
 	)
 	if elevated:
 		chunk.z_index = Z_BRIDGE_WALL_FAR

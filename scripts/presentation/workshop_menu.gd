@@ -2,6 +2,7 @@ class_name WorkshopMenu
 extends CanvasLayer
 
 signal loadout_changed(loadout: Dictionary)
+signal confirm_pressed
 signal back_pressed
 signal layout_changed(vertical: bool)
 
@@ -19,6 +20,7 @@ var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _stats: Label
 var _back: Button
+var _confirm: Button
 var _layout_option: OptionButton
 var _option_buttons: Dictionary = {}
 var _layout_locked: bool = false
@@ -120,12 +122,20 @@ func _build() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 6)
 	_scroll.add_child(_list)
-	_back = Button.new()
-	_back.name = "BackToHub"
-	_back.text = "Menu Hub"
-	UiChrome.apply_button(_back, 16, true)
-	_back.pressed.connect(func() -> void:
+	_confirm = Button.new()
+	_confirm.name = "ConfirmSetup"
+	_confirm.text = "CONFERMA SETUP"
+	UiChrome.apply_button(_confirm, 16, true)
+	_confirm.pressed.connect(func() -> void:
 		loadout_changed.emit(loadout.duplicate(true))
+		confirm_pressed.emit()
+	)
+	box.add_child(_confirm)
+	_back = Button.new()
+	_back.name = "BackToCars"
+	_back.text = "Selezione Auto"
+	UiChrome.apply_button(_back, 16)
+	_back.pressed.connect(func() -> void:
 		back_pressed.emit()
 	)
 	box.add_child(_back)
@@ -262,11 +272,14 @@ func _on_resize() -> void:
 	_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
 	_audio_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
 	var size: Vector2 = get_viewport().get_visible_rect().size
-	var margin: float = 10.0 * _ui_scale
-	_header.position = Vector2(margin, margin)
-	_header.size = Vector2(size.x - margin * 2.0, 0.0)
+	var pad: Vector4 = UiChrome.padded_margin(get_viewport(), _ui_scale)
+	_header.position = Vector2(pad.x, pad.y)
+	_header.size = Vector2(size.x - pad.x - pad.z, 0.0)
 	_header.reset_size()
-	var top: float = _header.position.y + maxf(_header.size.y, 64.0) + margin
-	_panel.position = Vector2(margin, top)
-	_panel.size = Vector2(size.x - margin * 2.0, maxf(size.y - top - margin, 180.0))
+	var top: float = _header.position.y + maxf(_header.size.y, 64.0) + pad.x
+	_panel.position = Vector2(pad.x, top)
+	_panel.size = Vector2(size.x - pad.x - pad.z, maxf(size.y - top - pad.w, 180.0))
 	_back.custom_minimum_size = Vector2(180.0 * _ui_scale, 44.0 * _ui_scale)
+	if _confirm != null:
+		_confirm.custom_minimum_size = Vector2(220.0 * _ui_scale, 48.0 * _ui_scale)
+		_confirm.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))

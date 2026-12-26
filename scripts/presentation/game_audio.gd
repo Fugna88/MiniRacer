@@ -7,9 +7,11 @@ const BGM_MENU: String = AUDIO_DIR + "menu_garage_dmg.ogg"
 const BGM_RACE: String = AUDIO_DIR + "race_track_dmg.ogg"
 const BGM_RESULTS: String = AUDIO_DIR + "results_victory_dmg.ogg"
 const BGM_OVERWORLD: String = AUDIO_DIR + "overworld_dmg.ogg"
-const SFX_MOTOR: String = AUDIO_DIR + "sfx_motor_loop_dmg.ogg"
+const SFX_ROLLERS_WAV: String = AUDIO_DIR + "sfx_rollers_loop_dmg.wav"
+const SFX_ROLLERS_OGG: String = AUDIO_DIR + "sfx_rollers_loop_dmg.ogg"
 const SFX_JUMP: String = AUDIO_DIR + "sfx_jump_dmg.ogg"
-const SFX_LANDING: String = AUDIO_DIR + "sfx_landing_dmg.ogg"
+const SFX_LANDING_WAV: String = AUDIO_DIR + "sfx_landing_dmg.wav"
+const SFX_LANDING_OGG: String = AUDIO_DIR + "sfx_landing_dmg.ogg"
 const SFX_DRIFT: String = AUDIO_DIR + "sfx_drift_dmg.ogg"
 const SFX_CRASH: String = AUDIO_DIR + "sfx_crash_dmg.ogg"
 
@@ -22,7 +24,7 @@ var unlocked: bool = false
 var bgm_mode: int = BgmMode.NONE
 
 var _bgm: AudioStreamPlayer
-var _motor: AudioStreamPlayer
+var _rollers: AudioStreamPlayer
 var _drift: AudioStreamPlayer
 var _sfx: AudioStreamPlayer
 var _pending_bgm: int = BgmMode.MENU
@@ -31,16 +33,17 @@ var _prev_landing: bool = false
 var _prev_course_out: bool = false
 var _race_active: bool = false
 var _results_latched: bool = false
+var _rollers_path: String = ""
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_bgm = _make_player("BgmPlayer")
-	_motor = _make_player("MotorPlayer")
+	_rollers = _make_player("RollerPlayer")
 	_drift = _make_player("DriftPlayer")
 	_sfx = _make_player("SfxPlayer")
 	_bgm.finished.connect(_on_bgm_finished)
-	_motor.finished.connect(_on_motor_finished)
+	_rollers.finished.connect(_on_rollers_finished)
 	_drift.finished.connect(_on_drift_finished)
 	if not OS.has_feature("web"):
 		unlocked = true
@@ -149,18 +152,18 @@ func update_from_race_snapshot(snap: Dictionary, countdown: float) -> void:
 	var stability: float = float(car.get("stability", 1.0))
 	var on_curve: bool = bool(car.get("on_curve", false))
 	if countdown > 0.0:
-		_stop_motor()
+		_stop_rollers()
 		_stop_drift()
 	else:
-		_update_motor(speed, course_out)
+		_update_rollers(speed, course_out, airborne)
 		_update_drift(on_curve, stability, course_out, airborne)
 	if airborne and not _prev_airborne:
-		_play_sfx(SFX_JUMP)
+		_play_sfx(_first_existing([SFX_JUMP]))
 	if landing and not _prev_landing:
-		_play_sfx(SFX_LANDING)
+		_play_sfx(_landing_path())
 	if course_out and not _prev_course_out:
-		_play_sfx(SFX_CRASH)
-		_stop_motor()
+		_play_sfx(_first_existing([SFX_CRASH]))
+		_stop_rollers()
 		_stop_drift()
 	_prev_airborne = airborne
 	_prev_landing = landing
@@ -169,6 +172,14 @@ func update_from_race_snapshot(snap: Dictionary, countdown: float) -> void:
 
 func overworld_path() -> String:
 	return BGM_OVERWORLD
+
+
+func rollers_path() -> String:
+	return _rollers_stream_path()
+
+
+func landing_path() -> String:
+	return _landing_path()
 
 
 func _make_player(player_name: String) -> AudioStreamPlayer:
@@ -207,20 +218,21 @@ func _play_bgm(mode: int) -> void:
 	_bgm.play()
 
 
-func _update_motor(speed: float, course_out: bool) -> void:
-	if course_out or muted or not unlocked:
-		_stop_motor()
+func _update_rollers(speed: float, course_out: bool, airborne: bool) -> void:
+	if course_out or airborne or muted or not unlocked:
+		_stop_rollers()
 		return
-	var stream: AudioStream = _load_stream(SFX_MOTOR, true)
+	var path: String = _rollers_stream_path()
+	var stream: AudioStream = _load_stream(path, true)
 	if stream == null:
 		return
-	if _motor.stream != stream:
-		_motor.stream = stream
+	if _rollers.stream != stream:
+		_rollers.stream = stream
 	var t: float = clampf(speed / 10.0, 0.0, 1.0)
-	_motor.pitch_scale = lerpf(0.86, 1.28, t)
-	_motor.volume_db = lerpf(-10.0, -2.0, t)
-	if not _motor.playing:
-		_motor.play()
+	_rollers.pitch_scale = lerpf(0.92, 1.18, t)
+	_rollers.volume_db = lerpf(-14.0, -5.0, t)
+	if not _rollers.playing:
+		_rollers.play()
 
 
 func _update_drift(on_curve: bool, stability: float, course_out: bool, airborne: bool) -> void:
@@ -238,7 +250,7 @@ func _update_drift(on_curve: bool, stability: float, course_out: bool, airborne:
 
 
 func _play_sfx(path: String) -> void:
-	if muted or not unlocked:
+	if muted or not unlocked or path.is_empty():
 		return
 	var stream: AudioStream = _load_stream(path, false)
 	if stream == null:
@@ -249,13 +261,13 @@ func _play_sfx(path: String) -> void:
 
 
 func _stop_race_sfx() -> void:
-	_stop_motor()
+	_stop_rollers()
 	_stop_drift()
 
 
-func _stop_motor() -> void:
-	if _motor != null and _motor.playing:
-		_motor.stop()
+func _stop_rollers() -> void:
+	if _rollers != null and _rollers.playing:
+		_rollers.stop()
 
 
 func _stop_drift() -> void:
@@ -275,17 +287,52 @@ func _apply_mute() -> void:
 			_sfx.stop()
 
 
+func _rollers_stream_path() -> String:
+	if not _rollers_path.is_empty():
+		return _rollers_path
+	# WAV keeps sample-accurate seamless loops on desktop, mobile and Web.
+	if _resource_exists(SFX_ROLLERS_WAV):
+		_rollers_path = SFX_ROLLERS_WAV
+	else:
+		_rollers_path = SFX_ROLLERS_OGG
+	return _rollers_path
+
+
+func _landing_path() -> String:
+	if _resource_exists(SFX_LANDING_WAV):
+		return SFX_LANDING_WAV
+	return SFX_LANDING_OGG
+
+
+func _first_existing(paths: Array[String]) -> String:
+	for path in paths:
+		if _resource_exists(path):
+			return path
+	return ""
+
+
+func _resource_exists(path: String) -> bool:
+	return ResourceLoader.exists(path) or FileAccess.file_exists(path)
+
+
 func _load_stream(path: String, loop: bool) -> AudioStream:
-	if path.is_empty() or not ResourceLoader.exists(path):
-		if not FileAccess.file_exists(path):
-			return null
-	var loaded: Resource = load(path) if ResourceLoader.exists(path) else null
-	if loaded == null and FileAccess.file_exists(path):
-		loaded = load(path)
+	if path.is_empty() or not _resource_exists(path):
+		return null
+	var loaded: Resource = load(path)
 	if loaded is AudioStreamOggVorbis:
 		var ogg := loaded as AudioStreamOggVorbis
 		ogg.loop = loop
 		return ogg
+	if loaded is AudioStreamWAV:
+		var wav := loaded as AudioStreamWAV
+		if loop:
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			var frames: int = int(round(wav.get_length() * float(wav.mix_rate)))
+			wav.loop_end = maxi(frames, 1)
+		else:
+			wav.loop_mode = AudioStreamWAV.LOOP_DISABLED
+		return wav
 	if loaded is AudioStream:
 		return loaded as AudioStream
 	return null
@@ -299,10 +346,10 @@ func _on_bgm_finished() -> void:
 	_bgm.play()
 
 
-func _on_motor_finished() -> void:
+func _on_rollers_finished() -> void:
 	if muted or not unlocked or not _race_active:
 		return
-	_motor.play()
+	_rollers.play()
 
 
 func _on_drift_finished() -> void:
