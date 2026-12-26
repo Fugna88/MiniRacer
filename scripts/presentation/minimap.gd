@@ -1,7 +1,7 @@
 class_name RaceMinimap
 extends Control
 
-## Compact overhead map: static track texture plus live car-color dots.
+## Compact overhead map: static oval texture plus live car-color dots.
 
 const MAP_W: int = 148
 const MAP_H: int = 148
@@ -118,10 +118,11 @@ func _bake_background() -> void:
 	_compute_bounds()
 	var img := Image.create_empty(MAP_W, MAP_H, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.07, 0.10, 0.09, 0.88))
-	_stroke_loop(img, 0.0, Color(0.55, 0.57, 0.60), 7)
-	_stroke_loop(img, 0.0, Color(0.28, 0.29, 0.32), 5)
-	_stroke_tagged(img, true, false, Color(0.18, 0.19, 0.22), 6)
-	_stroke_tagged(img, false, true, Color(0.86, 0.88, 0.92), 6)
+	for lane in track.lane_count:
+		_stroke_lane(img, lane, Color(0.42, 0.44, 0.48), 3)
+	_stroke_lane_tagged(img, track.overpass_lane, true, Color(0.86, 0.88, 0.92), 4)
+	_stroke_bumps(img)
+	_stroke_banked(img)
 	_draw_border(img, Color(0.78, 0.82, 0.76, 0.95))
 	_bg.texture = ImageTexture.create_from_image(img)
 
@@ -158,32 +159,31 @@ func _world_to_map(xy: Vector2) -> Vector2:
 		PAD + (inner_h - used.y) * 0.5
 	)
 	var nx: float = (xy.x - _min_xy.x) * scale
-	# Overhead: +Y world goes up on the map.
 	var ny: float = used.y - (xy.y - _min_xy.y) * scale
 	return origin + Vector2(nx, ny)
 
 
-func _stroke_loop(img: Image, _lateral: float, color: Color, radius: int) -> void:
+func _stroke_lane(img: Image, lane: int, color: Color, radius: int) -> void:
 	var prev: Vector2 = Vector2.INF
 	var s: float = 0.0
 	while s <= track.total_length:
-		var smp: TrackSample = track.sample(s)
+		var smp: TrackSample = track.sample_lane(minf(s, track.total_length), lane)
 		var p: Vector2 = _world_to_map(Vector2(smp.position.x, smp.position.y))
 		if prev != Vector2.INF:
 			_draw_line(img, prev, p, color, radius)
 		prev = p
 		s += 0.18
-	var close: TrackSample = track.sample(0.0)
+	var close: TrackSample = track.sample_lane(0.0, lane)
 	_draw_line(img, prev, _world_to_map(Vector2(close.position.x, close.position.y)), color, radius)
 
 
-func _stroke_tagged(img: Image, under: bool, bridge: bool, color: Color, radius: int) -> void:
+func _stroke_lane_tagged(img: Image, lane: int, bridge: bool, color: Color, radius: int) -> void:
 	var prev: Vector2 = Vector2.INF
 	var drawing := false
 	var s: float = 0.0
 	while s <= track.total_length:
-		var smp: TrackSample = track.sample(minf(s, track.total_length))
-		var match: bool = (under and smp.on_underpass) or (bridge and smp.segment_type == "ponte")
+		var smp: TrackSample = track.sample_lane(minf(s, track.total_length), lane)
+		var match: bool = bridge and (smp.on_bridge or smp.on_ramp)
 		var p: Vector2 = _world_to_map(Vector2(smp.position.x, smp.position.y))
 		if match:
 			if drawing and prev != Vector2.INF:
@@ -194,6 +194,36 @@ func _stroke_tagged(img: Image, under: bool, bridge: bool, color: Color, radius:
 			drawing = false
 			prev = Vector2.INF
 		s += 0.12
+
+
+func _stroke_bumps(img: Image) -> void:
+	for bump in track.bumps:
+		var mid: float = (float(bump["s0"]) + float(bump["s1"])) * 0.5
+		var smp: TrackSample = track.sample(mid)
+		var inner: Vector3 = track.world_position(mid, track.lane_center(0) + track.lane_width * 0.4)
+		var outer: Vector3 = track.world_position(mid, track.lane_center(track.lane_count - 1) - track.lane_width * 0.4)
+		_draw_line(
+			img,
+			_world_to_map(Vector2(inner.x, inner.y)),
+			_world_to_map(Vector2(outer.x, outer.y)),
+			Color(0.92, 0.78, 0.22),
+			2
+		)
+		var _unused: TrackSample = smp
+
+
+func _stroke_banked(img: Image) -> void:
+	if track.banked_curve_s1 <= track.banked_curve_s0:
+		return
+	var prev: Vector2 = Vector2.INF
+	var s: float = track.banked_curve_s0
+	while s <= track.banked_curve_s1:
+		var smp: TrackSample = track.sample_lane(s, track.lane_count - 1)
+		var p: Vector2 = _world_to_map(Vector2(smp.position.x, smp.position.y))
+		if prev != Vector2.INF:
+			_draw_line(img, prev, p, Color(0.86, 0.28, 0.28), 3)
+		prev = p
+		s += 0.16
 
 
 func _draw_border(img: Image, color: Color) -> void:

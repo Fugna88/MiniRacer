@@ -2,6 +2,7 @@
   "id": "custom",
   "nome": "Setup Officina",
   "colore": "#d62828",
+  "layout": "posteriore_4wd",
   "parti": {
     "motore": "stock",
     "rapporti": "stock",

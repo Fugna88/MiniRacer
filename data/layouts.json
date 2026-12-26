@@ -1,0 +1,65 @@
+{
+  "default": "posteriore_4wd",
+  "layouts": [
+    {
+      "id": "posteriore_rwd",
+      "nome": "Posteriore RWD",
+      "descrizione": "Motore posteriore, trazione posteriore",
+      "vel": 1.045,
+      "acc": 1.00,
+      "grip": 0.95,
+      "stab": 0.92,
+      "drag": 0.90,
+      "mass": 0.93,
+      "weight_front": 0.39,
+      "takeoff": 1.24,
+      "corner": 0.93,
+      "exit_traction": 0.96
+    },
+    {
+      "id": "posteriore_4wd",
+      "nome": "Posteriore 4WD",
+      "descrizione": "Motore posteriore, trazione integrale",
+      "vel": 1.00,
+      "acc": 1.08,
+      "grip": 1.04,
+      "stab": 1.02,
+      "drag": 1.06,
+      "mass": 1.02,
+      "weight_front": 0.46,
+      "takeoff": 1.04,
+      "corner": 1.03,
+      "exit_traction": 1.10
+    },
+    {
+      "id": "anteriore_fwd",
+      "nome": "Anteriore FWD",
+      "descrizione": "Motore anteriore, trazione anteriore",
+      "vel": 0.985,
+      "acc": 0.90,
+      "grip": 1.02,
+      "stab": 1.05,
+      "drag": 0.97,
+      "mass": 1.00,
+      "weight_front": 0.60,
+      "takeoff": 0.78,
+      "corner": 1.05,
+      "exit_traction": 0.94
+    },
+    {
+      "id": "anteriore_4wd",
+      "nome": "Anteriore 4WD",
+      "descrizione": "Motore anteriore, trazione integrale",
+      "vel": 0.955,
+      "acc": 1.02,
+      "grip": 1.08,
+      "stab": 1.10,
+      "drag": 1.10,
+      "mass": 1.08,
+      "weight_front": 0.62,
+      "takeoff": 0.70,
+      "corner": 1.10,
+      "exit_traction": 1.08
+    }
+  ]
+}

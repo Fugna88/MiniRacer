@@ -11,6 +11,8 @@ var position: Vector3 = Vector3.ZERO
 var surface_z: float = 0.0
 var battery: float = 1.0
 var stability: float = 1.0
+var stability_pause: float = 0.0
+var was_critical: bool = false
 var lap: int = 0
 var sector: int = 1
 var finished: bool = false
@@ -26,6 +28,10 @@ var on_ramp: bool = false
 var on_bridge: bool = false
 var on_underpass: bool = false
 var on_lane_changer: bool = false
+var on_bump: bool = false
+var on_banked: bool = false
+var bank: float = 0.0
+var roll: float = 0.0
 var peak_speed: float = 0.0
 var airborne: bool = false
 var landing_timer: float = 0.0
@@ -44,6 +50,7 @@ var lane_changing: bool = false
 var lane_changed_this_sector: bool = false
 var race_pos: int = 1
 var last_delta_vz: float = 0.0
+var hop_airtime: float = 0.0
 
 
 func to_snapshot() -> Dictionary:
@@ -72,10 +79,16 @@ func to_snapshot() -> Dictionary:
 		"on_bridge": on_bridge,
 		"on_underpass": on_underpass,
 		"on_lane_changer": on_lane_changer,
+		"on_bump": on_bump,
+		"on_banked": on_banked,
+		"bank": bank,
+		"roll": roll,
 		"peak_speed": peak_speed,
 		"airborne": airborne,
 		"landing": landing_timer > 0.0,
 		"jump_count": jump_count,
 		"race_pos": race_pos,
+		"layout_id": setup.layout_id if setup != null else "",
+		"layout_name": setup.layout_name if setup != null else "",
 		"setup": setup.to_dict() if setup != null else {},
 	}
