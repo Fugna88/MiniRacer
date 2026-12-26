@@ -1,0 +1,92 @@
+{
+  "id": "pista_01_facile",
+  "nome": "Pista 1 - Facile",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 9.24,
+      "dossi": [
+        {
+          "s_rel": 4.0,
+          "lunghezza": 1.2,
+          "altezza": 0.026
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 90,
+      "bank_gradi": 20,
+      "parabolica": true,
+      "colore": "rosso"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 6.72
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 90,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 9.24,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 90,
+      "bank_gradi": 18,
+      "parabolica": true,
+      "colore": "rosso"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 6.72,
+      "dossi": [
+        {
+          "s_rel": 2.8,
+          "lunghezza": 1.2,
+          "altezza": 0.026
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 90,
+      "bank_gradi": 0
+    }
+  ]
+}

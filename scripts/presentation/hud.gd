@@ -4,6 +4,7 @@ extends CanvasLayer
 signal loadout_changed(loadout: Dictionary)
 signal restart_pressed
 signal layout_changed(vertical: bool)
+signal menu_pressed
 
 enum LayoutMode { HORIZONTAL, VERTICAL }
 
@@ -15,6 +16,8 @@ var _time: Label
 var _status: Label
 var _stats: Label
 var _title: Label
+var _car_badge: Label
+var _car_thumb: TextureRect
 var _shop_title: Label
 var _hint: Label
 var _battery: ProgressBar
@@ -27,6 +30,7 @@ var _officina: PanelContainer
 var _toggle: Button
 var _restart: Button
 var _layout_btn: Button
+var _menu_btn: Button
 var _metrics_row: GridContainer
 var _buttons: GridContainer
 var _option_buttons: Dictionary = {}
@@ -70,6 +74,22 @@ func bind_catalog(catalog: Catalog, loadout: Dictionary) -> void:
 	_rebuild_options()
 	_refresh_stats()
 	_on_resize()
+
+
+func bind_car(car: Dictionary, image_path: String) -> void:
+	if _title != null:
+		var car_name: String = str(car.get("nome", "")).strip_edges()
+		if car_name.is_empty():
+			_title.text = "MiniRacer  ·  Block 6"
+		else:
+			_title.text = "MiniRacer  ·  %s" % car_name
+	if _car_badge != null:
+		var categoria: String = str(car.get("categoria", "")).strip_edges()
+		_car_badge.text = categoria if not categoria.is_empty() else "Officina / Gara"
+		_car_badge.visible = true
+	if _car_thumb != null:
+		_car_thumb.texture = UiChrome.load_menu_texture(image_path)
+		_car_thumb.visible = _car_thumb.texture != null
 
 
 func bind_track(track: RaceTrack, car_color: Color) -> void:
@@ -187,10 +207,31 @@ func _build() -> void:
 	var top_box := VBoxContainer.new()
 	_top.add_child(top_box)
 
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 8)
+	top_box.add_child(title_row)
+	_car_thumb = TextureRect.new()
+	_car_thumb.name = "CarThumb"
+	_car_thumb.custom_minimum_size = Vector2(42, 42)
+	_car_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_car_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_car_thumb.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_car_thumb.visible = false
+	title_row.add_child(_car_thumb)
+	var title_col := VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(title_col)
 	_title = Label.new()
-	_title.text = "MiniRacer  ·  Block 5"
+	_title.text = "MiniRacer  ·  Block 6"
 	_title.add_theme_font_size_override("font_size", 20)
-	top_box.add_child(_title)
+	_title.add_theme_color_override("font_color", UiChrome.CREAM)
+	title_col.add_child(_title)
+	_car_badge = Label.new()
+	_car_badge.name = "CarBadge"
+	_car_badge.text = "Officina / Gara"
+	_car_badge.add_theme_font_size_override("font_size", 12)
+	_car_badge.add_theme_color_override("font_color", UiChrome.ACCENT)
+	title_col.add_child(_car_badge)
 
 	_metrics_row = GridContainer.new()
 	_metrics_row.columns = 3
@@ -233,7 +274,7 @@ func _build() -> void:
 	_officina.add_child(shop)
 
 	_shop_title = Label.new()
-	_shop_title.text = "Setup / Officina"
+	_shop_title.text = "Officina / Gara"
 	_shop_title.add_theme_font_size_override("font_size", 18)
 	shop.add_child(_shop_title)
 
@@ -266,7 +307,7 @@ func _build() -> void:
 	_root.add_child(_bottom)
 	_buttons = GridContainer.new()
 	_buttons.name = "Buttons"
-	_buttons.columns = 3
+	_buttons.columns = 4
 	_buttons.add_theme_constant_override("h_separation", 10)
 	_buttons.add_theme_constant_override("v_separation", 8)
 	_bottom.add_child(_buttons)
@@ -275,12 +316,14 @@ func _build() -> void:
 	_toggle = Button.new()
 	_toggle.text = "Setup / Officina"
 	_toggle.custom_minimum_size = Vector2(180, 44)
+	_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_toggle.pressed.connect(_toggle_officina)
 	buttons.add_child(_toggle)
 
 	_restart = Button.new()
 	_restart.text = "Riavvia"
 	_restart.custom_minimum_size = Vector2(120, 44)
+	_restart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_restart.pressed.connect(func() -> void: restart_pressed.emit())
 	buttons.add_child(_restart)
 
@@ -288,8 +331,17 @@ func _build() -> void:
 	_layout_btn.name = "LayoutToggle"
 	_layout_btn.text = "HUD: Orizz."
 	_layout_btn.custom_minimum_size = Vector2(132, 44)
+	_layout_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_layout_btn.pressed.connect(_toggle_layout)
 	buttons.add_child(_layout_btn)
+
+	_menu_btn = Button.new()
+	_menu_btn.name = "MenuButton"
+	_menu_btn.text = "Cambia Auto/Pista"
+	_menu_btn.custom_minimum_size = Vector2(168, 44)
+	_menu_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_btn.pressed.connect(func() -> void: menu_pressed.emit())
+	buttons.add_child(_menu_btn)
 
 
 func _rebuild_options() -> void:
@@ -422,6 +474,7 @@ func _make_label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", UiChrome.CREAM)
 	return label
 
 
@@ -452,17 +505,7 @@ func _labeled_bar(caption: String, bar: ProgressBar) -> HBoxContainer:
 
 
 func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.09, 0.08, 0.86)
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_left = 8
-	style.corner_radius_bottom_right = 8
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	return style
+	return UiChrome.hud_panel_style()
 
 
 func _window_size() -> Vector2:
@@ -504,6 +547,12 @@ func _apply_ui_scale() -> void:
 	var s: float = _ui_scale
 	if _title != null:
 		_title.add_theme_font_size_override("font_size", int(round(20.0 * s)))
+		_title.add_theme_color_override("font_color", UiChrome.CREAM)
+	if _car_badge != null:
+		_car_badge.add_theme_font_size_override("font_size", int(round(12.0 * s)))
+		_car_badge.add_theme_color_override("font_color", UiChrome.ACCENT)
+	if _car_thumb != null:
+		_car_thumb.custom_minimum_size = Vector2(42.0 * s, 42.0 * s)
 	if _shop_title != null:
 		_shop_title.add_theme_font_size_override("font_size", int(round(18.0 * s)))
 	if _hint != null:
@@ -518,6 +567,7 @@ func _apply_ui_scale() -> void:
 	for label in [_lap, _sector, _pos, _speed, _time, _status, _battery_caption, _stability_caption]:
 		if label != null:
 			label.add_theme_font_size_override("font_size", int(round(16.0 * s)))
+			label.add_theme_color_override("font_color", UiChrome.CREAM)
 	if _battery_caption != null:
 		_battery_caption.custom_minimum_size = Vector2(84.0 * s, 0.0)
 	if _stability_caption != null:
@@ -532,6 +582,9 @@ func _apply_ui_scale() -> void:
 		_restart.add_theme_font_size_override("font_size", int(round(16.0 * s)))
 	if _layout_btn != null:
 		_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
+	if _menu_btn != null:
+		_menu_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
+		_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Cambia Auto/Pista"
 	for label in _category_labels:
 		if label != null:
 			label.custom_minimum_size = Vector2(132.0 * s, 0.0)
@@ -589,13 +642,18 @@ func _on_resize() -> void:
 		_metrics_row.columns = 3
 	_top.reset_size()
 
-	var bottom_h: float = (168.0 if vertical else 60.0) * _ui_scale
+	_buttons.columns = 1 if vertical else 4
+	var button_h: float = 44.0 * _ui_scale
+	var bottom_h: float = ((button_h * 4.0) + (8.0 * _ui_scale * 3.0) + (20.0 * _ui_scale)) if vertical else (button_h + 16.0 * _ui_scale)
+	_bottom.custom_minimum_size = Vector2(size.x - margin * 2.0, bottom_h)
 	_bottom.size = Vector2(size.x - margin * 2.0, bottom_h)
-	_bottom.position = Vector2(margin, size.y - _bottom.size.y - margin)
-	_buttons.columns = 1 if vertical else 3
-	_toggle.custom_minimum_size = Vector2((150.0 if compact else 180.0) * _ui_scale, 44.0 * _ui_scale)
-	_restart.custom_minimum_size = Vector2(120.0 * _ui_scale, 44.0 * _ui_scale)
-	_layout_btn.custom_minimum_size = Vector2((120.0 if compact else 132.0) * _ui_scale, 44.0 * _ui_scale)
+	_bottom.position = Vector2(margin, size.y - bottom_h - margin)
+	_bottom.reset_size()
+	_toggle.custom_minimum_size = Vector2((150.0 if compact else 180.0) * _ui_scale, button_h)
+	_restart.custom_minimum_size = Vector2(120.0 * _ui_scale, button_h)
+	_layout_btn.custom_minimum_size = Vector2((120.0 if compact else 132.0) * _ui_scale, button_h)
+	if _menu_btn != null:
+		_menu_btn.custom_minimum_size = Vector2((150.0 if compact else 168.0) * _ui_scale, button_h)
 
 	var map_side: float = (112.0 if vertical or compact else 148.0) * minf(_ui_scale, 1.35)
 	if _minimap != null:
@@ -607,7 +665,11 @@ func _on_resize() -> void:
 
 	if _open:
 		var panel_w: float = size.x - margin * 2.0 if compact else minf(460.0 * _ui_scale, size.x - margin * 2.0)
-		var panel_h: float = minf(size.y * (0.58 if compact else 0.70), size.y - 150.0 * _ui_scale)
+		panel_w = minf(panel_w, size.x - margin * 2.0)
+		var top_reserved: float = _top.position.y + _top.size.y + margin
+		var bottom_reserved: float = bottom_h + margin * 2.0
+		var panel_h: float = minf(size.y * (0.52 if compact else 0.70), size.y - top_reserved - bottom_reserved)
+		panel_h = maxf(panel_h, 160.0 * _ui_scale)
 		_officina.custom_minimum_size = Vector2(panel_w, 0.0)
 		_officina.size = Vector2(panel_w, panel_h)
 		if _hint != null:
@@ -615,7 +677,7 @@ func _on_resize() -> void:
 			_hint.custom_minimum_size = Vector2(hint_w, 0.0)
 			_hint.size = Vector2(hint_w, _hint.size.y)
 		if compact:
-			_officina.position = Vector2(margin, size.y - _bottom.size.y - panel_h - margin * 2.0)
+			_officina.position = Vector2(margin, maxf(top_reserved, size.y - bottom_h - panel_h - margin * 2.0))
 		else:
 			_officina.position = Vector2(size.x - panel_w - margin, margin)
 	_stats.custom_minimum_size = Vector2(_top.size.x - 24.0 * _ui_scale, 0.0)

@@ -1,0 +1,130 @@
+{
+  "id": "pista_02_media",
+  "nome": "Pista 2 - Media",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 3.36
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.26
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": -45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 2.1,
+      "dossi": [
+        {
+          "s_rel": 0.3,
+          "lunghezza": 0.8,
+          "altezza": 0.032
+        },
+        {
+          "s_rel": 1.25,
+          "lunghezza": 0.8,
+          "altezza": 0.032
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 90,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 90,
+      "bank_gradi": 16,
+      "parabolica": true,
+      "colore": "rosso"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 3.36
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.26
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": -45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 2.1
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 90,
+      "bank_gradi": 14,
+      "parabolica": true,
+      "colore": "rosso"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 90,
+      "bank_gradi": 0
+    }
+  ]
+}

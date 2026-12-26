@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless verification for MiniRacer Block 5.
+## Headless verification for MiniRacer Block 6.
 ## Run: godot --headless --path . -s res://tests/run_headless.gd
 
 var _failures: int = 0
@@ -30,6 +30,10 @@ func _run_all() -> void:
 	_check_four_car_race()
 	_check_presentation_scale_and_occlusion()
 	_check_hud_layout_and_minimap()
+	_check_car_catalog()
+	_check_track_menu_catalog()
+	_check_all_playable_tracks()
+	_check_selection_menus()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -175,7 +179,7 @@ func _check_layouts() -> void:
 
 func _check_track_closed_and_crossover() -> void:
 	var catalog := _catalog()
-	var track: RaceTrack = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
+	var track: RaceTrack = catalog.build_track("circuito_4corsie")
 	if track.lane_count != 4:
 		_fail("track must have 4 lanes, got %d" % track.lane_count)
 		return
@@ -221,7 +225,7 @@ func _check_track_closed_and_crossover() -> void:
 	if not track.has_crossover:
 		_fail("track crossover was not detected")
 		return
-	_ok("4-lane closed oval length=%.2f max_z=%.2f" % [track.total_length, max_z])
+	_ok("circuito_4corsie oval length=%.2f max_z=%.2f" % [track.total_length, max_z])
 
 
 func _check_lower_bridge_and_gentle_ramps() -> void:
@@ -858,5 +862,252 @@ func _check_hud_layout_and_minimap() -> void:
 		],
 	}
 	hud.update_from_snapshot(snap, 0, track.laps, 0.0)
+	var menu_btn: Button = hud.find_child("MenuButton", true, false) as Button
+	if menu_btn == null:
+		_fail("garage HUD should expose a Menu / Cambia Auto/Pista button")
+		hud.queue_free()
+		return
 	_ok("HUD horizontal/vertical toggle, Tipo Telaio, settore/pos and 4-dot minimap")
 	hud.queue_free()
+
+
+func _check_car_catalog() -> void:
+	var catalog := _catalog()
+	if catalog.cars.size() != 9:
+		_fail("expected 9 menu cars, got %d" % catalog.cars.size())
+		return
+	var expected: Array[Dictionary] = [
+		{"id": "aero_formula_01", "file": "aero_formula_01.jpg", "layout": "posteriore_4wd", "motore": "posteriore"},
+		{"id": "gt_coupe_02", "file": "gt_coupe_02.jpg", "layout": "posteriore_rwd", "motore": "posteriore"},
+		{"id": "buggy_rally_03", "file": "buggy_rally_03.jpg", "layout": "posteriore_4wd", "motore": "posteriore"},
+		{"id": "fm01_vipera_fm", "file": "fm01_vipera_fm.png", "layout": "anteriore_4wd", "motore": "anteriore"},
+		{"id": "fm02_sharknose_fm", "file": "fm02_sharknose_fm.png", "layout": "anteriore_fwd", "motore": "anteriore"},
+		{"id": "fm03_baja_truck_fm", "file": "fm03_baja_truck_fm.png", "layout": "anteriore_4wd", "motore": "anteriore"},
+		{"id": "re01_lemans_proto", "file": "re01_lemans_proto.png", "layout": "posteriore_4wd", "motore": "posteriore"},
+		{"id": "re02_cyber_wedge", "file": "re02_cyber_wedge.png", "layout": "posteriore_rwd", "motore": "posteriore"},
+		{"id": "re03_kturb_hatch", "file": "re03_kturb_hatch.png", "layout": "posteriore_4wd", "motore": "posteriore"},
+	]
+	var seen: Dictionary = {}
+	for spec in expected:
+		var car_id: String = str(spec["id"])
+		var car: Dictionary = catalog.get_car(car_id)
+		if str(car.get("id", "")) != car_id:
+			_fail("missing car catalog entry %s" % car_id)
+			return
+		if str(car.get("nome", "")).is_empty() or str(car.get("categoria", "")).is_empty():
+			_fail("car %s missing display name or category" % car_id)
+			return
+		if str(car.get("motore", "")) != str(spec["motore"]):
+			_fail("car %s engine category mismatch" % car_id)
+			return
+		var layout_id: String = catalog.default_layout_for_car(car_id)
+		if layout_id != str(spec["layout"]):
+			_fail("car %s default layout should be %s, got %s" % [car_id, spec["layout"], layout_id])
+			return
+		if not catalog.layouts_by_id.has(layout_id):
+			_fail("car %s default layout %s is not a valid Tipo Telaio" % [car_id, layout_id])
+			return
+		var prefix: String = "anteriore_" if str(spec["motore"]) == "anteriore" else "posteriore_"
+		if not layout_id.begins_with(prefix):
+			_fail("car %s default layout %s does not match %s" % [car_id, layout_id, spec["motore"]])
+			return
+		var image_path: String = catalog.car_image_path(car_id)
+		if not image_path.ends_with(str(spec["file"])):
+			_fail("car %s image path mismatch: %s" % [car_id, image_path])
+			return
+		if not FileAccess.file_exists(image_path):
+			_fail("missing HD car image %s" % image_path)
+			return
+		var tex: Texture2D = UiChrome.load_menu_texture(image_path)
+		if tex == null or tex.get_width() < 512 or tex.get_height() < 512:
+			_fail("HD car image %s should load as a menu texture" % image_path)
+			return
+		var loadout: Dictionary = catalog.loadout_for_car(car_id)
+		if str(loadout.get("layout", "")) != layout_id:
+			_fail("garage loadout for %s should preselect %s" % [car_id, layout_id])
+			return
+		seen[car_id] = true
+	if seen.size() != 9:
+		_fail("car catalog uniqueness failed")
+		return
+	_ok("9-car catalog images and default Tipo Telaio layouts")
+
+
+func _check_track_menu_catalog() -> void:
+	var catalog := _catalog()
+	if catalog.track_menu.size() != 4:
+		_fail("expected 4 playable track menu slots, got %d" % catalog.track_menu.size())
+		return
+	var expected_names := {
+		"circuito_4corsie": "Ovale Mini4WD — Blocco 5",
+		"pista_01_facile": "Pista 01 — Facile",
+		"pista_02_media": "Pista 02 — Media",
+		"pista_03_difficile": "Pista 03 — Difficile",
+	}
+	for track_id in expected_names.keys():
+		var entry: Dictionary = catalog.get_track_entry(str(track_id))
+		if str(entry.get("id", "")) != str(track_id):
+			_fail("missing track catalog entry %s" % track_id)
+			return
+		if str(entry.get("nome", "")) != str(expected_names[track_id]):
+			_fail("track %s display name mismatch" % track_id)
+			return
+		if not catalog.is_track_playable(str(track_id)):
+			_fail("%s must be playable" % track_id)
+			return
+		var path: String = str(entry.get("data_path", ""))
+		if not FileAccess.file_exists(path):
+			_fail("missing track JSON %s" % path)
+			return
+	var oval: Dictionary = catalog.get_track_entry("circuito_4corsie")
+	var specs: Variant = oval.get("specs", [])
+	if typeof(specs) != TYPE_ARRAY:
+		_fail("oval specs missing")
+		return
+	var spec_text := str(specs)
+	for needed in ["4 corsie", "Lane Changer", "2 Dossi", "1 Parabolica"]:
+		if spec_text.find(needed) < 0:
+			_fail("oval specs should include %s" % needed)
+			return
+	if catalog.playable_track_ids().size() != 4:
+		_fail("all 4 Block 6 tracks should be playable")
+		return
+	_ok("track catalog: 4 playable circuits including oval + Facile/Media/Difficile")
+
+
+func _check_all_playable_tracks() -> void:
+	var catalog := _catalog()
+	var expected := {
+		"circuito_4corsie": {"segments": 4, "length": 41.65, "bumps": 2},
+		"pista_01_facile": {"segments": 8, "length": 63.587, "bumps": 2},
+		"pista_02_media": {"segments": 16, "length": 67.185, "bumps": 2},
+		"pista_03_difficile": {"segments": 12, "length": 44.632, "bumps": 3},
+	}
+	for track_id in expected.keys():
+		var spec: Dictionary = expected[track_id]
+		var track: RaceTrack = catalog.build_track(str(track_id))
+		if track.id != str(track_id):
+			_fail("build_track(%s) loaded id %s" % [track_id, track.id])
+			return
+		if track.lane_count != 4:
+			_fail("%s must have 4 lanes" % track_id)
+			return
+		if track.segments.size() != int(spec["segments"]):
+			_fail("%s expected %d segments, got %d" % [track_id, int(spec["segments"]), track.segments.size()])
+			return
+		if absf(track.total_length - float(spec["length"])) > 0.05:
+			_fail("%s length %.3f != %.3f" % [track_id, track.total_length, float(spec["length"])])
+			return
+		if track.bumps.size() != int(spec["bumps"]):
+			_fail("%s expected %d bumps, got %d" % [track_id, int(spec["bumps"]), track.bumps.size()])
+			return
+		var start: TrackSample = track.sample(0.0)
+		var end: TrackSample = track.sample(track.total_length)
+		var gap: float = start.position.distance_to(end.position)
+		if gap > 0.08:
+			_fail("%s is not closed, gap=%.4f" % [track_id, gap])
+			return
+		if not track.has_crossover:
+			_fail("%s missing lane-changer crossover" % track_id)
+			return
+		var view := TrackView.new()
+		view.setup(track)
+		root.add_child(view)
+		if view.wall_chunk_count() < 8:
+			_fail("%s renderer produced too few wall chunks" % track_id)
+			view.queue_free()
+			return
+		view.queue_free()
+		var minimap := RaceMinimap.new()
+		root.add_child(minimap)
+		minimap.setup(track)
+		minimap.queue_free()
+		var setup: CarSetup = catalog.assemble_setup(catalog.stock_loadout())
+		var config := RaceConfig.new()
+		config.track_id = track.id
+		config.seed = 21
+		config.player_lane = track.player_lane
+		config.setups = [setup]
+		var sim := RaceSim.new()
+		sim.start(config, track)
+		sim.step()
+		if sim.cars.is_empty() or sim.tick != 1:
+			_fail("%s simulation tick failed" % track_id)
+			return
+		var snap: Dictionary = sim.snapshot()
+		if snap.is_empty() or not snap.has("cars"):
+			_fail("%s snapshot missing after tick" % track_id)
+			return
+	_ok("all 4 tracks load, close, render, and simulate one tick")
+
+
+func _check_selection_menus() -> void:
+	var catalog := _catalog()
+	var cars := CarSelectMenu.new()
+	root.add_child(cars)
+	cars.bind_catalog(catalog, catalog.default_car_id)
+	cars.set_layout_vertical(false)
+	if cars.find_child("Title", true, false) == null:
+		_fail("car select title missing")
+		cars.queue_free()
+		return
+	var title: Label = cars.find_child("Title", true, false) as Label
+	if title == null or title.text != "Scegli Auto":
+		_fail("car select should be titled Scegli Auto")
+		cars.queue_free()
+		return
+	var card_count := 0
+	for car in catalog.cars:
+		var card: Node = cars.find_child("CarCard_%s" % str(car.get("id", "")), true, false)
+		if card == null:
+			_fail("car select missing card for %s" % str(car.get("id", "")))
+			cars.queue_free()
+			return
+		card_count += 1
+	if card_count != 9:
+		_fail("car select should show 9 HD cards, got %d" % card_count)
+		cars.queue_free()
+		return
+	cars.set_layout_vertical(true)
+	if not cars.is_vertical_layout():
+		_fail("car select should enter vertical layout")
+		cars.queue_free()
+		return
+	cars.queue_free()
+
+	var tracks := TrackSelectMenu.new()
+	root.add_child(tracks)
+	tracks.bind_catalog(catalog, catalog.default_track_id)
+	tracks.set_layout_vertical(false)
+	var track_title: Label = tracks.find_child("Title", true, false) as Label
+	if track_title == null or track_title.text != "Scegli Pista":
+		_fail("track select should be titled Scegli Pista")
+		tracks.queue_free()
+		return
+	for track_id in ["circuito_4corsie", "pista_01_facile", "pista_02_media", "pista_03_difficile"]:
+		if tracks.find_child("TrackCard_%s" % track_id, true, false) == null:
+			_fail("track select missing card %s" % track_id)
+			tracks.queue_free()
+			return
+	var facile: PanelContainer = tracks.find_child("TrackCard_pista_01_facile", true, false) as PanelContainer
+	if facile == null:
+		_fail("Facile track card missing")
+		tracks.queue_free()
+		return
+	var badge: Label = facile.find_child("TrackBadge", true, false) as Label
+	if badge == null or badge.text != "Facile":
+		_fail("Pista 01 should show the Facile badge")
+		tracks.queue_free()
+		return
+	tracks.set_layout_vertical(true)
+	if not tracks.is_vertical_layout():
+		_fail("track select should enter vertical layout")
+		tracks.queue_free()
+		return
+	var confirm: Button = tracks.find_child("ConfirmTrack", true, false) as Button
+	if confirm == null or confirm.text != "Officina / Gara":
+		_fail("track select should continue to Officina / Gara")
+		tracks.queue_free()
+		return
+	_ok("Italian car/track selection menus, 9 cars, 4 playable tracks, dual layout")
+	tracks.queue_free()

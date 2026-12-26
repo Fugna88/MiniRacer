@@ -1,0 +1,113 @@
+{
+  "id": "pista_03_difficile",
+  "nome": "Pista 3 - Difficile",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "dossi": [
+        {
+          "s_rel": 2.2,
+          "lunghezza": 0.9,
+          "altezza": 0.04
+        },
+        {
+          "s_rel": 3.4,
+          "lunghezza": 0.9,
+          "altezza": 0.04
+        },
+        {
+          "s_rel": 4.6,
+          "lunghezza": 0.9,
+          "altezza": 0.04
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.52,
+      "angolo_gradi": 45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.26
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.52,
+      "angolo_gradi": -45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 2.1
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 180,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.52,
+      "angolo_gradi": 45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.26
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.52,
+      "angolo_gradi": -45,
+      "bank_gradi": 0
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 2.1
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 180,
+      "bank_gradi": 16,
+      "parabolica": true,
+      "colore": "rosso"
+    }
+  ]
+}

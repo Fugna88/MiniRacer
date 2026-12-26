@@ -213,17 +213,19 @@ func _stroke_bumps(img: Image) -> void:
 
 
 func _stroke_banked(img: Image) -> void:
-	if track.banked_curve_s1 <= track.banked_curve_s0:
-		return
-	var prev: Vector2 = Vector2.INF
-	var s: float = track.banked_curve_s0
-	while s <= track.banked_curve_s1:
-		var smp: TrackSample = track.sample_lane(s, track.lane_count - 1)
-		var p: Vector2 = _world_to_map(Vector2(smp.position.x, smp.position.y))
-		if prev != Vector2.INF:
-			_draw_line(img, prev, p, Color(0.86, 0.28, 0.28), 3)
-		prev = p
-		s += 0.16
+	var ranges: Array[Vector2] = track.banked_ranges
+	if ranges.is_empty() and track.banked_curve_s1 > track.banked_curve_s0:
+		ranges = [Vector2(track.banked_curve_s0, track.banked_curve_s1)]
+	for banked_range in ranges:
+		var prev: Vector2 = Vector2.INF
+		var s: float = banked_range.x
+		while s <= banked_range.y:
+			var smp: TrackSample = track.sample_lane(s, track.lane_count - 1)
+			var p: Vector2 = _world_to_map(Vector2(smp.position.x, smp.position.y))
+			if prev != Vector2.INF:
+				_draw_line(img, prev, p, Color(0.86, 0.28, 0.28), 3)
+			prev = p
+			s += 0.16
 
 
 func _draw_border(img: Image, color: Color) -> void:

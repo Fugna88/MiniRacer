@@ -38,6 +38,7 @@ var banked_curve_s0: float = 0.0
 var banked_curve_s1: float = 0.0
 var flat_curve_s0: float = 0.0
 var flat_curve_s1: float = 0.0
+var banked_ranges: Array[Vector2] = []
 
 
 static func from_dict(data: Dictionary) -> RaceTrack:
@@ -482,6 +483,7 @@ func _locate_features() -> void:
 	banked_curve_s1 = 0.0
 	flat_curve_s0 = 0.0
 	flat_curve_s1 = 0.0
+	banked_ranges.clear()
 	bump_crest_s.clear()
 	var cursor: float = 0.0
 	for seg in segments:
@@ -499,6 +501,7 @@ func _locate_features() -> void:
 			if absf(bank) > 1.0:
 				banked_curve_s0 = cursor
 				banked_curve_s1 = cursor + length
+				banked_ranges.append(Vector2(cursor, cursor + length))
 			else:
 				flat_curve_s0 = cursor
 				flat_curve_s1 = cursor + length
