@@ -10,6 +10,8 @@ static func lane_surface_color(smp: TrackSample, lane: int) -> Color:
 		base = Color(0.16, 0.38, 0.72)
 	elif smp.color_tag == "rosso" or (smp.on_curve and smp.position.y < -1.0):
 		base = Color(0.72, 0.16, 0.18)
+	elif smp.on_lane_changer:
+		base = Color(0.62, 0.70, 0.78)
 	elif smp.segment_type == "ponte" or smp.on_bridge:
 		base = Color(0.78, 0.80, 0.84)
 	elif smp.on_ramp:

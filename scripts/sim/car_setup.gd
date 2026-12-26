@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Aggregated Mini4WD stats used by the race simulation.
 ## Stock bases live in data/parts.json; each equipped piece adds Vel/Acc/Grip/Stab/Risk.
+## Downforce comes from Aero & Pesi and raises effective gravity on crests.
 
 var id: String = ""
 var display_name: String = ""
@@ -12,6 +13,7 @@ var acc: float = 50.0
 var grip: float = 50.0
 var stab: float = 50.0
 var risk: float = 0.0
+var downforce: float = 0.0
 var cost_cr: int = 0
 var part_ids: Dictionary = {}
 
@@ -22,6 +24,7 @@ func clamp_stats() -> void:
 	grip = clampf(grip, 10.0, 220.0)
 	stab = clampf(stab, 10.0, 220.0)
 	risk = clampf(risk, -60.0, 80.0)
+	downforce = clampf(downforce, 0.0, 8.0)
 	cost_cr = maxi(cost_cr, 0)
 
 
@@ -35,6 +38,7 @@ func to_dict() -> Dictionary:
 		"grip": grip,
 		"stab": stab,
 		"risk": risk,
+		"downforce": downforce,
 		"cost_cr": cost_cr,
 		"part_ids": part_ids.duplicate(true),
 	}
@@ -50,6 +54,7 @@ static func from_dict(data: Dictionary) -> CarSetup:
 	setup.grip = float(data.get("grip", 50.0))
 	setup.stab = float(data.get("stab", 50.0))
 	setup.risk = float(data.get("risk", 0.0))
+	setup.downforce = float(data.get("downforce", 0.0))
 	setup.cost_cr = int(data.get("cost_cr", 0))
 	var parts: Variant = data.get("part_ids", {})
 	if typeof(parts) == TYPE_DICTIONARY:
@@ -60,3 +65,18 @@ static func from_dict(data: Dictionary) -> CarSetup:
 
 func duplicate_setup() -> CarSetup:
 	return CarSetup.from_dict(to_dict())
+
+
+func part_tier(category_id: String) -> int:
+	var part_id: String = str(part_ids.get(category_id, "stock"))
+	match part_id:
+		"v1":
+			return 1
+		"v2":
+			return 2
+		"v3":
+			return 3
+		"estrema":
+			return 4
+		_:
+			return 0

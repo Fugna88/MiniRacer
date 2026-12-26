@@ -88,11 +88,11 @@
       "id": "aero",
       "nome": "Aero & Pesi",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Alettone Regolabile", "vel": -1, "acc": 0, "grip": 4, "stab": 6, "risk": -3, "costo": 75 },
-        { "id": "v2", "tier": "V2", "nome": "Polycarbonate + Splitter", "vel": 4, "acc": 3, "grip": 6, "stab": 7, "risk": -3, "costo": 200 },
-        { "id": "v3", "tier": "V3", "nome": "Mass Damper Flottanti", "vel": 0, "acc": 0, "grip": 6, "stab": 15, "risk": -8, "costo": 410 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Effetto Suolo Attivo", "vel": 6, "acc": 0, "grip": 16, "stab": 19, "risk": -11, "costo": 910 }
+        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "downforce": 0, "costo": 0 },
+        { "id": "v1", "tier": "V1", "nome": "Alettone Regolabile", "vel": -1, "acc": 0, "grip": 4, "stab": 6, "risk": -3, "downforce": 0.35, "costo": 75 },
+        { "id": "v2", "tier": "V2", "nome": "Polycarbonate + Splitter", "vel": 4, "acc": 3, "grip": 6, "stab": 7, "risk": -3, "downforce": 0.62, "costo": 200 },
+        { "id": "v3", "tier": "V3", "nome": "Mass Damper Flottanti", "vel": 0, "acc": 0, "grip": 6, "stab": 15, "risk": -8, "downforce": 0.95, "costo": 410 },
+        { "id": "estrema", "tier": "Estrema", "nome": "Effetto Suolo Attivo", "vel": 6, "acc": 0, "grip": 16, "stab": 19, "risk": -11, "downforce": 1.45, "costo": 910 }
       ]
     }
   ]

@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 3** di un gioco di corse in stile Mini4WD: una macchina osservabile, circuito chiuso a **4 corsie** con ponte/sottopasso, spondine e officina di setup. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
+Prototipo **Block 4** di un gioco di corse in stile Mini4WD: gara osservabile a **4 macchine** su circuito chiuso a 4 corsie, con cambio corsia sul ponte, salti balistici, settori e officina di setup. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, pista, caso seminato e tenuta in curva/rampa.
 
@@ -49,16 +49,17 @@ Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 
 ## Controlli
 
-La gara parte da sola dopo un breve countdown. In pista c'è **una sola macchina**, configurabile dall'officina.
+La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade casuali.
 
 - Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
 - Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait)
 - Per ciascuna delle 8 categorie: `Stock / V1 / V2 / V3 / Estrema`
-- Ogni cambio aggiorna le statistiche e **riavvia subito** la gara di prova
-- **Riavvia**, tasto `R` o Invio: riparte il test con il setup corrente
-- Minimappa in basso a destra: circuito visto dall'alto, ponte/sottopasso e pallino del colore della macchina
+- Ogni cambio aggiorna le statistiche e **riavvia subito** la gara
+- **Riavvia**, tasto `R` o Invio: nuova gara, avversari ri-estratti dal seed
+- Minimappa in basso a destra: circuito visto dall'alto, ponte/sottopasso e **4 pallini** colorati
 
-Il pannello mostra le statistiche aggregate: **Vel**, **Acc**, **Grip**, **Stab**, **Risk %**, **Totale CR**.
+Il pannello mostra le statistiche aggregate: **Vel**, **Acc**, **Grip**, **Stab**, **Risk %**, **Totale CR**.  
+L'HUD mostra **Giro**, **Settore X/4**, **Pos: N° / 4**, velocità, tempo, batteria e stabilità.
 
 ## Architettura
 
@@ -71,7 +72,7 @@ scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk dai pezzi
 scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina
 scripts/game/          Ponte: timestep fisso, camera ravvicinata, input
 scenes/race.tscn       Scena giocabile
-tests/run_headless.gd  Check determinismo / fisica / pista / setup
+tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto
 ```
 
 ### Simulazione
@@ -79,31 +80,32 @@ tests/run_headless.gd  Check determinismo / fisica / pista / setup
 - Classi `RefCounted`, indipendenti da nodi, rendering e `SceneTree`
 - Passo fisso `1/60 s`
 - RNG seminato (`SeededRng`)
-- Input di gara serializzabile: `RaceConfig` = `{ track_id, seed, setups[], player_lane }`
+- Input di gara serializzabile: `RaceConfig` = `{ track_id, seed, setups[], player_lane, lanes[] }`
 - Stesso seed + stesso setup = stessa gara (utile per lockstep / replay)
 
-La presentazione legge solo snapshot (`posizione`, heading, batteria, stabilità, ponte/sottopasso, fuori pista) e interpola. Camera, sprite e HUD non modificano la fisica.
+La presentazione legge solo snapshot (`posizione`, heading, batteria, stabilità, ponte/sottopasso, salto, fuori pista, settore, posizione) e interpola. Camera, sprite e HUD non modificano la fisica.
 
 ### Dati
 
 I pezzi stanno in `data/parts.json`: **8 categorie × 4 tier**, più l'opzione **Stock** a bonus zero.  
 Il loadout iniziale è in `data/loadout.json` (tutto Stock).  
 `Catalog.assemble_setup()` somma i bonus e produce le statistiche usate dalla simulazione.  
+Gli avversari ricevono un loadout casuale `Stock…Estrema` su tutte e 8 le categorie, riestratto a ogni riavvio dal seed di gara.  
 La pista è in `data/tracks/circuito_4corsie.json`.
 
 ## Pista
 
-Circuito chiuso ispirato ai tracciati Mini4WD, con **4 corsie** (pronte per gare future fino a 4 macchine):
+Circuito chiuso ispirato ai tracciati Mini4WD, con **4 corsie**:
 
 - Spondine esterne e muretti divisori tra tutte le corsie
 - Curve sopraelevate colorate
-- **Cavalcavia / sottopasso**: il ponte passa sopra il tratto inferiore con quota 3D distinta
+- **Cavalcavia / sottopasso** più basso e rampe più lunghe, in scala con la Mini4WD
+- **Cambio corsia** sul ponte: ogni macchina scala `1→2→3→4→1` come sui tracciati reali
+- Ogni passaggio sul traguardo avanza un **Settore**; 4 settori (tutte le corsie) fanno **1 Giro**
 - Occlusione isometrica: in sottopasso il ponte copre la macchina; sul ponte la macchina sta sopra l'impalcato
-- Ombre: la macchina proietta l'ombra sul piano che sta percorrendo; il ponte ombreggia il tratto sotto
+- Ombre: la macchina proietta l'ombra sul piano percorso; in salto l'ombra resta a terra e si stacca dalla carrozzeria
 
-La macchina è in scala Mini4WD rispetto alla corsia, con spazio libero verso le spondine. La camera isometrica è **ancora più vicina** e resta centrata sulla macchina, così sprite, ombra e spondine restano nitidi su PC e mobile.
-
-Occlusione isometrica delle spondine: il muretto lontano sta dietro la macchina, quello vicino copre ruote e fiancata. In sottopasso l'intero impalcato copre la macchina; sul ponte la macchina sta sopra il piano e i parapetti.
+La macchina è in scala Mini4WD rispetto alla corsia, con spazio libero verso le spondine. La camera isometrica resta centrata sulla macchina del giocatore.
 
 ## Setup: 8 categorie
 
@@ -115,10 +117,10 @@ Ogni pezzo modifica le statistiche aggregate. Stock = nessun bonus, così si pu�
 | **Rapporti** | Trade-off Vel / Acc |
 | **Trasmissione** | Vel e Acc più efficienti |
 | **Gomme & Ruote** | Grip, con effetti su Vel/Acc/Risk |
-| **Telaio & Rigidità** | Stabilità, meno Risk |
+| **Telaio & Rigidità** | Stabilità, meno Risk, attutisce gli atterraggi |
 | **Rulli & Guide** | Tenuta sulle spondine, più Stab |
 | **Batteria** | Vel/Acc, più Risk sui pack estremi |
-| **Aero & Pesi** | Grip e Stab, Risk in calo |
+| **Aero & Pesi** | Grip, Stab, deportanza (`g_eff`) e Risk in calo |
 
 ### Come le statistiche guidano la fisica
 
@@ -128,11 +130,13 @@ Ogni pezzo modifica le statistiche aggregate. Stock = nessun bonus, così si pu�
 | **Acc** | Quanto in fretta si raggiunge la punta |
 | **Grip** | Tenuta in curva |
 | **Stab** | Recupero, rampa/ponte, resistenza al deragliamento |
-| **Risk %** | Probabilità di fuori pista su curve veloci e rampe del ponte |
+| **Risk %** | Probabilità di fuori pista su curve veloci, atterraggi e zona critica |
+| **Downforce** | Alza `g_eff` e riduce i salti in cresta |
 
 In curva la simulazione confronta la domanda (`velocità² × curvatura`) con la capacità data da Grip, Stab e banking.  
-Sulle rampe del ponte contano velocità, pendenza, Stab e Risk.  
-Le spondine tengono la macchina in corsia; se la stabilità crolla o scatta il rischio seminato, la macchina **salta fuori**, perde tempo e rientra.
+In cresta, se l'accelerazione centrifuga verso l'alto supera `g_eff` (gravità + deportanza Aero), la macchina **decolla** con `v_z = v·sin(θ)` e `v_s = v·cos(θ)`, poi vola a passo fisso fino all'impatto.  
+In volo conta l'offset laterale rispetto alla corsia: dentro = atterraggio, sul bordo = rischio seminato, oltre la spondina = **Course Out**.  
+Fuori pista: penalità di **1.0 s** ferma sul punto di uscita, poi ripartenza da `v = 0` con stabilità ripristinata.
 
 La batteria si scarica durante i giri: calano velocità e accelerazione. Setup più spinti consumano di più.
 
@@ -140,12 +144,12 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 
 - Pista logica 3D a 4 corsie proiettata in 2D isometrica
 - Layer separati per suolo, ombra del ponte e impalcato, per l'occlusione al crossover
-- Sprite pixel-art della macchina generati a runtime su **16 angoli**
-- Ombra della macchina sul piano corrente (corsia o ponte)
-- HUD: giro, velocità, tempo, batteria, stabilità, stato (anche Sottopasso / Ponte)
-- Layout HUD orizzontale o verticale, minimappa top-down in basso a destra
-- Pista e sfondo minimappa statici: niente `queue_redraw()` a ogni frame; geometria precalcolata e pallino separato
+- Sprite pixel-art delle macchine generati a runtime su **16 angoli**
+- Ombra sul piano corrente; in `SALTO` la macchina si alza e l'ombra resta sotto
+- HUD: Giro, Settore X/4, Posizione, velocità, tempo, batteria, stabilità, stato (`SALTO`, `ATTERRAGGIO`, `FUORI PISTA`, Sottopasso, Ponte)
+- Layout HUD orizzontale o verticale, minimappa top-down in basso a destra con 4 pallini
+- Pista e sfondo minimappa statici: niente `queue_redraw()` a ogni frame; geometria precalcolata e pallini separati
 
 ## Note
 
-Questo è il Block 3 del loop di gara: una macchina, officina 8×4, pista a 4 corsie con ponte, camera ravvicinata, occlusione, minimappa e HUD dual-layout. Garage persistente, negozi, storia, gare a 4 e netcode restano per i blocchi successivi. L'architettura è già pronta per innestarli.
+Questo è il Block 4 del loop di gara: 4 macchine, cambio corsia, settori, ponte ribassato, salti balistici e Course Out probabilistico. Garage persistente, negozi, storia e netcode restano per i blocchi successivi. L'architettura è già pronta per innestarli.

@@ -97,6 +97,7 @@ func assemble_setup(loadout: Dictionary = {}) -> CarSetup:
 	setup.grip = float(bases.get("grip", 50.0))
 	setup.stab = float(bases.get("stab", 50.0))
 	setup.risk = float(bases.get("risk", 0.0))
+	setup.downforce = 0.0
 	setup.cost_cr = 0
 	for cat_id in CATEGORY_ORDER:
 		var part: Dictionary = get_part(cat_id, str(chosen.get(cat_id, "stock")))
@@ -105,8 +106,24 @@ func assemble_setup(loadout: Dictionary = {}) -> CarSetup:
 		setup.grip += float(part.get("grip", 0.0))
 		setup.stab += float(part.get("stab", 0.0))
 		setup.risk += float(part.get("risk", 0.0))
+		setup.downforce += float(part.get("downforce", 0.0))
 		setup.cost_cr += int(part.get("costo", 0))
 	setup.clamp_stats()
+	return setup
+
+
+func random_loadout(rng: SeededRng) -> Dictionary:
+	var loadout: Dictionary = {}
+	for cat_id in CATEGORY_ORDER:
+		loadout[cat_id] = TIER_ORDER[rng.next_index(TIER_ORDER.size())]
+	return loadout
+
+
+func assemble_ai_setup(rng: SeededRng, color_hex: String, display_name: String, car_id: String) -> CarSetup:
+	var setup: CarSetup = assemble_setup(random_loadout(rng))
+	setup.id = car_id
+	setup.display_name = display_name
+	setup.color_hex = color_hex
 	return setup
 
 

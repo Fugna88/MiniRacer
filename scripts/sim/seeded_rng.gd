@@ -33,3 +33,9 @@ func next_float() -> float:
 
 func next_range(from_value: float, to_value: float) -> float:
 	return from_value + (to_value - from_value) * next_float()
+
+
+func next_index(count: int) -> int:
+	if count <= 1:
+		return 0
+	return int(next_u32() % count)
