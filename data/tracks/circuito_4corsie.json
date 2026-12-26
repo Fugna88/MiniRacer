@@ -1,28 +1,53 @@
 {
   "id": "circuito_4corsie",
-  "nome": "Circuito 4 Corsie",
+  "nome": "Ovale 4 Corsie",
   "corsie": 4,
   "larghezza_corsia": 0.42,
   "spessore_spondina": 0.05,
   "altezza_spondina": 0.22,
-  "altezza_ponte": 0.42,
+  "altezza_ponte": 0.38,
   "giri": 3,
   "settori_per_giro": 4,
-  "origine": [-4.0, 0.0],
+  "origine": [-4.6, -3.7],
   "heading_iniziale": 0.0,
   "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [3, 0, 1, 2],
   "segmenti": [
-    { "tipo": "rettilineo", "lunghezza": 2.2 },
-    { "tipo": "sottopasso", "lunghezza": 3.6 },
-    { "tipo": "rettilineo", "lunghezza": 2.2 },
-    { "tipo": "curva", "raggio": 3.8, "angolo_gradi": 180, "bank_gradi": 14, "colore": "blu" },
-    { "tipo": "rettilineo", "lunghezza": 1.4 },
-    { "tipo": "curva", "raggio": 2.6, "angolo_gradi": 90, "bank_gradi": 8 },
-    { "tipo": "rampa", "lunghezza": 3.6, "z_fine": 0.42 },
-    { "tipo": "ponte", "lunghezza": 2.8, "altezza": 0.42, "cambia_corsia": true },
-    { "tipo": "rampa", "lunghezza": 3.6, "z_fine": 0.0 },
-    { "tipo": "curva", "raggio": 2.6, "angolo_gradi": -90, "bank_gradi": 8 },
-    { "tipo": "rettilineo", "lunghezza": 1.4 },
-    { "tipo": "curva", "raggio": 3.8, "angolo_gradi": -180, "bank_gradi": 14, "colore": "rosso" }
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 9.2,
+      "dossi": [
+        { "s_rel": 2.55, "lunghezza": 1.08, "altezza": 0.036 },
+        { "s_rel": 4.35, "lunghezza": 1.08, "altezza": 0.036 }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.7,
+      "angolo_gradi": 180,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 9.2,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.7,
+      "angolo_gradi": 180,
+      "bank_gradi": 18,
+      "parabolica": true,
+      "colore": "rosso"
+    }
   ]
 }

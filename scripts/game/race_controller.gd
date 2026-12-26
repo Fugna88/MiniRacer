@@ -244,9 +244,9 @@ func _render(alpha: float) -> void:
 		var airborne_now: bool = bool(now.get("airborne", false))
 		var surface_now: float = float(now.get("surface_z", pos.z))
 		if airborne_now:
-			# Keep a readable hop even when the physical gap is only a few iso pixels.
+			# Keep a short readable hop without making planted cars look weightless.
 			var gap_now: float = maxf(pos.z - surface_now, 0.0)
-			pos.z = surface_now + maxf(gap_now * 2.6, 0.20)
+			pos.z = surface_now + maxf(gap_now * 1.85, 0.10)
 		var elevated: bool = (
 			bool(now.get("on_bridge", false))
 			or bool(now.get("on_ramp", false))
@@ -277,6 +277,9 @@ func _render(alpha: float) -> void:
 
 		var body: Sprite2D = car_sprites[i]
 		body.position = car_iso
+		var roll_now: float = float(now.get("roll", 0.0))
+		var roll_prev: float = float(prev.get("roll", roll_now))
+		body.rotation = lerpf(roll_prev, roll_now, alpha) * 0.55
 		var frames: Array = car_frames[i]
 		var frame_idx: int = SpriteFactory.heading_to_frame(heading)
 		if _car_frame_idx[i] != frame_idx:

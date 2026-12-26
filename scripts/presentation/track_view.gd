@@ -1,7 +1,7 @@
 class_name TrackView
 extends Node2D
 
-## Presentation root for the 4-lane circuit.
+## Presentation root for the 4-lane oval.
 ## Ground, spondine chunks, bridge shadow and overpass are separate layers so
 ## isometric occlusion can put far rails behind the car and near rails in front.
 
@@ -14,7 +14,7 @@ const Z_BRIDGE: int = 40
 const Z_BRIDGE_WALL_FAR: int = 44
 const Z_CAR_BRIDGE: int = 52
 const Z_BRIDGE_WALL_NEAR: int = 60
-const WALL_CHUNK_STEP: int = 3
+const WALL_CHUNK_STEP: int = 5
 
 var track: RaceTrack
 var ground: TrackGroundView
@@ -86,41 +86,83 @@ func wall_chunk_count() -> int:
 
 func _sort_walls(chunks: Array[TrackWallChunk], car_depth: float, z_far: int, z_near: int) -> void:
 	for chunk in chunks:
-		# Larger iso Y is closer to the camera, so that rail covers the car.
 		chunk.z_index = z_near if chunk.depth_iso_y > car_depth + 0.8 else z_far
 
 
 func _build_wall_chunks() -> void:
 	_ground_walls.clear()
 	_bridge_walls.clear()
-	if track == null or _samples.size() < 2:
+	if track == null:
 		return
 	var thick: float = TrackPaint.wall_draw_thickness(track)
-	var height: float = TrackPaint.wall_draw_height(track)
-	var walls: Array[Dictionary] = TrackPaint.wall_laterals(track)
+	for lane in track.lane_count:
+		var lane_samples: Array[TrackSample] = track.sample_lane_polyline(lane, 0.10)
+		_stabilize_tangents(lane_samples)
+		_add_lane_walls(lane_samples, lane, thick)
+	_add_overpass_walls(thick)
+
+
+func _stabilize_tangents(lane_samples: Array[TrackSample]) -> void:
+	for smp in lane_samples:
+		var base: TrackSample = track.sample(smp.s)
+		smp.tangent = base.tangent
+		smp.heading = base.heading
+
+
+func _add_lane_walls(lane_samples: Array[TrackSample], lane: int, thick: float) -> void:
+	if lane_samples.size() < 2:
+		return
 	var i: int = 0
-	while i < _samples.size() - 1:
-		var j: int = mini(i + WALL_CHUNK_STEP, _samples.size() - 1)
-		var a: TrackSample = _samples[i]
-		var b: TrackSample = _samples[j]
-		var elevated: bool = (a.position.z + b.position.z) * 0.5 > 0.06
-		for wall in walls:
-			var chunk := TrackWallChunk.new()
-			var outer: bool = bool(wall["outer"])
-			chunk.setup(
-				a, b,
-				float(wall["lateral"]),
-				thick,
-				height,
-				TrackPaint.wall_color(a, outer),
-				outer,
-				elevated
-			)
-			if elevated:
-				chunk.z_index = Z_BRIDGE_WALL_FAR
-				_bridge_walls.append(chunk)
-			else:
-				chunk.z_index = Z_GROUND_WALL_FAR
-				_ground_walls.append(chunk)
-			add_child(chunk)
+	while i < lane_samples.size() - 1:
+		var j: int = mini(i + WALL_CHUNK_STEP, lane_samples.size() - 1)
+		var a: TrackSample = lane_samples[i]
+		var b: TrackSample = lane_samples[j]
+		if a.on_bridge or b.on_bridge:
+			i = j
+			continue
+		var half: float = track.lane_width * 0.5 + track.wall_thickness * 0.5
+		if lane == 0:
+			_spawn_wall(a, b, half, thick, true, false)
+		if lane == track.lane_count - 1:
+			_spawn_wall(a, b, -half, thick, true, false)
+		if lane < track.lane_count - 1:
+			_spawn_wall(a, b, -half, thick, false, false)
 		i = j
+
+
+func _add_overpass_walls(thick: float) -> void:
+	var lane_samples: Array[TrackSample] = track.sample_lane_polyline(track.overpass_lane, 0.10)
+	_stabilize_tangents(lane_samples)
+	var i: int = 0
+	while i < lane_samples.size() - 1:
+		var j: int = mini(i + WALL_CHUNK_STEP, lane_samples.size() - 1)
+		var a: TrackSample = lane_samples[i]
+		var b: TrackSample = lane_samples[j]
+		if a.position.z < 0.06 and b.position.z < 0.06:
+			i = j
+			continue
+		var half: float = track.lane_width * 0.5 + track.wall_thickness * 0.5
+		_spawn_wall(a, b, half, thick, true, true)
+		_spawn_wall(a, b, -half, thick, true, true)
+		i = j
+
+
+func _spawn_wall(a: TrackSample, b: TrackSample, lateral: float, thick: float, outer: bool, elevated: bool) -> void:
+	var chunk := TrackWallChunk.new()
+	var height: float = TrackPaint.banked_wall_height(track, a, outer)
+	chunk.setup(
+		a, b,
+		lateral,
+		thick,
+		height,
+		TrackPaint.wall_color(a, outer),
+		outer,
+		elevated
+	)
+	if elevated:
+		chunk.z_index = Z_BRIDGE_WALL_FAR
+		_bridge_walls.append(chunk)
+	else:
+		chunk.z_index = Z_GROUND_WALL_FAR
+		_ground_walls.append(chunk)
+	add_child(chunk)

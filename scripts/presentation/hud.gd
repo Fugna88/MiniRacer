@@ -32,6 +32,8 @@ var _buttons: GridContainer
 var _option_buttons: Dictionary = {}
 var _category_labels: Array[Label] = []
 var _category_list: VBoxContainer
+var _layout_option: OptionButton
+var _layout_label: Label
 var _catalog: Catalog
 var _loadout: Dictionary = {}
 var _open: bool = false
@@ -149,6 +151,12 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 	elif bool(car.get("on_bridge", false)):
 		status_text = "PONTE"
 		status_color = Color(0.95, 0.9, 0.55)
+	elif bool(car.get("on_bump", false)):
+		status_text = "DOSSO"
+		status_color = Color(0.95, 0.82, 0.35)
+	elif bool(car.get("on_banked", false)):
+		status_text = "PARABOLICA"
+		status_color = Color(1.0, 0.55, 0.45)
 	elif float(car.get("stability", 1.0)) < 0.45:
 		status_text = "INSTABILE"
 		status_color = Color(1.0, 0.7, 0.25)
@@ -180,7 +188,7 @@ func _build() -> void:
 	_top.add_child(top_box)
 
 	_title = Label.new()
-	_title.text = "MiniRacer  ·  Block 4"
+	_title.text = "MiniRacer  ·  Block 5"
 	_title.add_theme_font_size_override("font_size", 20)
 	top_box.add_child(_title)
 
@@ -230,7 +238,7 @@ func _build() -> void:
 	shop.add_child(_shop_title)
 
 	_hint = Label.new()
-	_hint.text = "Scegli Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
+	_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.add_theme_font_size_override("font_size", 12)
@@ -294,6 +302,7 @@ func _rebuild_options() -> void:
 	_option_buttons.clear()
 	_category_labels.clear()
 	_updating_ui = true
+	_add_layout_selector()
 	for cat_id in Catalog.CATEGORY_ORDER:
 		var category: Dictionary = _catalog.get_category(cat_id)
 		var row := HBoxContainer.new()
@@ -343,12 +352,52 @@ func _on_part_selected(category_id: String, option: OptionButton, index: int) ->
 	loadout_changed.emit(_loadout.duplicate(true))
 
 
+func _add_layout_selector() -> void:
+	if _catalog == null or _category_list == null:
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_layout_label = Label.new()
+	_layout_label.text = "Tipo Telaio"
+	_layout_label.custom_minimum_size = Vector2(132.0 * _ui_scale, 0)
+	_layout_label.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
+	row.add_child(_layout_label)
+	_layout_option = OptionButton.new()
+	_layout_option.name = "LayoutSelector"
+	_layout_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_layout_option.custom_minimum_size = Vector2(180.0 * _ui_scale, 36.0 * _ui_scale)
+	_layout_option.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
+	_scale_option_popup(_layout_option)
+	var selected_id: String = str(_loadout.get("layout", _catalog.default_layout_id))
+	var selected_idx: int = 0
+	var idx: int = 0
+	for layout in _catalog.layouts:
+		_layout_option.add_item(str(layout.get("nome", layout.get("id", ""))))
+		_layout_option.set_item_metadata(idx, str(layout.get("id", "")))
+		if str(layout.get("id", "")) == selected_id:
+			selected_idx = idx
+		idx += 1
+	_layout_option.select(selected_idx)
+	_layout_option.item_selected.connect(_on_layout_selected)
+	row.add_child(_layout_option)
+	_category_list.add_child(row)
+	_category_labels.append(_layout_label)
+
+
+func _on_layout_selected(index: int) -> void:
+	if _updating_ui or _layout_option == null:
+		return
+	_loadout["layout"] = str(_layout_option.get_item_metadata(index))
+	_refresh_stats()
+	loadout_changed.emit(_loadout.duplicate(true))
+
+
 func _refresh_stats() -> void:
 	if _catalog == null or _stats == null:
 		return
 	var setup: CarSetup = _catalog.assemble_setup(_loadout)
-	_stats.text = "Vel %.0f   Acc %.0f   Grip %.0f   Stab %.0f   Risk %+.0f%%   Totale %d CR" % [
-		setup.vel, setup.acc, setup.grip, setup.stab, setup.risk, setup.cost_cr
+	_stats.text = "%s   Vel %.0f   Acc %.0f   Grip %.0f   Stab %.0f   Risk %+.0f%%   Totale %d CR" % [
+		setup.layout_name, setup.vel, setup.acc, setup.grip, setup.stab, setup.risk, setup.cost_cr
 	]
 
 
@@ -461,9 +510,9 @@ func _apply_ui_scale() -> void:
 		_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_hint.add_theme_font_size_override("font_size", int(round(12.0 * s)))
 		if _is_compact() or _layout == LayoutMode.VERTICAL:
-			_hint.text = "Scegli Stock / V1 / V2 / V3 / Estrema.\nOgni cambio riavvia la gara di prova."
+			_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema.\nOgni cambio riavvia la gara di prova."
 		else:
-			_hint.text = "Scegli Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
+			_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
 	if _stats != null:
 		_stats.add_theme_font_size_override("font_size", int(round(13.0 * s)))
 	for label in [_lap, _sector, _pos, _speed, _time, _status, _battery_caption, _stability_caption]:
@@ -492,6 +541,10 @@ func _apply_ui_scale() -> void:
 			option.custom_minimum_size = Vector2(180.0 * s, 36.0 * s)
 			option.add_theme_font_size_override("font_size", int(round(14.0 * s)))
 			_scale_option_popup(option)
+	if _layout_option != null:
+		_layout_option.custom_minimum_size = Vector2(180.0 * s, 36.0 * s)
+		_layout_option.add_theme_font_size_override("font_size", int(round(14.0 * s)))
+		_scale_option_popup(_layout_option)
 
 
 func _scale_option_popup(option: OptionButton) -> void:

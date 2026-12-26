@@ -1,7 +1,7 @@
 class_name Catalog
 extends RefCounted
 
-## Loads data-driven upgrade parts, default loadout and tracks from JSON.
+## Loads data-driven upgrade parts, drivetrain layouts, default loadout and tracks from JSON.
 
 const CATEGORY_ORDER: Array[String] = [
 	"motore",
@@ -15,12 +15,16 @@ const CATEGORY_ORDER: Array[String] = [
 ]
 const TIER_ORDER: Array[String] = ["stock", "v1", "v2", "v3", "estrema"]
 const DEFAULT_TRACK_ID: String = "circuito_4corsie"
+const DEFAULT_LAYOUT_ID: String = "posteriore_4wd"
 
 var parts: Dictionary = {}
 var categories: Array[Dictionary] = []
 var bases: Dictionary = {"vel": 50.0, "acc": 50.0, "grip": 50.0, "stab": 50.0, "risk": 0.0}
 var default_loadout: Dictionary = {}
 var tracks: Dictionary = {}
+var layouts: Array[Dictionary] = []
+var layouts_by_id: Dictionary = {}
+var default_layout_id: String = DEFAULT_LAYOUT_ID
 
 
 func load_all() -> void:
@@ -48,6 +52,7 @@ func load_all() -> void:
 				categories.append(item)
 	default_loadout = _read_json("res://data/loadout.json")
 	tracks[DEFAULT_TRACK_ID] = _read_json("res://data/tracks/circuito_4corsie.json")
+	_load_layouts()
 
 
 func stock_loadout() -> Dictionary:
@@ -58,6 +63,7 @@ func stock_loadout() -> Dictionary:
 	for cat_id in CATEGORY_ORDER:
 		if not loadout.has(cat_id):
 			loadout[cat_id] = "stock"
+	loadout["layout"] = str(default_loadout.get("layout", default_layout_id))
 	return loadout
 
 
@@ -83,6 +89,14 @@ func get_part(category_id: String, part_id: String) -> Dictionary:
 	return {}
 
 
+func get_layout(layout_id: String) -> Dictionary:
+	if layouts_by_id.has(layout_id):
+		return layouts_by_id[layout_id]
+	if layouts_by_id.has(default_layout_id):
+		return layouts_by_id[default_layout_id]
+	return {}
+
+
 func assemble_setup(loadout: Dictionary = {}) -> CarSetup:
 	var chosen: Dictionary = stock_loadout()
 	for key in loadout.keys():
@@ -92,6 +106,7 @@ func assemble_setup(loadout: Dictionary = {}) -> CarSetup:
 	setup.display_name = str(default_loadout.get("nome", "Setup Officina"))
 	setup.color_hex = str(default_loadout.get("colore", "#d62828"))
 	setup.part_ids = chosen.duplicate(true)
+	setup.part_ids.erase("layout")
 	setup.vel = float(bases.get("vel", 50.0))
 	setup.acc = float(bases.get("acc", 50.0))
 	setup.grip = float(bases.get("grip", 50.0))
@@ -108,6 +123,7 @@ func assemble_setup(loadout: Dictionary = {}) -> CarSetup:
 		setup.risk += float(part.get("risk", 0.0))
 		setup.downforce += float(part.get("downforce", 0.0))
 		setup.cost_cr += int(part.get("costo", 0))
+	_apply_layout(setup, str(chosen.get("layout", default_layout_id)))
 	setup.clamp_stats()
 	return setup
 
@@ -116,7 +132,15 @@ func random_loadout(rng: SeededRng) -> Dictionary:
 	var loadout: Dictionary = {}
 	for cat_id in CATEGORY_ORDER:
 		loadout[cat_id] = TIER_ORDER[rng.next_index(TIER_ORDER.size())]
+	loadout["layout"] = random_layout_id(rng)
 	return loadout
+
+
+func random_layout_id(rng: SeededRng) -> String:
+	if layouts.is_empty():
+		return default_layout_id
+	var picked: Dictionary = layouts[rng.next_index(layouts.size())]
+	return str(picked.get("id", default_layout_id))
 
 
 func assemble_ai_setup(rng: SeededRng, color_hex: String, display_name: String, car_id: String) -> CarSetup:
@@ -132,6 +156,41 @@ func build_track(track_id: String) -> RaceTrack:
 	if data.is_empty():
 		data = _read_json("res://data/tracks/circuito_4corsie.json")
 	return RaceTrack.from_dict(data)
+
+
+func _apply_layout(setup: CarSetup, layout_id: String) -> void:
+	var layout: Dictionary = get_layout(layout_id)
+	setup.layout_id = str(layout.get("id", default_layout_id))
+	setup.layout_name = str(layout.get("nome", setup.layout_id))
+	setup.layout_vel = float(layout.get("vel", 1.0))
+	setup.layout_acc = float(layout.get("acc", 1.0))
+	setup.layout_grip = float(layout.get("grip", 1.0))
+	setup.layout_stab = float(layout.get("stab", 1.0))
+	setup.mass = float(layout.get("mass", 1.0))
+	setup.weight_front = float(layout.get("weight_front", 0.5))
+	setup.takeoff_mult = float(layout.get("takeoff", 1.0))
+	setup.drag_mult = float(layout.get("drag", 1.0))
+	setup.corner_mult = float(layout.get("corner", 1.0))
+	setup.exit_traction = float(layout.get("exit_traction", 1.0))
+
+
+func _load_layouts() -> void:
+	layouts.clear()
+	layouts_by_id.clear()
+	var data: Dictionary = _read_json("res://data/layouts.json")
+	default_layout_id = str(data.get("default", DEFAULT_LAYOUT_ID))
+	var raw: Variant = data.get("layouts", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return
+	for item in raw:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var layout: Dictionary = item
+		var layout_id: String = str(layout.get("id", ""))
+		if layout_id.is_empty():
+			continue
+		layouts.append(layout)
+		layouts_by_id[layout_id] = layout
 
 
 func _read_json(path: String) -> Dictionary:

@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless verification for MiniRacer Block 4.
+## Headless verification for MiniRacer Block 5.
 ## Run: godot --headless --path . -s res://tests/run_headless.gd
 
 var _failures: int = 0
@@ -13,13 +13,18 @@ func _initialize() -> void:
 func _run_all() -> void:
 	print("MiniRacer headless checks")
 	_check_catalog_and_stats()
+	_check_layouts()
 	_check_track_closed_and_crossover()
 	_check_lower_bridge_and_gentle_ramps()
+	_check_bumps_and_banked_curve()
 	_check_determinism()
 	_check_setup_behavior()
 	_check_battery_and_course_out()
 	_check_lane_changer_and_sectors()
-	_check_ballistic_jump()
+	_check_planted_and_hop()
+	_check_banked_curve_stability()
+	_check_stability_recovery()
+	_check_layout_physics()
 	_check_lateral_landing_course_out()
 	_check_course_out_standstill_recovery()
 	_check_four_car_race()
@@ -67,7 +72,7 @@ func _run_race(setups: Array[CarSetup], seed: int, max_ticks: int) -> RaceSim:
 
 func _run_single(setup: CarSetup, seed: int) -> RaceSim:
 	var setups: Array[CarSetup] = [setup]
-	return _run_race(setups, seed, 60 * 280)
+	return _run_race(setups, seed, 60 * 180)
 
 
 func _fresh_sim(setup: CarSetup, seed: int) -> RaceSim:
@@ -81,6 +86,16 @@ func _fresh_sim(setup: CarSetup, seed: int) -> RaceSim:
 	var sim := RaceSim.new()
 	sim.start(config, track)
 	return sim
+
+
+func _speed_loadout(tier: String) -> Dictionary:
+	var catalog := _catalog()
+	var loadout: Dictionary = catalog.stock_loadout()
+	loadout["motore"] = tier
+	loadout["rapporti"] = tier
+	loadout["batteria"] = tier
+	loadout["trasmissione"] = tier
+	return loadout
 
 
 func _check_catalog_and_stats() -> void:
@@ -132,6 +147,32 @@ func _check_catalog_and_stats() -> void:
 		_ok("setup serialization roundtrip")
 
 
+func _check_layouts() -> void:
+	var catalog := _catalog()
+	if catalog.layouts.size() != 4:
+		_fail("expected 4 Tipo Telaio layouts, got %d" % catalog.layouts.size())
+		return
+	var ids: Array[String] = ["posteriore_rwd", "posteriore_4wd", "anteriore_fwd", "anteriore_4wd"]
+	for layout_id in ids:
+		var layout: Dictionary = catalog.get_layout(layout_id)
+		if str(layout.get("id", "")) != layout_id:
+			_fail("missing layout %s" % layout_id)
+			return
+	var rwd_loadout: Dictionary = catalog.stock_loadout()
+	rwd_loadout["layout"] = "posteriore_rwd"
+	var rwd: CarSetup = catalog.assemble_setup(rwd_loadout)
+	var fwd_loadout: Dictionary = catalog.stock_loadout()
+	fwd_loadout["layout"] = "anteriore_4wd"
+	var fwd: CarSetup = catalog.assemble_setup(fwd_loadout)
+	if rwd.layout_vel <= fwd.layout_vel:
+		_fail("Posteriore RWD should keep a straight-line speed edge")
+		return
+	if fwd.weight_front <= rwd.weight_front or fwd.takeoff_mult >= rwd.takeoff_mult:
+		_fail("Anteriore 4WD should be more nose-planted than Posteriore RWD")
+		return
+	_ok("4 layouts loaded; RWD vel edge and 4WD front plant")
+
+
 func _check_track_closed_and_crossover() -> void:
 	var catalog := _catalog()
 	var track: RaceTrack = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
@@ -148,25 +189,29 @@ func _check_track_closed_and_crossover() -> void:
 		_fail("track is not closed, gap=%.4f start=%s end=%s" % [gap, start.position, end.position])
 		return
 
-	var has_curve := false
-	var has_ramp := false
-	var has_bridge := false
-	var has_under := false
+	var curve_count := 0
+	var straight_count := 0
+	for seg in track.segments:
+		var tipo: String = str(seg.get("tipo", ""))
+		if tipo == "curva":
+			curve_count += 1
+			if absf(rad_to_deg(float(seg.get("angolo", 0.0)))) < 179.0:
+				_fail("oval curves must be 180 degrees")
+				return
+		elif tipo == "rettilineo":
+			straight_count += 1
+	if curve_count != 2 or straight_count != 2:
+		_fail("pure oval needs 2 straights + 2 curves, got %d/%d" % [straight_count, curve_count])
+		return
+
 	var has_changer := false
 	var max_z := 0.0
 	var s: float = 0.0
 	while s < track.total_length:
-		var smp: TrackSample = track.sample(s)
-		has_curve = has_curve or smp.on_curve
-		has_ramp = has_ramp or smp.on_ramp
-		has_bridge = has_bridge or smp.segment_type == "ponte"
-		has_under = has_under or smp.on_underpass
+		var smp: TrackSample = track.sample_lane(s, 0)
 		has_changer = has_changer or smp.on_lane_changer
 		max_z = maxf(max_z, smp.position.z)
 		s += 0.1
-	if not has_curve or not has_ramp or not has_bridge or not has_under:
-		_fail("track missing curve/ramp/bridge/underpass")
-		return
 	if not has_changer:
 		_fail("track missing overpass lane-changer section")
 		return
@@ -176,32 +221,7 @@ func _check_track_closed_and_crossover() -> void:
 	if not track.has_crossover:
 		_fail("track crossover was not detected")
 		return
-
-	var best: float = INF
-	var under_z: float = 0.0
-	var bridge_z: float = 0.0
-	var su: float = 0.0
-	while su < track.total_length:
-		var a: TrackSample = track.sample(su)
-		if a.on_underpass:
-			var sb: float = 0.0
-			while sb < track.total_length:
-				var b: TrackSample = track.sample(sb)
-				if b.segment_type == "ponte":
-					var d: float = Vector2(a.position.x, a.position.y).distance_to(Vector2(b.position.x, b.position.y))
-					if d < best:
-						best = d
-						under_z = a.position.z
-						bridge_z = b.position.z
-				sb += 0.15
-		su += 0.15
-	if best > 0.35:
-		_fail("overpass/underpass XY are not aligned, dist=%.3f" % best)
-		return
-	if bridge_z - under_z < 0.26:
-		_fail("crossover elevation delta too small: %.3f" % (bridge_z - under_z))
-		return
-	_ok("4-lane closed track length=%.2f max_z=%.2f crossover_xy=%.3f" % [track.total_length, max_z, best])
+	_ok("4-lane closed oval length=%.2f max_z=%.2f" % [track.total_length, max_z])
 
 
 func _check_lower_bridge_and_gentle_ramps() -> void:
@@ -210,25 +230,49 @@ func _check_lower_bridge_and_gentle_ramps() -> void:
 	if track.bridge_height > 0.55:
 		_fail("bridge should be lowered for Mini4WD scale, height=%.3f" % track.bridge_height)
 		return
-	var ramp_len := 0.0
-	var ramp_count := 0
-	for seg in track.segments:
-		if str(seg.get("tipo", "")) == "rampa":
-			ramp_len += float(seg.get("lunghezza", 0.0))
-			ramp_count += 1
-	if ramp_count < 2 or ramp_len < 6.4:
-		_fail("ramps should be longer/gentler, total ramp length=%.2f" % ramp_len)
+	if track.changer_ramp < 2.2:
+		_fail("lane-changer ramps should stay gradual, ramp=%.2f" % track.changer_ramp)
 		return
-	if track.max_ramp_slope > 0.28:
+	if track.max_ramp_slope > 0.32:
 		_fail("ramp slope still too steep: %.3f" % track.max_ramp_slope)
 		return
-	var crest: TrackSample = track.sample(track.climb_crest_s - 0.02)
+	var crest: TrackSample = track.sample_lane(track.climb_crest_s - 0.02, track.overpass_lane)
 	if crest.vertical_curvature >= -0.02:
 		_fail("climb crest should have negative vertical curvature, got %.4f" % crest.vertical_curvature)
 		return
 	_ok("lower bridge h=%.2f ramp_slope=%.3f crest_k=%.3f" % [
 		track.bridge_height, track.max_ramp_slope, crest.vertical_curvature
 	])
+
+
+func _check_bumps_and_banked_curve() -> void:
+	var catalog := _catalog()
+	var track: RaceTrack = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
+	if track.bumps.size() != 2:
+		_fail("expected 2 bumps on the start straight, got %d" % track.bumps.size())
+		return
+	if float(track.bumps[0]["s0"]) < 1.6:
+		_fail("bumps should sit away from the start line")
+		return
+	var bump_s: float = track.bump_crest_s[0]
+	var bump: TrackSample = track.sample(bump_s)
+	if not bump.on_bump or bump.position.z < 0.02:
+		_fail("bump crest should raise the start straight, z=%.3f" % bump.position.z)
+		return
+	var flat: TrackSample = track.sample((track.flat_curve_s0 + track.flat_curve_s1) * 0.5)
+	var banked: TrackSample = track.sample((track.banked_curve_s0 + track.banked_curve_s1) * 0.5)
+	if absf(flat.bank) > 0.02:
+		_fail("one 180 curve should stay flat")
+		return
+	if absf(banked.bank) < 0.20 or not banked.on_banked:
+		_fail("the other 180 curve should be a banked parabolica")
+		return
+	var inner_z: float = track.sample_lane(banked.s, 0).position.z
+	var outer_z: float = track.sample_lane(banked.s, 3).position.z
+	if outer_z <= inner_z + 0.04:
+		_fail("banked outer lane should sit higher, inner=%.3f outer=%.3f" % [inner_z, outer_z])
+		return
+	_ok("2 bumps + flat/banked 180 curves outer_z=%.3f" % outer_z)
 
 
 func _check_determinism() -> void:
@@ -339,31 +383,35 @@ func _check_lane_changer_and_sectors() -> void:
 	var catalog := _catalog()
 	var setup: CarSetup = catalog.assemble_setup(catalog.stock_loadout())
 	var sim: RaceSim = _fresh_sim(setup, 11)
-	var start_lane: int = sim.cars[0].lane
+	sim.cars[0].lane = 0
+	sim.cars[0].lateral = sim.track.lane_center(0)
+	sim.cars[0].lane_change_from = 0
+	sim.cars[0].lane_change_to = 0
+	var start_lane: int = 0
 	if sim.cars[0].sector != 1 or sim.cars[0].lap != 0:
 		_fail("race should start at Giro 0 / Settore 1")
 		return
-	var seen_change := false
+	var expected: Array[int] = [3, 2, 1, 0]
+	var change_idx := 0
 	var first_wrap_sector := -1
 	var lanes_driven: Dictionary = {start_lane: true}
-	for _i in 60 * 80:
+	for _i in 60 * 90:
 		var prev_sector: int = sim.cars[0].sector
 		var prev_lane: int = sim.cars[0].lane
 		sim.step()
 		var car: CarState = sim.cars[0]
 		lanes_driven[car.lane] = true
-		if car.lane != prev_lane:
-			seen_change = true
-			var expected: int = sim.track.next_lane(prev_lane)
-			if car.lane != expected and not car.lane_changing:
-				# During interpolation lane may update at the end of the changer.
-				pass
+		if car.lane != prev_lane and not car.lane_changing:
+			if change_idx < expected.size() and car.lane != expected[change_idx]:
+				_fail("lane changer should follow 0->3->2->1->0, got %d after %d" % [car.lane, prev_lane])
+				return
+			change_idx += 1
 		if first_wrap_sector < 0 and car.sector != prev_sector:
 			first_wrap_sector = car.sector
 		if car.lap >= 1:
 			break
-	if not seen_change:
-		_fail("car should change lane on the overpass lane-changer")
+	if change_idx < 4:
+		_fail("car should complete 4 lane-changer shifts in one Giro, saw %d" % change_idx)
 		return
 	if first_wrap_sector != 2:
 		_fail("first start/finish crossing should advance to Settore 2, got %d" % first_wrap_sector)
@@ -377,56 +425,161 @@ func _check_lane_changer_and_sectors() -> void:
 	if sim.cars[0].lane != start_lane:
 		_fail("after 4 lane changes the car should return to the start lane")
 		return
-	_ok("lane changer 0-1-2-3-0 and 4 settori = 1 Giro")
+	_ok("lane changer 0-3-2-1-0 and 4 settori = 1 Giro")
 
 
-func _check_ballistic_jump() -> void:
+func _check_planted_and_hop() -> void:
 	var catalog := _catalog()
-	var speed_loadout: Dictionary = catalog.stock_loadout()
-	speed_loadout["motore"] = "estrema"
-	speed_loadout["rapporti"] = "v3"
-	speed_loadout["batteria"] = "v3"
-	var sim: RaceSim = _fresh_sim(catalog.assemble_setup(speed_loadout), 21)
-	var car: CarState = sim.cars[0]
-	car.s = maxf(sim.track.climb_crest_s - 0.22, 0.0)
-	car.speed = 7.4
+	var stock: RaceSim = _run_single(catalog.assemble_setup(catalog.stock_loadout()), 21)
+	var v2: RaceSim = _run_single(catalog.assemble_setup(_speed_loadout("v2")), 21)
+	var v3: RaceSim = _fresh_sim(catalog.assemble_setup(_speed_loadout("v3")), 21)
+	print("  planted stock jumps=%d v2 jumps=%d" % [stock.cars[0].jump_count, v2.cars[0].jump_count])
+	if stock.cars[0].jump_count > 0:
+		_fail("stock setup should stay planted, jumps=%d" % stock.cars[0].jump_count)
+		return
+	if v2.cars[0].jump_count > 0:
+		_fail("V2 setup should stay planted, jumps=%d" % v2.cars[0].jump_count)
+		return
+	_ok("Stock and V2 stay planted")
+
+	var car: CarState = v3.cars[0]
+	car.lane = 0
+	car.lateral = v3.track.lane_center(0)
+	car.s = maxf(v3.track.climb_crest_s - 0.22, 0.0)
+	car.speed = 8.6
 	car.battery = 1.0
+	car.position = v3.track.car_world_position(car.s, car.lane, car.lateral)
+	car.surface_z = car.position.z
 	var saw_air := false
 	var max_gap := 0.0
 	var min_stab := 1.0
 	var vz_takeoff := 0.0
+	var air_ticks := 0
 	for _i in 180:
-		sim.step()
-		car = sim.cars[0]
+		v3.step()
+		car = v3.cars[0]
 		if car.airborne:
 			if not saw_air:
 				vz_takeoff = car.flight_vz0
 			saw_air = true
+			air_ticks += 1
 			max_gap = maxf(max_gap, car.position.z - car.surface_z)
 			min_stab = minf(min_stab, car.stability)
 		elif saw_air:
 			break
 	if not saw_air:
-		_fail("fast car should leave the track at the bridge crest")
+		_fail("V3 car should hop at the lane-changer crest")
 		return
 	if vz_takeoff <= 0.02:
-		_fail("takeoff should keep upward velocity v*sin(theta), vz=%.3f" % vz_takeoff)
+		_fail("takeoff should keep upward velocity, vz=%.3f" % vz_takeoff)
 		return
-	if max_gap < 0.04:
+	if max_gap < 0.02:
 		_fail("airborne car should separate from the track/shadow, gap=%.3f" % max_gap)
+		return
+	if air_ticks > 28:
+		_fail("hop should stay short and snappy, air_ticks=%d" % air_ticks)
 		return
 	if min_stab >= 0.98:
 		_fail("stability should drop while airborne, min=%.3f" % min_stab)
 		return
-	_ok("ballistic jump vz=%.3f gap=%.3f stab=%.2f" % [vz_takeoff, max_gap, min_stab])
+	_ok("V3 snappy hop vz=%.3f gap=%.3f ticks=%d" % [vz_takeoff, max_gap, air_ticks])
+
+
+func _check_banked_curve_stability() -> void:
+	var catalog := _catalog()
+	var setup: CarSetup = catalog.assemble_setup(catalog.stock_loadout())
+	var track: RaceTrack = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
+	var flat_s: float = (track.flat_curve_s0 + track.flat_curve_s1) * 0.5
+	var bank_s: float = (track.banked_curve_s0 + track.banked_curve_s1) * 0.5
+	var flat_sim: RaceSim = _fresh_sim(setup, 3)
+	flat_sim.cars[0].s = flat_s
+	flat_sim.cars[0].speed = 9.4
+	flat_sim.cars[0].stability = 1.0
+	for _i in 40:
+		flat_sim.cars[0].s = flat_s
+		flat_sim.cars[0].speed = 9.4
+		flat_sim.step()
+	var bank_sim: RaceSim = _fresh_sim(catalog.assemble_setup(catalog.stock_loadout()), 3)
+	bank_sim.cars[0].s = bank_s
+	bank_sim.cars[0].speed = 9.4
+	bank_sim.cars[0].stability = 1.0
+	for _i in 40:
+		bank_sim.cars[0].s = bank_s
+		bank_sim.cars[0].speed = 9.4
+		bank_sim.step()
+	if bank_sim.cars[0].stability < flat_sim.cars[0].stability + 0.02:
+		_fail("banked parabolica should hold stability better than the flat curve, bank=%.3f flat=%.3f" % [
+			bank_sim.cars[0].stability, flat_sim.cars[0].stability
+		])
+		return
+	_ok("banked curve stability %.3f vs flat %.3f" % [bank_sim.cars[0].stability, flat_sim.cars[0].stability])
+
+
+func _check_stability_recovery() -> void:
+	var catalog := _catalog()
+	var sim: RaceSim = _fresh_sim(catalog.assemble_setup(catalog.stock_loadout()), 8)
+	var car: CarState = sim.cars[0]
+	# Leave the car on the start straight after a drained stability event.
+	car.s = 6.4
+	car.speed = 2.4
+	car.stability = 0.42
+	car.was_critical = true
+	car.stability_pause = RaceSim.STABILITY_PAUSE
+	car.on_curve = false
+	var pause_ticks := 0
+	var recovered_at := -1
+	for i in 90:
+		var before: float = sim.cars[0].stability
+		sim.step()
+		if sim.cars[0].stability_pause > 0.0:
+			pause_ticks += 1
+			if sim.cars[0].stability > before + 0.02:
+				_fail("stability should wait during the 0.35s pause")
+				return
+		elif recovered_at < 0 and sim.cars[0].stability >= 0.98:
+			recovered_at = i
+			break
+	if pause_ticks < 18 or pause_ticks > 26:
+		_fail("stability pause should last about 0.35s, ticks=%d" % pause_ticks)
+		return
+	if recovered_at < 0:
+		_fail("stability should refill rapidly after the pause, stab=%.3f" % sim.cars[0].stability)
+		return
+	if recovered_at - pause_ticks > 24:
+		_fail("stability refill should be rapid, extra ticks=%d" % (recovered_at - pause_ticks))
+		return
+	_ok("stability pause ticks=%d refill by tick=%d" % [pause_ticks, recovered_at])
+
+
+func _check_layout_physics() -> void:
+	var catalog := _catalog()
+	var rwd_loadout: Dictionary = catalog.stock_loadout()
+	rwd_loadout["layout"] = "posteriore_rwd"
+	var awd_loadout: Dictionary = catalog.stock_loadout()
+	awd_loadout["layout"] = "anteriore_4wd"
+	var rwd: RaceSim = _run_single(catalog.assemble_setup(rwd_loadout), 14)
+	var awd: RaceSim = _run_single(catalog.assemble_setup(awd_loadout), 14)
+	print("  rwd peak=%.2f jumps=%d  awd peak=%.2f jumps=%d" % [
+		rwd.cars[0].peak_speed, rwd.cars[0].jump_count, awd.cars[0].peak_speed, awd.cars[0].jump_count
+	])
+	if rwd.cars[0].peak_speed + 0.02 < awd.cars[0].peak_speed:
+		_fail("Posteriore RWD should keep a slight top-speed advantage")
+		return
+	var rwd_setup: CarSetup = catalog.assemble_setup(rwd_loadout)
+	var awd_setup: CarSetup = catalog.assemble_setup(awd_loadout)
+	var rwd_sim: RaceSim = _fresh_sim(rwd_setup, 1)
+	var awd_sim: RaceSim = _fresh_sim(awd_setup, 1)
+	if rwd_sim.g_eff(rwd_sim.cars[0]) >= awd_sim.g_eff(awd_sim.cars[0]):
+		_fail("front-weight 4WD should raise effective gravity versus rear RWD")
+		return
+	_ok("layout physics RWD peak=%.2f AWD g=%.2f" % [rwd.cars[0].peak_speed, awd_sim.g_eff(awd_sim.cars[0])])
 
 
 func _check_lateral_landing_course_out() -> void:
 	var catalog := _catalog()
 	var sim: RaceSim = _fresh_sim(catalog.assemble_setup(catalog.stock_loadout()), 5)
 	var car: CarState = sim.cars[0]
-	# Fly straight off the descent toward the following curve.
-	var s_takeoff: float = sim.track.descent_crest_s + 3.15
+	var s_takeoff: float = sim.track.descent_crest_s + 0.35
 	var smp: TrackSample = sim.track.sample(s_takeoff)
 	car.s = s_takeoff
 	car.lane = sim.track.player_lane
@@ -445,7 +598,7 @@ func _check_lateral_landing_course_out() -> void:
 	var course_before: int = car.course_out_count
 	for _i in 90:
 		sim.step()
-		if sim.cars[0].course_out or (not sim.cars[0].airborne and sim.cars[0].jump_count >= 0 and _i > 2):
+		if sim.cars[0].course_out or (not sim.cars[0].airborne and _i > 2):
 			if not sim.cars[0].airborne:
 				break
 	car = sim.cars[0]
@@ -529,9 +682,11 @@ func _check_four_car_race() -> void:
 		return
 	var hexes: Dictionary = {}
 	var changed := 0
+	var layouts_seen: Dictionary = {}
 	for i in sim.cars.size():
 		var car: CarState = sim.cars[i]
 		hexes[car.setup.color_hex] = true
+		layouts_seen[car.setup.layout_id] = true
 		if car.setup.part_ids.is_empty():
 			_fail("AI/player setup missing part ids")
 			return
@@ -543,18 +698,20 @@ func _check_four_car_race() -> void:
 	if hexes.size() != 4:
 		_fail("4 cars should have distinct colors")
 		return
+	if layouts_seen.size() < 1:
+		_fail("AI cars should receive a Tipo Telaio layout")
+		return
 	var rng_b := SeededRng.new(77)
 	var setups_b: Array[CarSetup] = [catalog.assemble_setup(catalog.stock_loadout())]
 	for i in 3:
 		setups_b.append(catalog.assemble_ai_setup(rng_b, colors[i], "AI%d" % i, "ai_%d" % i))
 	for i in 4:
-		if str(setups[i].part_ids) != str(setups_b[i].part_ids):
-			_fail("AI random upgrades should be deterministic for a seed")
+		if str(setups[i].part_ids) != str(setups_b[i].part_ids) or setups[i].layout_id != setups_b[i].layout_id:
+			_fail("AI random upgrades/layouts should be deterministic for a seed")
 			return
 	var rng_c := SeededRng.new(78)
 	var other: CarSetup = catalog.assemble_ai_setup(rng_c, colors[0], "AI0", "ai_0")
-	# Different seed should be allowed to differ; not required if collision, so just assemble.
-	if other.part_ids.is_empty():
+	if other.part_ids.is_empty() or other.layout_id.is_empty():
 		_fail("random AI loadout empty")
 		return
 	var positions: Dictionary = {}
@@ -563,7 +720,7 @@ func _check_four_car_race() -> void:
 	if positions.size() != 4:
 		_fail("live race positions should rank all 4 cars")
 		return
-	_ok("4-car race lanes/colors/positions seed=77 ticks=%d" % sim.tick)
+	_ok("4-car race lanes/colors/positions/layouts seed=77 ticks=%d" % sim.tick)
 
 
 func _check_presentation_scale_and_occlusion() -> void:
@@ -637,6 +794,11 @@ func _check_hud_layout_and_minimap() -> void:
 		_fail("horizontal HUD toggle should read HUD: Orizz.")
 		hud.queue_free()
 		return
+	var telaio: OptionButton = hud.find_child("LayoutSelector", true, false) as OptionButton
+	if telaio == null or telaio.item_count != 4:
+		_fail("garage should expose 4 Tipo Telaio options")
+		hud.queue_free()
+		return
 	hud.set_layout_vertical(true)
 	if not hud.is_vertical_layout():
 		_fail("HUD should enter vertical layout")
@@ -644,6 +806,11 @@ func _check_hud_layout_and_minimap() -> void:
 		return
 	if layout_btn.text != "HUD: Vert.":
 		_fail("vertical HUD toggle should read HUD: Vert.")
+		hud.queue_free()
+		return
+	telaio = hud.find_child("LayoutSelector", true, false) as OptionButton
+	if telaio == null or telaio.item_count != 4:
+		_fail("vertical garage should keep the 4 Tipo Telaio options")
 		hud.queue_free()
 		return
 	var minimap: RaceMinimap = hud.find_child("Minimap", true, false) as RaceMinimap
@@ -680,6 +847,8 @@ func _check_hud_layout_and_minimap() -> void:
 				"on_underpass": false,
 				"on_bridge": false,
 				"on_lane_changer": false,
+				"on_bump": false,
+				"on_banked": false,
 				"position": track.world_position(1.0, track.lane_center(1)),
 				"color_hex": "#d62828",
 			},
@@ -689,5 +858,5 @@ func _check_hud_layout_and_minimap() -> void:
 		],
 	}
 	hud.update_from_snapshot(snap, 0, track.laps, 0.0)
-	_ok("HUD horizontal/vertical toggle, settore/pos and 4-dot minimap")
+	_ok("HUD horizontal/vertical toggle, Tipo Telaio, settore/pos and 4-dot minimap")
 	hud.queue_free()
