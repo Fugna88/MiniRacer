@@ -1,7 +1,7 @@
 class_name RaceMinimap
 extends Control
 
-## Compact overhead map: static oval texture plus live car-color dots.
+## Compact overhead map: static track texture plus live 16-dir car sprites.
 
 const MAP_W: int = 148
 const MAP_H: int = 148
@@ -10,12 +10,17 @@ const MAX_DOTS: int = 4
 
 var track: RaceTrack
 var _bg: TextureRect
-var _dots: Array[ColorRect] = []
+var _markers: Array[Control] = []
+var _outlines: Array[ColorRect] = []
+var _sprites: Array[TextureRect] = []
+var _pips: Array[ColorRect] = []
 var _car_color: Color = Color(0.84, 0.16, 0.16)
 var _min_xy: Vector2 = Vector2.ZERO
 var _span: Vector2 = Vector2.ONE
 var _built: bool = false
 var _last_dots: Array[Vector2] = []
+var _frame_cache: Dictionary = {}
+var _marker_side: float = 16.0
 
 
 func _ready() -> void:
@@ -31,7 +36,7 @@ func _ready() -> void:
 	_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_bg)
 	_ensure_dots(1)
-	_dots[0].color = _car_color
+	_set_marker_color(0, _car_color)
 
 
 func setup(p_track: RaceTrack) -> void:
@@ -43,12 +48,12 @@ func setup(p_track: RaceTrack) -> void:
 func set_car_color(color: Color) -> void:
 	_car_color = color
 	_ensure_dots(1)
-	if not _dots.is_empty():
-		_dots[0].color = color
+	if not _markers.is_empty():
+		_set_marker_color(0, color)
 
 
 func set_car_world(pos: Vector3) -> void:
-	set_cars([{"position": pos, "color_hex": _car_color.to_html(false)}])
+	set_cars([{"position": pos, "color_hex": _car_color.to_html(false), "heading": 0.0}])
 
 
 func set_cars(cars: Array) -> void:
@@ -57,14 +62,16 @@ func set_cars(cars: Array) -> void:
 	_ensure_dots(maxi(cars.size(), 1))
 	var sx: float = size.x / float(MAP_W) if size.x > 1.0 else 1.0
 	var sy: float = size.y / float(MAP_H) if size.y > 1.0 else 1.0
-	for i in _dots.size():
-		var dot: ColorRect = _dots[i]
+	for i in _markers.size():
+		var marker: Control = _markers[i]
 		if i >= cars.size():
-			dot.visible = false
+			marker.visible = false
 			continue
 		var car: Dictionary = cars[i]
-		dot.visible = true
-		dot.color = Color.html(str(car.get("color_hex", "#ffffff")))
+		marker.visible = true
+		var color := Color.html(str(car.get("color_hex", "#ffffff")))
+		_set_marker_color(i, color)
+		_apply_marker_sprite(i, car)
 		var pos: Vector3 = car.get("position", Vector3.ZERO)
 		var p: Vector2 = _world_to_map(Vector2(pos.x, pos.y))
 		p = Vector2(p.x * sx, p.y * sy)
@@ -72,7 +79,7 @@ func set_cars(cars: Array) -> void:
 			continue
 		if i < _last_dots.size():
 			_last_dots[i] = p
-		dot.position = p - dot.size * 0.5
+		marker.position = p - marker.size * 0.5
 
 
 func apply_metrics(side: float) -> void:
@@ -84,32 +91,105 @@ func apply_metrics(side: float) -> void:
 	for i in _last_dots.size():
 		_last_dots[i] = Vector2(-999, -999)
 	var scale: float = side / float(MAP_W)
-	for i in _dots.size():
-		var side_dot: float = (9.0 if i == 0 else 7.0) * maxf(scale, 0.85)
-		_dots[i].size = Vector2(side_dot, side_dot)
+	_marker_side = 14.0 * maxf(scale, 0.85)
+	for i in _markers.size():
+		_layout_marker(i)
 
 
 func dot_count() -> int:
 	var n := 0
-	for dot in _dots:
-		if dot.visible:
+	for marker in _markers:
+		if marker.visible:
 			n += 1
 	return n
 
 
 func _ensure_dots(count: int) -> void:
 	var want: int = clampi(count, 1, MAX_DOTS)
-	while _dots.size() < want:
-		var dot := ColorRect.new()
-		dot.name = "CarDot%d" % _dots.size()
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dot.size = Vector2(8, 8)
-		dot.color = _car_color
-		add_child(dot)
-		_dots.append(dot)
+	while _markers.size() < want:
+		var idx: int = _markers.size()
+		var marker := Control.new()
+		marker.name = "CarMarker%d" % idx
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(marker)
+
+		var outline := ColorRect.new()
+		outline.name = "Outline"
+		outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marker.add_child(outline)
+
+		var sprite := TextureRect.new()
+		sprite.name = "Sprite"
+		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sprite.stretch_mode = TextureRect.STRETCH_SCALE
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		marker.add_child(sprite)
+
+		var pip := ColorRect.new()
+		pip.name = "Pip"
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marker.add_child(pip)
+
+		_markers.append(marker)
+		_outlines.append(outline)
+		_sprites.append(sprite)
+		_pips.append(pip)
 		_last_dots.append(Vector2(-999, -999))
-	for i in _dots.size():
-		_dots[i].visible = i < want
+		_layout_marker(idx)
+		_set_marker_color(idx, _car_color)
+	for i in _markers.size():
+		_markers[i].visible = i < want
+
+
+func _layout_marker(index: int) -> void:
+	if index < 0 or index >= _markers.size():
+		return
+	var side: float = _marker_side if index == 0 else _marker_side * 0.88
+	var marker: Control = _markers[index]
+	marker.size = Vector2(side, side)
+	_outlines[index].position = Vector2.ZERO
+	_outlines[index].size = Vector2(side, side)
+	var inset: float = 1.5
+	_sprites[index].position = Vector2(inset, inset)
+	_sprites[index].size = Vector2(maxf(side - inset * 2.0, 4.0), maxf(side - inset * 2.0, 4.0))
+	var pip_side: float = maxf(side * 0.28, 4.0)
+	_pips[index].size = Vector2(pip_side, pip_side)
+	_pips[index].position = Vector2(side - pip_side, 0.0)
+	var tiny: bool = side < 12.0
+	_sprites[index].visible = not tiny
+	_pips[index].visible = true
+
+
+func _set_marker_color(index: int, color: Color) -> void:
+	if index < 0 or index >= _markers.size():
+		return
+	_outlines[index].color = Color(color.r, color.g, color.b, 0.92)
+	_pips[index].color = color
+
+
+func _apply_marker_sprite(index: int, car: Dictionary) -> void:
+	var model_id: String = str(car.get("model_id", ""))
+	var frames: Array[Texture2D] = _frames_for(model_id)
+	var heading: float = float(car.get("heading", 0.0))
+	var frame_idx: int = SpriteFactory.minimap_heading_to_frame(heading)
+	if frames.is_empty() or frame_idx < 0 or frame_idx >= frames.size():
+		_sprites[index].texture = null
+		_sprites[index].visible = false
+		return
+	_sprites[index].texture = frames[frame_idx]
+	_sprites[index].visible = _marker_side >= 12.0
+
+
+func _frames_for(model_id: String) -> Array[Texture2D]:
+	if model_id.is_empty():
+		var empty: Array[Texture2D] = []
+		return empty
+	if _frame_cache.has(model_id):
+		return _frame_cache[model_id]
+	var frames: Array[Texture2D] = SpriteFactory.load_minimap_frames(model_id)
+	_frame_cache[model_id] = frames
+	return frames
 
 
 func _bake_background() -> void:

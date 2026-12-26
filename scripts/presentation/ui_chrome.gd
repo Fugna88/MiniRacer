@@ -127,6 +127,29 @@ static func is_portrait(viewport: Viewport) -> bool:
 	return display.y > display.x + 40.0 or vp.y > vp.x + 40.0
 
 
+static func audio_node() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return null
+	return tree.root.get_node_or_null("GameAudio")
+
+
+static func sync_audio_button(button: Button) -> void:
+	if button == null:
+		return
+	var audio: Node = audio_node()
+	if audio != null and audio.has_method("mute_button_text"):
+		button.text = str(audio.call("mute_button_text"))
+	else:
+		button.text = "Audio: On"
+
+
+static func toggle_audio() -> void:
+	var audio: Node = audio_node()
+	if audio != null and audio.has_method("toggle_muted"):
+		audio.call("toggle_muted")
+
+
 static func load_menu_texture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null

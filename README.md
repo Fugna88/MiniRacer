@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 6** di un gioco di corse in stile Mini4WD: menu pre-gara **Scegli Auto → Scegli Pista → Officina / Gara**, poi gara osservabile a **4 macchine** su **ovale puro a 4 corsie**, con cambio corsia a ponte, dossi, parabolica sopraelevata, salti selettivi, settori, officina e **Tipo Telaio**. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
+Prototipo **Block 7** di un gioco di corse in stile Mini4WD: menu pre-gara **Scegli Auto → Scegli Pista → Officina / Gara**, poi gara osservabile a **4 macchine** su **ovale puro a 4 corsie**, con cambio corsia a ponte, dossi, parabolica sopraelevata, salti selettivi, settori, officina e **Tipo Telaio**. Grafica 2D pixel-art isometrica, sprite 16 direzioni, fondali seamless, minimappa top-down e audio DMG-01.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 
@@ -55,16 +55,17 @@ All'avvio si apre il flusso pre-gara in italiano:
 2. **Scegli Pista**: 4 circuiti giocabili — **Ovale Mini4WD — Blocco 5**, **Pista 01 — Facile**, **Pista 02 — Media**, **Pista 03 — Difficile**.
 3. **Officina / Gara**: configuratore e simulatore esistenti. **Cambia Auto/Pista** (o **Menu** in verticale) torna alla selezione.
 
-La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara restano gli sprite generici Mini4WD, non le foto HD del menu.
+La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara ogni vettura usa lo sprite isometrico 16 direzioni del proprio modello; le foto HD restano nel menu.
 
 - Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
 - Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait), anche nei menu
 - Pulsante **Cambia Auto/Pista**: torna a Scegli Auto / Scegli Pista
+- Pulsante **Audio: On / Off**: mute di BGM e SFX, disponibile nei menu e in gara, layout orizzontale e verticale
 - **Tipo Telaio**: Posteriore RWD, Posteriore 4WD, Anteriore FWD, Anteriore 4WD
 - Per ciascuna delle 8 categorie: `Stock / V1 / V2 / V3 / Estrema`
 - Ogni cambio aggiorna le statistiche e **riavvia subito** la gara
 - **Riavvia**, tasto `R` o Invio: nuova gara, avversari ri-estratti dal seed
-- Minimappa in basso a destra: ovale visto dall'alto, ponte del cambio corsia, dossi, parabolica e **4 pallini** colorati
+- Minimappa in basso a destra: circuito visto dall'alto, ponte del cambio corsia, dossi, parabolica e **4 sprite top-down** con bordo colorato
 
 Il pannello mostra le statistiche aggregate: **Vel**, **Acc**, **Grip**, **Stab**, **Risk %**, **Totale CR**.  
 L'HUD mostra **Giro**, **Settore X/4**, **Pos: N° / 4**, velocità, tempo, batteria e stabilità.
@@ -76,13 +77,18 @@ Separazione netta tra simulazione e presentazione, pensata per garage, negozi, o
 ```
 data/                  JSON di pezzi, telai, loadout, catalogo 9 auto e menu piste
 assets/cars/menu/      9 immagini HD usate solo in Scegli Auto (e miniatura in officina)
+assets/cars/ingame_iso/ 9 sheet isometrici 16 dir (768×48) per la pista
+assets/cars/minimap/   9 sheet top-down 16 dir per la minimappa
+assets/backgrounds/    4 fondali isometrici 2:1 seamless 512×512, uno per circuito
+assets/backgrounds/props/ 16 prop isometrici fuori pista (garage, soggiorno, basket, scuola)
+assets/audio/          Pacchetto DMG-01: BGM menu/gara/risultati/overworld e SFX
 scripts/sim/           Simulazione deterministica (niente SceneTree)
 scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk, Tipo Telaio, auto e piste
-scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina, menu selezione
+scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina, menu selezione, audio
 scripts/game/          Flusso pre-gara, timestep fisso, camera ravvicinata, input
 scenes/game.tscn       Scena principale: Scegli Auto → Scegli Pista → Officina / Gara
 scenes/race.tscn       Simulatore di gara
-tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto / cataloghi Block 6
+tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto / cataloghi / asset Block 7
 ```
 
 ### Simulazione
@@ -169,12 +175,16 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 - Pista logica 3D a 4 corsie proiettata in 2D isometrica
 - Layer separati per suolo, ombra del ponte e impalcato diagonale, per l'occlusione al crossover
 - Dossi con shading/strisce rialzate; parabolica con corsia esterna più alta e sprite leggermente inclinati
-- Sprite pixel-art delle macchine generati a runtime su **16 angoli**
+- Sprite isometrici 16 direzioni scelti dall'heading in spazio schermo, filtro nearest
 - Ombra sul piano corrente; in `SALTO` la macchina si alza e l'ombra resta sotto
+- Inclinazione visiva sulle paraboliche sopraelevate
+- Fondale isometrico 2:1 seamless ancorato al mondo sotto la pista, ripetuto e filtrato nearest
+- 4 prop isometrici per circuito, piazzati in modo deterministico fuori dalla spondina esterna, con ombra a terra
 - HUD: Giro, Settore X/4, Posizione, velocità, tempo, batteria, stabilità, stato (`SALTO`, `ATTERRAGGIO`, `FUORI PISTA`, Sottopasso, Ponte, Dosso, Parabolica)
-- Layout HUD orizzontale o verticale, minimappa top-down in basso a destra con 4 pallini
-- Pista e sfondo minimappa statici: niente `queue_redraw()` a ogni frame; geometria precalcolata e pallini separati
+- Layout HUD orizzontale o verticale, minimappa top-down con sprite 16 dir e bordo colorato
+- Audio DMG-01 sul layer UI: BGM menu/gara/risultati, motore in loop con pitch dalla velocità, SFX salto/atterraggio/drift/crash, mute e unlock autoplay web al primo tap
+- Pista e sfondo minimappa statici: niente `queue_redraw()` a ogni frame; geometria precalcolata e marker separati
 
 ## Note
 
-Questo è il Block 6: selezione vettura e pista prima dell'officina, catalogo dati per 9 auto HD e slot modulari futuri. Il loop di gara resta quello del Block 5. Garage persistente, negozi, storia e netcode restano per i blocchi successivi.
+Questo è il Block 7: sprite 16 direzioni in pista e minimappa, fondali isometrici 2:1, prop fuori pista per i 4 circuiti e pacchetto audio DMG-01 sul layer di presentazione. La simulazione resta quella del Block 5/6. Garage persistente, negozi, storia (`overworld_dmg.ogg` già in `assets/audio/`) e netcode restano per i blocchi successivi.
