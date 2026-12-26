@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless verification for MiniRacer Block 6.
+## Headless verification for MiniRacer Block 7.
 ## Run: godot --headless --path . -s res://tests/run_headless.gd
 
 var _failures: int = 0
@@ -34,6 +34,7 @@ func _run_all() -> void:
 	_check_track_menu_catalog()
 	_check_all_playable_tracks()
 	_check_selection_menus()
+	_check_block7_assets_and_presentation()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -867,7 +868,18 @@ func _check_hud_layout_and_minimap() -> void:
 		_fail("garage HUD should expose a Menu / Cambia Auto/Pista button")
 		hud.queue_free()
 		return
-	_ok("HUD horizontal/vertical toggle, Tipo Telaio, settore/pos and 4-dot minimap")
+	var audio_btn: Button = hud.find_child("AudioToggle", true, false) as Button
+	if audio_btn == null:
+		_fail("HUD should expose an Audio On/Off toggle in both layouts")
+		hud.queue_free()
+		return
+	hud.set_layout_vertical(false)
+	audio_btn = hud.find_child("AudioToggle", true, false) as Button
+	if audio_btn == null:
+		_fail("horizontal HUD should keep the Audio toggle")
+		hud.queue_free()
+		return
+	_ok("HUD horizontal/vertical toggle, Tipo Telaio, settore/pos, 4-car minimap and Audio toggle")
 	hud.queue_free()
 
 
@@ -958,6 +970,10 @@ func _check_track_menu_catalog() -> void:
 		var path: String = str(entry.get("data_path", ""))
 		if not FileAccess.file_exists(path):
 			_fail("missing track JSON %s" % path)
+			return
+		var bg_path: String = catalog.track_background_path(str(track_id))
+		if not FileAccess.file_exists(bg_path):
+			_fail("missing track background %s for %s" % [bg_path, track_id])
 			return
 	var oval: Dictionary = catalog.get_track_entry("circuito_4corsie")
 	var specs: Variant = oval.get("specs", [])
@@ -1068,6 +1084,10 @@ func _check_selection_menus() -> void:
 		_fail("car select should show 9 HD cards, got %d" % card_count)
 		cars.queue_free()
 		return
+	if cars.find_child("AudioToggle", true, false) == null:
+		_fail("car select should expose an Audio On/Off toggle")
+		cars.queue_free()
+		return
 	cars.set_layout_vertical(true)
 	if not cars.is_vertical_layout():
 		_fail("car select should enter vertical layout")
@@ -1109,5 +1129,192 @@ func _check_selection_menus() -> void:
 		_fail("track select should continue to Officina / Gara")
 		tracks.queue_free()
 		return
+	if tracks.find_child("AudioToggle", true, false) == null:
+		_fail("track select should expose an Audio On/Off toggle")
+		tracks.queue_free()
+		return
 	_ok("Italian car/track selection menus, 9 cars, 4 playable tracks, dual layout")
 	tracks.queue_free()
+
+
+func _png_size(path: String) -> Vector2i:
+	var tex: Texture2D = UiChrome.load_menu_texture(path)
+	if tex == null:
+		return Vector2i.ZERO
+	return Vector2i(tex.get_width(), tex.get_height())
+
+
+func _check_block7_assets_and_presentation() -> void:
+	var catalog := _catalog()
+	var iso_ok := 0
+	var mini_ok := 0
+	for car_id in catalog.car_ids():
+		var iso_path: String = catalog.car_iso_sheet_path(car_id)
+		var mini_path: String = catalog.car_minimap_sheet_path(car_id)
+		if not FileAccess.file_exists(iso_path):
+			_fail("missing iso sheet %s" % iso_path)
+			return
+		if not FileAccess.file_exists(mini_path):
+			_fail("missing minimap sheet %s" % mini_path)
+			return
+		var iso_size: Vector2i = _png_size(iso_path)
+		var mini_size: Vector2i = _png_size(mini_path)
+		if iso_size != Vector2i(768, 48):
+			_fail("iso sheet %s should be 768x48, got %s" % [iso_path, iso_size])
+			return
+		if mini_size != Vector2i(768, 48):
+			_fail("minimap sheet %s should be 768x48, got %s" % [mini_path, mini_size])
+			return
+		var iso_frames: Array[Texture2D] = SpriteFactory.load_iso_frames(car_id)
+		var mini_frames: Array[Texture2D] = SpriteFactory.load_minimap_frames(car_id)
+		if iso_frames.size() != 16 or mini_frames.size() != 16:
+			_fail("car %s should slice into 16 directional frames" % car_id)
+			return
+		iso_ok += 1
+		mini_ok += 1
+	if iso_ok != 9 or mini_ok != 9:
+		_fail("expected 9 iso and 9 minimap sheets, got %d/%d" % [iso_ok, mini_ok])
+		return
+	_ok("9 iso sheets and 9 minimap sheets load as 16-dir 768x48 atlases")
+
+	var expected_bg := {
+		"circuito_4corsie": "bg_00_garage.png",
+		"pista_01_facile": "bg_01_soggiorno.png",
+		"pista_02_media": "bg_02_basket.png",
+		"pista_03_difficile": "bg_03_scuola.png",
+	}
+	for track_id in expected_bg.keys():
+		var bg_path: String = catalog.track_background_path(str(track_id))
+		if not bg_path.ends_with(str(expected_bg[track_id])):
+			_fail("track %s background mismatch: %s" % [track_id, bg_path])
+			return
+		if not FileAccess.file_exists(bg_path):
+			_fail("missing background %s" % bg_path)
+			return
+		var bg_size: Vector2i = _png_size(bg_path)
+		if bg_size != Vector2i(512, 512):
+			_fail("background %s should be 512x512, got %s" % [bg_path, bg_size])
+			return
+	_ok("4 seamless 512x512 track backgrounds mapped to the playable circuits")
+
+	var audio_files: Array[String] = [
+		"menu_garage_dmg.ogg",
+		"race_track_dmg.ogg",
+		"results_victory_dmg.ogg",
+		"overworld_dmg.ogg",
+		"sfx_motor_loop_dmg.ogg",
+		"sfx_jump_dmg.ogg",
+		"sfx_landing_dmg.ogg",
+		"sfx_drift_dmg.ogg",
+		"sfx_crash_dmg.ogg",
+	]
+	for file_name in audio_files:
+		var audio_path: String = Catalog.AUDIO_DIR + file_name
+		if not FileAccess.file_exists(audio_path):
+			_fail("missing audio file %s" % audio_path)
+			return
+	_ok("DMG-01 audio package: 4 BGM + 5 SFX ogg files")
+
+	if SpriteFactory.minimap_heading_to_frame(0.0) != 0:
+		_fail("minimap frame 0 should face East")
+		return
+	if SpriteFactory.minimap_heading_to_frame(PI * 0.5) != 12:
+		_fail("minimap north heading should use the clockwise north frame")
+		return
+	var east_screen: int = SpriteFactory.screen_heading_to_frame(0.0)
+	if east_screen < 0 or east_screen > 15:
+		_fail("screen-space heading should resolve to a 16-dir frame")
+		return
+	_ok("16-dir heading frames: minimap East/North and iso screen-space selection")
+
+	var floor := TrackFloorView.new()
+	root.add_child(floor)
+	var floor_tex: Texture2D = UiChrome.load_menu_texture(catalog.track_background_path("circuito_4corsie"))
+	if floor_tex == null:
+		_fail("garage floor texture should load")
+		floor.queue_free()
+		return
+	floor.setup(floor_tex)
+	var cam := Camera2D.new()
+	root.add_child(cam)
+	cam.zoom = Vector2(4.85, 4.85)
+	cam.position = Vector2(120, 80)
+	floor.cover_camera(cam)
+	var sprite: Sprite2D = floor.get_node_or_null("FloorSprite") as Sprite2D
+	if sprite == null or not sprite.region_enabled:
+		_fail("floor should use a repeating region sprite")
+		cam.queue_free()
+		floor.queue_free()
+		return
+	if sprite.texture_repeat != CanvasItem.TEXTURE_REPEAT_ENABLED:
+		_fail("floor texture repeat should be enabled")
+		cam.queue_free()
+		floor.queue_free()
+		return
+	if sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST:
+		_fail("floor should use nearest filtering")
+		cam.queue_free()
+		floor.queue_free()
+		return
+	if sprite.region_rect.size.x < 512.0 or sprite.region_rect.size.y < 512.0:
+		_fail("floor region should cover the camera view")
+		cam.queue_free()
+		floor.queue_free()
+		return
+	_ok("world-anchored repeating floor covers the race camera")
+	cam.queue_free()
+	floor.queue_free()
+
+	var expected_props := {
+		"circuito_4corsie": ["garage_workbench.png", "garage_toolbox.png", "garage_tires.png", "garage_oil_cans.png"],
+		"pista_01_facile": ["soggiorno_sofa.png", "soggiorno_table.png", "soggiorno_plant.png", "soggiorno_lamp.png"],
+		"pista_02_media": ["basket_bench.png", "basket_balls.png", "basket_backpack.png", "basket_cone.png"],
+		"pista_03_difficile": ["scuola_desk.png", "scuola_backpack.png", "scuola_cones.png", "scuola_lockers.png"],
+	}
+	var prop_files := 0
+	for track_id in expected_props.keys():
+		var paths: Array[String] = catalog.track_prop_paths(str(track_id))
+		var names: Array = expected_props[track_id]
+		if paths.size() != 4:
+			_fail("%s should expose 4 off-track props, got %d" % [track_id, paths.size()])
+			return
+		for i in 4:
+			var prop_path: String = paths[i]
+			if not prop_path.ends_with(str(names[i])):
+				_fail("%s prop %d mismatch: %s" % [track_id, i, prop_path])
+				return
+			if not FileAccess.file_exists(prop_path):
+				_fail("missing prop %s" % prop_path)
+				return
+			var prop_tex: Texture2D = UiChrome.load_menu_texture(prop_path)
+			if prop_tex == null or prop_tex.get_width() < 64 or prop_tex.get_height() < 64:
+				_fail("prop %s should load as a transparent isometric texture" % prop_path)
+				return
+			prop_files += 1
+		var track: RaceTrack = catalog.build_track(str(track_id))
+		var props := TrackPropsView.new()
+		root.add_child(props)
+		props.setup(track, str(track_id), paths)
+		if props.prop_count() != 4:
+			_fail("%s should place 4 perimeter props, got %d" % [track_id, props.prop_count()])
+			props.queue_free()
+			return
+		if props.min_prop_clearance() < 0.45:
+			_fail("%s props too close to the outer rail, clearance=%.3f" % [track_id, props.min_prop_clearance()])
+			props.queue_free()
+			return
+		for body in props.get_children():
+			var prop_sprite: Sprite2D = body.get_node_or_null("Body") as Sprite2D
+			if prop_sprite == null or prop_sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST:
+				_fail("%s prop should use nearest filtering" % track_id)
+				props.queue_free()
+				return
+			if body.get_node_or_null("Shadow") == null:
+				_fail("%s prop missing ground shadow" % track_id)
+				props.queue_free()
+				return
+		props.queue_free()
+	if prop_files != 16:
+		_fail("expected 16 prop textures, got %d" % prop_files)
+		return
+	_ok("16 isometric off-track props load and sit outside all 4 circuits")

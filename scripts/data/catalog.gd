@@ -18,6 +18,43 @@ const DEFAULT_TRACK_ID: String = "circuito_4corsie"
 const DEFAULT_LAYOUT_ID: String = "posteriore_4wd"
 const DEFAULT_CAR_ID: String = "aero_formula_01"
 const CAR_MENU_DIR: String = "res://assets/cars/menu/"
+const CAR_ISO_DIR: String = "res://assets/cars/ingame_iso/"
+const CAR_MINIMAP_DIR: String = "res://assets/cars/minimap/"
+const BACKGROUND_DIR: String = "res://assets/backgrounds/"
+const PROP_DIR: String = "res://assets/backgrounds/props/"
+const AUDIO_DIR: String = "res://assets/audio/"
+const TRACK_PROPS: Dictionary = {
+	"circuito_4corsie": [
+		"garage_workbench.png",
+		"garage_toolbox.png",
+		"garage_tires.png",
+		"garage_oil_cans.png",
+	],
+	"pista_01_facile": [
+		"soggiorno_sofa.png",
+		"soggiorno_table.png",
+		"soggiorno_plant.png",
+		"soggiorno_lamp.png",
+	],
+	"pista_02_media": [
+		"basket_bench.png",
+		"basket_balls.png",
+		"basket_backpack.png",
+		"basket_cone.png",
+	],
+	"pista_03_difficile": [
+		"scuola_desk.png",
+		"scuola_backpack.png",
+		"scuola_cones.png",
+		"scuola_lockers.png",
+	],
+}
+const TRACK_BACKGROUNDS: Dictionary = {
+	"circuito_4corsie": "bg_00_garage.png",
+	"pista_01_facile": "bg_01_soggiorno.png",
+	"pista_02_media": "bg_02_basket.png",
+	"pista_03_difficile": "bg_03_scuola.png",
+}
 
 var parts: Dictionary = {}
 var categories: Array[Dictionary] = []
@@ -93,6 +130,43 @@ func car_image_path(car_id: String) -> String:
 		if not file_name.is_empty():
 			path = CAR_MENU_DIR + file_name
 	return path
+
+
+func car_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for car in cars:
+		var car_id: String = str(car.get("id", ""))
+		if not car_id.is_empty():
+			ids.append(car_id)
+	return ids
+
+
+func car_iso_sheet_path(car_id: String) -> String:
+	var resolved: String = str(get_car(car_id).get("id", default_car_id))
+	return CAR_ISO_DIR + resolved + "_sheet.png"
+
+
+func car_minimap_sheet_path(car_id: String) -> String:
+	var resolved: String = str(get_car(car_id).get("id", default_car_id))
+	return CAR_MINIMAP_DIR + resolved + "_sheet.png"
+
+
+func track_background_path(track_id: String) -> String:
+	var entry: Dictionary = get_track_entry(track_id)
+	var file_name: String = str(entry.get("sfondo", ""))
+	if file_name.is_empty():
+		file_name = str(TRACK_BACKGROUNDS.get(track_id, TRACK_BACKGROUNDS.get(DEFAULT_TRACK_ID, "bg_00_garage.png")))
+	if file_name.begins_with("res://"):
+		return file_name
+	return BACKGROUND_DIR + file_name
+
+
+func track_prop_paths(track_id: String) -> Array[String]:
+	var files: Array = TRACK_PROPS.get(track_id, TRACK_PROPS.get(DEFAULT_TRACK_ID, []))
+	var paths: Array[String] = []
+	for file_name in files:
+		paths.append(PROP_DIR + str(file_name))
+	return paths
 
 
 func default_layout_for_car(car_id: String) -> String:

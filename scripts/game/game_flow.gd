@@ -24,6 +24,7 @@ func _ready() -> void:
 	selected_car_id = catalog.default_car_id
 	selected_track_id = catalog.default_track_id
 	loadout = catalog.loadout_for_car(selected_car_id)
+	_play_menu_audio()
 	_show_cars()
 
 
@@ -41,6 +42,7 @@ func _show_cars() -> void:
 	car_menu.bind_catalog(catalog, selected_car_id)
 	if _layout_locked:
 		car_menu.set_layout_vertical(_vertical)
+	_play_menu_audio()
 
 
 func _show_tracks() -> void:
@@ -59,6 +61,7 @@ func _show_tracks() -> void:
 	track_menu.bind_catalog(catalog, selected_track_id)
 	if _layout_locked:
 		track_menu.set_layout_vertical(_vertical)
+	_play_menu_audio()
 
 
 func _show_race() -> void:
@@ -126,3 +129,9 @@ func _teardown_race() -> void:
 func _teardown_track_menu() -> void:
 	if track_menu != null:
 		track_menu.visible = false
+
+
+func _play_menu_audio() -> void:
+	var audio: Node = UiChrome.audio_node()
+	if audio != null and audio.has_method("play_menu"):
+		audio.call("play_menu")

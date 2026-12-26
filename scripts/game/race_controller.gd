@@ -21,6 +21,8 @@ var hud: RaceHud
 var camera: Camera2D
 var world: Node2D
 var track_view: TrackView
+var floor_view: TrackFloorView
+var props_view: TrackPropsView
 
 var loadout: Dictionary = {}
 var race_seed: int = 20261225
@@ -39,8 +41,10 @@ var shadow_sprites: Array[Sprite2D] = []
 var car_frames: Array = []
 var shadow_tex: Texture2D
 var _car_frame_idx: Array[int] = []
+var _car_model_ids: Array[String] = []
 var _follow_iso: Vector2 = Vector2.ZERO
 var _car_scale: float = 1.0
+var _shadow_scale: float = 0.78
 
 
 func prepare_session(
@@ -68,7 +72,7 @@ func is_vertical_layout() -> bool:
 
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Color(0.11, 0.26, 0.16))
+	RenderingServer.set_default_clear_color(Color(0.10, 0.11, 0.13))
 	if catalog == null:
 		catalog = Catalog.new()
 		catalog.load_all()
@@ -85,6 +89,9 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	_start_race()
+	var audio: Node = UiChrome.audio_node()
+	if audio != null and audio.has_method("play_race"):
+		audio.call("play_race")
 
 
 func _process(delta: float) -> void:
@@ -95,6 +102,7 @@ func _process(delta: float) -> void:
 		_render(1.0)
 		_update_hud()
 		_follow_camera(delta)
+		_update_audio()
 		return
 
 	accum += delta
@@ -107,6 +115,7 @@ func _process(delta: float) -> void:
 	_render(alpha)
 	_update_hud()
 	_follow_camera(delta)
+	_update_audio()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -119,6 +128,17 @@ func _build_world() -> void:
 	world.name = "World"
 	world.y_sort_enabled = false
 	add_child(world)
+
+	floor_view = TrackFloorView.new()
+	floor_view.name = "TrackFloor"
+	var floor_tex: Texture2D = UiChrome.load_menu_texture(catalog.track_background_path(selected_track_id))
+	floor_view.setup(floor_tex)
+	world.add_child(floor_view)
+
+	props_view = TrackPropsView.new()
+	props_view.name = "TrackProps"
+	props_view.setup(track, selected_track_id, catalog.track_prop_paths(selected_track_id))
+	world.add_child(props_view)
 
 	track_view = TrackView.new()
 	track_view.name = "TrackView"
@@ -240,6 +260,11 @@ func _start_race() -> void:
 		camera.position = _player_iso(curr_snap)
 		_follow_iso = camera.position
 		camera.reset_smoothing()
+	if floor_view != null and camera != null:
+		floor_view.cover_camera(camera)
+	var audio: Node = UiChrome.audio_node()
+	if audio != null and audio.has_method("play_race"):
+		audio.call("play_race")
 
 
 func _rebuild_car_views() -> void:
@@ -251,24 +276,24 @@ func _rebuild_car_views() -> void:
 	shadow_sprites.clear()
 	car_frames.clear()
 	_car_frame_idx.clear()
+	_assign_car_models()
 
 	var cars: Array = curr_snap.get("cars", [])
 	for i in cars.size():
-		var car: Dictionary = cars[i]
-		var color := Color.html(str(car.get("color_hex", "#ffffff")))
-		car_frames.append(SpriteFactory.make_car_frames(color))
+		var model_id: String = _car_model_ids[i] if i < _car_model_ids.size() else selected_car_id
+		car_frames.append(SpriteFactory.load_iso_frames(model_id))
 		_car_frame_idx.append(-1)
 
 		var shadow := Sprite2D.new()
 		shadow.texture = shadow_tex
 		shadow.centered = true
-		shadow.scale = Vector2(_car_scale * 1.15, _car_scale * 1.15)
+		shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		shadow.scale = Vector2(_shadow_scale, _shadow_scale)
 		world.add_child(shadow)
 		shadow_sprites.append(shadow)
 
 		var body := Sprite2D.new()
 		body.centered = true
-		body.offset = Vector2(0.0, -6.0)
 		body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		body.scale = Vector2(_car_scale, _car_scale)
 		world.add_child(body)
@@ -318,8 +343,8 @@ func _render(alpha: float) -> void:
 		var height: float = pos.z
 		var air_gap: float = maxf(pos.z - surface_z, 0.0) if airborne else 0.0
 		var shadow: Sprite2D = shadow_sprites[i]
-		shadow.position = shadow_iso + Vector2(0.0, 4.0 * _car_scale)
-		var shadow_scale: float = _car_scale * clampf(1.15 - height * 0.08 - air_gap * 0.55, 0.72, 1.18)
+		shadow.position = shadow_iso + Vector2(0.0, 6.0)
+		var shadow_scale: float = _shadow_scale * clampf(1.15 - height * 0.08 - air_gap * 0.55, 0.72, 1.18)
 		shadow.scale = Vector2(shadow_scale, shadow_scale)
 		shadow.modulate = Color(1, 1, 1, 0.55 if airborne else 1.0)
 
@@ -329,8 +354,8 @@ func _render(alpha: float) -> void:
 		var roll_prev: float = float(prev.get("roll", roll_now))
 		body.rotation = lerpf(roll_prev, roll_now, alpha) * 0.55
 		var frames: Array = car_frames[i]
-		var frame_idx: int = SpriteFactory.heading_to_frame(heading)
-		if _car_frame_idx[i] != frame_idx:
+		var frame_idx: int = SpriteFactory.screen_heading_to_frame(heading)
+		if not frames.is_empty() and _car_frame_idx[i] != frame_idx:
 			body.texture = frames[frame_idx]
 			_car_frame_idx[i] = frame_idx
 		var occ_point: Vector2 = ground_iso if under else car_iso
@@ -359,6 +384,8 @@ func _follow_camera(delta: float) -> void:
 		camera.reset_smoothing()
 	else:
 		camera.position = camera.position.lerp(target, clampf(delta * 14.0, 0.0, 1.0))
+	if floor_view != null:
+		floor_view.cover_camera(camera)
 
 
 func _player_iso(snap: Dictionary) -> Vector2:
@@ -370,7 +397,48 @@ func _player_iso(snap: Dictionary) -> Vector2:
 	return IsoMath.world_to_iso(pos)
 
 
+func _assign_car_models() -> void:
+	_car_model_ids.clear()
+	_car_model_ids.append(selected_car_id)
+	var remaining: Array[String] = []
+	if catalog != null:
+		for car_id in catalog.car_ids():
+			if car_id != selected_car_id:
+				remaining.append(car_id)
+	var rng := SeededRng.new((race_seed + maxi(_race_index - 1, 0)) ^ 0xC4A11E5)
+	for i in range(remaining.size() - 1, 0, -1):
+		var j: int = rng.next_index(i + 1)
+		var tmp: String = remaining[i]
+		remaining[i] = remaining[j]
+		remaining[j] = tmp
+	var ai_needed: int = AI_COLORS.size()
+	for i in ai_needed:
+		if i < remaining.size():
+			_car_model_ids.append(remaining[i])
+		else:
+			_car_model_ids.append(selected_car_id)
+
+
+func _visual_snapshot() -> Dictionary:
+	var snap: Dictionary = curr_snap.duplicate(true)
+	var cars: Array = snap.get("cars", [])
+	var visual: Array = []
+	for i in cars.size():
+		var car: Dictionary = (cars[i] as Dictionary).duplicate(true)
+		if i < _car_model_ids.size():
+			car["model_id"] = _car_model_ids[i]
+		visual.append(car)
+	snap["cars"] = visual
+	return snap
+
+
+func _update_audio() -> void:
+	var audio: Node = UiChrome.audio_node()
+	if audio != null and audio.has_method("update_from_race_snapshot"):
+		audio.call("update_from_race_snapshot", curr_snap, countdown)
+
+
 func _update_hud() -> void:
 	if hud == null or curr_snap.is_empty():
 		return
-	hud.update_from_snapshot(curr_snap, 0, track.laps, countdown)
+	hud.update_from_snapshot(_visual_snapshot(), 0, track.laps, countdown)

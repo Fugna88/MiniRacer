@@ -31,6 +31,7 @@ var _toggle: Button
 var _restart: Button
 var _layout_btn: Button
 var _menu_btn: Button
+var _audio_btn: Button
 var _metrics_row: GridContainer
 var _buttons: GridContainer
 var _option_buttons: Dictionary = {}
@@ -82,7 +83,7 @@ func bind_car(car: Dictionary, image_path: String) -> void:
 	if _title != null:
 		var car_name: String = str(car.get("nome", "")).strip_edges()
 		if car_name.is_empty():
-			_title.text = "MiniRacer  ·  Block 6"
+			_title.text = "MiniRacer  ·  Block 7"
 		else:
 			_title.text = "MiniRacer  ·  %s" % car_name
 	if _car_badge != null:
@@ -224,7 +225,7 @@ func _build() -> void:
 	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(title_col)
 	_title = Label.new()
-	_title.text = "MiniRacer  ·  Block 6"
+	_title.text = "MiniRacer  ·  Block 7"
 	_title.add_theme_font_size_override("font_size", 20)
 	_title.add_theme_color_override("font_color", UiChrome.CREAM)
 	title_col.add_child(_title)
@@ -234,6 +235,15 @@ func _build() -> void:
 	_car_badge.add_theme_font_size_override("font_size", 12)
 	_car_badge.add_theme_color_override("font_color", UiChrome.ACCENT)
 	title_col.add_child(_car_badge)
+	_audio_btn = Button.new()
+	_audio_btn.name = "AudioToggle"
+	_audio_btn.custom_minimum_size = Vector2(120, 36)
+	_audio_btn.pressed.connect(_toggle_audio)
+	title_row.add_child(_audio_btn)
+	_refresh_audio_button()
+	var audio: Node = UiChrome.audio_node()
+	if audio != null and audio.has_signal("mute_changed"):
+		audio.mute_changed.connect(_on_mute_changed)
 
 	_metrics_row = GridContainer.new()
 	_metrics_row.columns = 3
@@ -483,6 +493,19 @@ func _refresh_layout_button() -> void:
 	_layout_btn.text = "HUD: Vert." if _layout == LayoutMode.VERTICAL else "HUD: Orizz."
 
 
+func _toggle_audio() -> void:
+	UiChrome.toggle_audio()
+	_refresh_audio_button()
+
+
+func _on_mute_changed(_muted: bool) -> void:
+	_refresh_audio_button()
+
+
+func _refresh_audio_button() -> void:
+	UiChrome.sync_audio_button(_audio_btn)
+
+
 func _make_label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -598,6 +621,10 @@ func _apply_ui_scale() -> void:
 	if _menu_btn != null:
 		_menu_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
 		_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Cambia Auto/Pista"
+	if _audio_btn != null:
+		_audio_btn.add_theme_font_size_override("font_size", int(round(14.0 * s)))
+		_audio_btn.custom_minimum_size = Vector2(120.0 * s, 36.0 * s)
+		_refresh_audio_button()
 	for label in _category_labels:
 		if label != null:
 			label.custom_minimum_size = Vector2(132.0 * s, 0.0)
@@ -651,7 +678,7 @@ func _on_resize() -> void:
 		_top.custom_minimum_size = Vector2(size.x - margin * 2.0, 0.0)
 		_metrics_row.columns = 1
 	else:
-		_top.custom_minimum_size = Vector2(minf(640.0 * _ui_scale, size.x - margin * 2.0), 0.0)
+		_top.custom_minimum_size = Vector2(minf(720.0 * _ui_scale, size.x - margin * 2.0), 0.0)
 		_metrics_row.columns = 3
 	_top.reset_size()
 

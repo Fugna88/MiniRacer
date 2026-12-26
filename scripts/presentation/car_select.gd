@@ -12,6 +12,7 @@ var _header: PanelContainer
 var _title: Label
 var _subtitle: Label
 var _layout_btn: Button
+var _audio_btn: Button
 var _scroll: ScrollContainer
 var _grid: GridContainer
 var _footer: PanelContainer
@@ -85,7 +86,7 @@ func _build() -> void:
 	UiChrome.apply_label(_title, 24)
 	titles.add_child(_title)
 	_subtitle = Label.new()
-	_subtitle.text = "Selezione Vettura  ·  Block 6"
+	_subtitle.text = "Selezione Vettura  ·  Block 7"
 	UiChrome.apply_label(_subtitle, 14, UiChrome.ACCENT)
 	titles.add_child(_subtitle)
 
@@ -96,6 +97,17 @@ func _build() -> void:
 	UiChrome.apply_button(_layout_btn, 15)
 	_layout_btn.pressed.connect(_toggle_layout)
 	header_row.add_child(_layout_btn)
+
+	_audio_btn = Button.new()
+	_audio_btn.name = "AudioToggle"
+	_audio_btn.custom_minimum_size = Vector2(120, 44)
+	UiChrome.apply_button(_audio_btn, 15)
+	_audio_btn.pressed.connect(_toggle_audio)
+	header_row.add_child(_audio_btn)
+	UiChrome.sync_audio_button(_audio_btn)
+	var audio: Node = UiChrome.audio_node()
+	if audio != null and audio.has_signal("mute_changed"):
+		audio.mute_changed.connect(_on_mute_changed)
 
 	_scroll = ScrollContainer.new()
 	_scroll.name = "CarScroll"
@@ -239,6 +251,15 @@ func _toggle_layout() -> void:
 	set_layout_vertical(not _vertical)
 
 
+func _toggle_audio() -> void:
+	UiChrome.toggle_audio()
+	UiChrome.sync_audio_button(_audio_btn)
+
+
+func _on_mute_changed(_muted: bool) -> void:
+	UiChrome.sync_audio_button(_audio_btn)
+
+
 func _refresh_layout_button() -> void:
 	if _layout_btn != null:
 		_layout_btn.text = "HUD: Vert." if _vertical else "HUD: Orizz."
@@ -264,6 +285,10 @@ func _on_resize() -> void:
 	_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
 	_confirm.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))
 	_layout_btn.custom_minimum_size = Vector2(132.0 * _ui_scale, 44.0 * _ui_scale)
+	if _audio_btn != null:
+		_audio_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
+		_audio_btn.custom_minimum_size = Vector2(120.0 * _ui_scale, 44.0 * _ui_scale)
+		UiChrome.sync_audio_button(_audio_btn)
 	_confirm.custom_minimum_size = Vector2((size.x - margin * 4.0) if _vertical else 240.0 * _ui_scale, 48.0 * _ui_scale)
 
 	_header.position = Vector2(margin, margin)
