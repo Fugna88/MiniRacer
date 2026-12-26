@@ -22,6 +22,15 @@ static func depth_key(pos: Vector3) -> float:
 	return pos.x + pos.y
 
 
+static func iso_depth(pos: Vector3) -> float:
+	return world_to_iso(pos).y
+
+
+static func lateral_iso_span(lateral_width: float) -> float:
+	var iso: Vector2 = world_to_iso(Vector3(0.0, lateral_width, 0.0))
+	return iso.length()
+
+
 static func left_normal(tangent: Vector2) -> Vector2:
 	return Vector2(-tangent.y, tangent.x)
 

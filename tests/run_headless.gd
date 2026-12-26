@@ -1,18 +1,24 @@
 extends SceneTree
 
-## Headless verification for MiniRacer Block 1.
+## Headless verification for MiniRacer Block 3.
 ## Run: godot --headless --path . -s res://tests/run_headless.gd
 
 var _failures: int = 0
 
 
 func _initialize() -> void:
+	call_deferred("_run_all")
+
+
+func _run_all() -> void:
 	print("MiniRacer headless checks")
 	_check_catalog_and_stats()
 	_check_track_closed_and_crossover()
 	_check_determinism()
 	_check_setup_behavior()
 	_check_battery_and_course_out()
+	_check_presentation_scale_and_occlusion()
+	_check_hud_layout_and_minimap()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -275,3 +281,93 @@ func _check_battery_and_course_out() -> void:
 		_fail("Grip/Stab upgrades should not increase course-out vs reckless speed build")
 	else:
 		_ok("Grip/Stab/Risk change course-out behaviour")
+
+
+func _check_presentation_scale_and_occlusion() -> void:
+	var catalog := _catalog()
+	var track: RaceTrack = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
+	var lane_span: float = IsoMath.lateral_iso_span(track.lane_width)
+	var car_span: float = IsoMath.lateral_iso_span(SpriteFactory.visual_car_width())
+	var ratio: float = car_span / maxf(lane_span, 0.001)
+	if ratio < 0.68 or ratio > 0.90:
+		_fail("car/lane visual ratio should sit like a Mini4WD, got %.3f" % ratio)
+		return
+	_ok("car/lane visual ratio=%.3f" % ratio)
+
+	if TrackView.Z_GROUND_WALL_FAR >= TrackView.Z_CAR_GROUND:
+		_fail("far spondina must draw behind the ground car")
+		return
+	if TrackView.Z_CAR_GROUND >= TrackView.Z_GROUND_WALL_NEAR:
+		_fail("near spondina must draw in front of the ground car")
+		return
+	if TrackView.Z_CAR_GROUND >= TrackView.Z_BRIDGE:
+		_fail("underpass car must draw behind the overpass deck")
+		return
+	if TrackView.Z_BRIDGE >= TrackView.Z_CAR_BRIDGE:
+		_fail("car on the overpass must draw above the deck")
+		return
+	if TrackView.Z_CAR_BRIDGE >= TrackView.Z_BRIDGE_WALL_NEAR:
+		_fail("near bridge rail must cover the car on the deck")
+		return
+	_ok("occlusion z bands: far rail < car < near rail < bridge < deck car")
+
+	var view := TrackView.new()
+	view.setup(track)
+	root.add_child(view)
+	if view.wall_chunk_count() < 20:
+		_fail("expected split spondina chunks, got %d" % view.wall_chunk_count())
+		view.queue_free()
+		return
+	var start_iso: Vector2 = IsoMath.world_to_iso(track.world_position(0.0, track.lane_center(track.player_lane)))
+	view.update_occlusion(start_iso, false)
+	var near_count := 0
+	var far_count := 0
+	for child in view.get_children():
+		if child is TrackWallChunk and not (child as TrackWallChunk).elevated:
+			var chunk := child as TrackWallChunk
+			if chunk.z_index == TrackView.Z_GROUND_WALL_NEAR:
+				near_count += 1
+			elif chunk.z_index == TrackView.Z_GROUND_WALL_FAR:
+				far_count += 1
+	if near_count <= 0 or far_count <= 0:
+		_fail("spondine should split into near and far chunks around the car")
+		view.queue_free()
+		return
+	_ok("spondina chunks near=%d far=%d total=%d" % [near_count, far_count, view.wall_chunk_count()])
+	view.queue_free()
+
+
+func _check_hud_layout_and_minimap() -> void:
+	var catalog := _catalog()
+	var track: RaceTrack = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
+	var hud := RaceHud.new()
+	root.add_child(hud)
+	hud.bind_catalog(catalog, catalog.stock_loadout())
+	hud.bind_track(track, Color.html("#d62828"))
+	hud.set_layout_vertical(false)
+	if hud.is_vertical_layout():
+		_fail("HUD should enter horizontal layout")
+		hud.queue_free()
+		return
+	var layout_btn: Button = hud.find_child("LayoutToggle", true, false) as Button
+	if layout_btn == null or layout_btn.text != "HUD: Orizz.":
+		_fail("horizontal HUD toggle should read HUD: Orizz.")
+		hud.queue_free()
+		return
+	hud.set_layout_vertical(true)
+	if not hud.is_vertical_layout():
+		_fail("HUD should enter vertical layout")
+		hud.queue_free()
+		return
+	if layout_btn.text != "HUD: Vert.":
+		_fail("vertical HUD toggle should read HUD: Vert.")
+		hud.queue_free()
+		return
+	var minimap: RaceMinimap = hud.find_child("Minimap", true, false) as RaceMinimap
+	if minimap == null:
+		_fail("minimap missing from HUD")
+		hud.queue_free()
+		return
+	minimap.set_car_world(track.world_position(0.0, track.lane_center(track.player_lane)))
+	_ok("HUD horizontal/vertical toggle and minimap")
+	hud.queue_free()

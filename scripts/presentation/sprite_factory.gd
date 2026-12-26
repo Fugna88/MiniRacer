@@ -2,11 +2,27 @@ class_name SpriteFactory
 extends RefCounted
 
 ## Generates multi-angle fake-3D pixel-art Mini4WD sprites at runtime.
-## No external art files are required.
+## Sprite pixels match the isometric track scale so the car sits inside a lane.
 
 const ANGLE_COUNT: int = 16
-const SPRITE_SIZE: int = 64
-const SPRITE_SCALE: float = 3.4
+const SPRITE_SIZE: int = 96
+## Draw at 2x iso pixels, then display at 0.5 so nearest-neighbor stays crisp.
+const ISO_PIXEL_SCALE: float = 2.0
+const CAR_LENGTH: float = 0.50
+const CAR_WIDTH: float = 0.328
+const CAR_HEIGHT: float = 0.088
+
+
+static func display_scale() -> float:
+	return 1.0 / ISO_PIXEL_SCALE
+
+
+static func visual_car_width() -> float:
+	return CAR_WIDTH
+
+
+static func visual_car_length() -> float:
+	return CAR_LENGTH
 
 
 static func make_car_frames(body: Color) -> Array[Texture2D]:
@@ -19,15 +35,15 @@ static func make_car_frames(body: Color) -> Array[Texture2D]:
 
 
 static func make_shadow_texture() -> Texture2D:
-	var size: int = 32
+	var size: int = 48
 	var img := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var cx: float = 15.5
-	var cy: float = 15.5
+	var cx: float = 23.5
+	var cy: float = 23.5
 	for y in size:
 		for x in size:
-			var nx: float = (float(x) - cx) / 12.0
-			var ny: float = (float(y) - cy) / 6.5
+			var nx: float = (float(x) - cx) / 16.0
+			var ny: float = (float(y) - cy) / 8.0
 			var d: float = nx * nx + ny * ny
 			if d <= 1.0:
 				var alpha: float = (1.0 - d) * 0.55
@@ -44,35 +60,45 @@ static func heading_to_frame(heading: float) -> int:
 static func _draw_car(heading: float, body: Color) -> Image:
 	var img := Image.create_empty(SPRITE_SIZE, SPRITE_SIZE, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var cx: float = 31.5
-	var cy: float = 38.0
+	var cx: float = 47.5
+	var cy: float = 52.0
 	var dark: Color = body.darkened(0.35)
 	var light: Color = body.lightened(0.22)
 	var cabin: Color = Color(0.86, 0.90, 0.93)
 	var wheel: Color = Color(0.12, 0.12, 0.13)
 	var hub: Color = Color(0.62, 0.64, 0.66)
 	var roller: Color = Color(0.75, 0.18, 0.16)
+	var half_w: float = CAR_WIDTH * 0.5
+	var half_l: float = CAR_LENGTH * 0.5
 
-	# Wheels first so the body sits on top.
-	_draw_wheel(img, heading, cx, cy, 0.11, 0.075, wheel, hub)
-	_draw_wheel(img, heading, cx, cy, 0.11, -0.075, wheel, hub)
-	_draw_wheel(img, heading, cx, cy, -0.11, 0.075, wheel, hub)
-	_draw_wheel(img, heading, cx, cy, -0.11, -0.075, wheel, hub)
+	_draw_wheel(img, heading, cx, cy, half_l * 0.62, half_w * 0.92, wheel, hub)
+	_draw_wheel(img, heading, cx, cy, half_l * 0.62, -half_w * 0.92, wheel, hub)
+	_draw_wheel(img, heading, cx, cy, -half_l * 0.62, half_w * 0.92, wheel, hub)
+	_draw_wheel(img, heading, cx, cy, -half_l * 0.62, -half_w * 0.92, wheel, hub)
 
-	_draw_box(img, heading, cx, cy, Vector3(0.0, 0.0, 0.018), Vector3(0.30, 0.145, 0.055), dark, body, light)
-	_draw_box(img, heading, cx, cy, Vector3(-0.02, 0.0, 0.055), Vector3(0.13, 0.10, 0.040), cabin.darkened(0.25), cabin, cabin.lightened(0.08))
-	_draw_box(img, heading, cx, cy, Vector3(0.12, 0.0, 0.028), Vector3(0.06, 0.12, 0.028), dark, light, body.lightened(0.1))
+	_draw_box(img, heading, cx, cy, Vector3(0.0, 0.0, 0.022), Vector3(CAR_LENGTH, CAR_WIDTH, CAR_HEIGHT), dark, body, light)
+	_draw_box(
+		img, heading, cx, cy,
+		Vector3(-0.03, 0.0, 0.022 + CAR_HEIGHT),
+		Vector3(CAR_LENGTH * 0.42, CAR_WIDTH * 0.70, 0.055),
+		cabin.darkened(0.25), cabin, cabin.lightened(0.08)
+	)
+	_draw_box(
+		img, heading, cx, cy,
+		Vector3(half_l * 0.72, 0.0, 0.034),
+		Vector3(CAR_LENGTH * 0.18, CAR_WIDTH * 0.86, 0.036),
+		dark, light, body.lightened(0.1)
+	)
 
-	# Front rollers.
-	_plot_local(img, heading, cx, cy, Vector3(0.16, 0.08, 0.02), roller)
-	_plot_local(img, heading, cx, cy, Vector3(0.16, -0.08, 0.02), roller)
+	_plot_local(img, heading, cx, cy, Vector3(half_l * 0.98, half_w * 0.78, 0.024), roller)
+	_plot_local(img, heading, cx, cy, Vector3(half_l * 0.98, -half_w * 0.78, 0.024), roller)
 	return img
 
 
 static func _draw_wheel(img: Image, heading: float, cx: float, cy: float, lx: float, ly: float, wheel: Color, hub: Color) -> void:
-	var p: Vector2 = _project_local(heading, cx, cy, Vector3(lx, ly, 0.012))
-	_fill_ellipse(img, p, 5.4, 3.6, wheel)
-	_fill_ellipse(img, p, 2.2, 1.5, hub)
+	var p: Vector2 = _project_local(heading, cx, cy, Vector3(lx, ly, 0.014))
+	_fill_ellipse(img, p, 6.2, 4.1, wheel)
+	_fill_ellipse(img, p, 2.5, 1.7, hub)
 
 
 static func _draw_box(
@@ -120,8 +146,7 @@ static func _project_local(heading: float, cx: float, cy: float, local: Vector3)
 	var wx: float = local.x * c - local.y * s
 	var wy: float = local.x * s + local.y * c
 	var iso: Vector2 = IsoMath.world_to_iso(Vector3(wx, wy, local.z))
-	# Sprite-local scale: world meters to pixels inside the canvas.
-	return Vector2(cx + iso.x * SPRITE_SCALE, cy + iso.y * SPRITE_SCALE)
+	return Vector2(cx + iso.x * ISO_PIXEL_SCALE, cy + iso.y * ISO_PIXEL_SCALE)
 
 
 static func _plot_local(img: Image, heading: float, cx: float, cy: float, local: Vector3, color: Color) -> void:
