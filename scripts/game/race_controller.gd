@@ -3,6 +3,10 @@ extends Node2D
 ## Bridges deterministic RaceSim with isometric presentation, camera and HUD.
 ## The player never drives: Mini4WD races are observational.
 
+signal menu_requested
+signal session_changed(loadout: Dictionary)
+signal layout_changed(vertical: bool)
+
 const COUNTDOWN_SEC: float = 3.0
 const CAMERA_ZOOM_WIDE: float = 4.85
 const CAMERA_ZOOM_COMPACT: float = 4.35
@@ -20,6 +24,10 @@ var track_view: TrackView
 
 var loadout: Dictionary = {}
 var race_seed: int = 20261225
+var selected_car_id: String = Catalog.DEFAULT_CAR_ID
+var selected_track_id: String = Catalog.DEFAULT_TRACK_ID
+var _prepared_vertical: bool = false
+var _prepared_layout_locked: bool = false
 var _race_index: int = 0
 var countdown: float = COUNTDOWN_SEC
 var accum: float = 0.0
@@ -35,12 +43,42 @@ var _follow_iso: Vector2 = Vector2.ZERO
 var _car_scale: float = 1.0
 
 
+func prepare_session(
+	p_catalog: Catalog,
+	car_id: String,
+	track_id: String,
+	p_loadout: Dictionary,
+	vertical: bool,
+	layout_locked: bool
+) -> void:
+	catalog = p_catalog
+	selected_car_id = car_id
+	selected_track_id = track_id
+	loadout = p_loadout.duplicate(true)
+	_prepared_vertical = vertical
+	_prepared_layout_locked = layout_locked
+
+
+func current_loadout() -> Dictionary:
+	return loadout.duplicate(true)
+
+
+func is_vertical_layout() -> bool:
+	return hud != null and hud.is_vertical_layout()
+
+
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.11, 0.26, 0.16))
-	catalog = Catalog.new()
-	catalog.load_all()
-	track = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
-	loadout = catalog.stock_loadout()
+	if catalog == null:
+		catalog = Catalog.new()
+		catalog.load_all()
+	if selected_track_id.is_empty():
+		selected_track_id = catalog.default_track_id
+	if selected_car_id.is_empty():
+		selected_car_id = catalog.default_car_id
+	track = catalog.build_track(selected_track_id)
+	if loadout.is_empty():
+		loadout = catalog.loadout_for_car(selected_car_id)
 	shadow_tex = SpriteFactory.make_shadow_texture()
 	_car_scale = SpriteFactory.display_scale()
 	_build_world()
@@ -133,18 +171,28 @@ func _build_hud() -> void:
 	hud.loadout_changed.connect(_on_loadout_changed)
 	hud.restart_pressed.connect(_start_race)
 	hud.layout_changed.connect(_on_layout_changed)
+	hud.menu_pressed.connect(_on_menu_pressed)
 	add_child(hud)
 	hud.bind_catalog(catalog, loadout)
+	hud.bind_car(catalog.get_car(selected_car_id), catalog.car_image_path(selected_car_id))
+	if _prepared_layout_locked:
+		hud.set_layout_vertical(_prepared_vertical)
 	var setup: CarSetup = catalog.assemble_setup(loadout)
 	hud.bind_track(track, Color.html(setup.color_hex))
 
 
-func _on_layout_changed(_vertical: bool) -> void:
+func _on_layout_changed(vertical: bool) -> void:
 	_update_camera_zoom()
+	layout_changed.emit(vertical)
+
+
+func _on_menu_pressed() -> void:
+	menu_requested.emit()
 
 
 func _on_loadout_changed(new_loadout: Dictionary) -> void:
 	loadout = new_loadout.duplicate(true)
+	session_changed.emit(loadout.duplicate(true))
 	_start_race()
 
 

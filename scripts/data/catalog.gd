@@ -16,6 +16,8 @@ const CATEGORY_ORDER: Array[String] = [
 const TIER_ORDER: Array[String] = ["stock", "v1", "v2", "v3", "estrema"]
 const DEFAULT_TRACK_ID: String = "circuito_4corsie"
 const DEFAULT_LAYOUT_ID: String = "posteriore_4wd"
+const DEFAULT_CAR_ID: String = "aero_formula_01"
+const CAR_MENU_DIR: String = "res://assets/cars/menu/"
 
 var parts: Dictionary = {}
 var categories: Array[Dictionary] = []
@@ -25,6 +27,13 @@ var tracks: Dictionary = {}
 var layouts: Array[Dictionary] = []
 var layouts_by_id: Dictionary = {}
 var default_layout_id: String = DEFAULT_LAYOUT_ID
+var cars: Array[Dictionary] = []
+var cars_by_id: Dictionary = {}
+var default_car_id: String = DEFAULT_CAR_ID
+var track_menu: Array[Dictionary] = []
+var track_menu_by_id: Dictionary = {}
+var default_track_id: String = DEFAULT_TRACK_ID
+var track_menu_note: String = ""
 
 
 func load_all() -> void:
@@ -51,8 +60,9 @@ func load_all() -> void:
 			if typeof(item) == TYPE_DICTIONARY:
 				categories.append(item)
 	default_loadout = _read_json("res://data/loadout.json")
-	tracks[DEFAULT_TRACK_ID] = _read_json("res://data/tracks/circuito_4corsie.json")
 	_load_layouts()
+	_load_cars()
+	_load_track_menu()
 
 
 func stock_loadout() -> Dictionary:
@@ -65,6 +75,63 @@ func stock_loadout() -> Dictionary:
 			loadout[cat_id] = "stock"
 	loadout["layout"] = str(default_loadout.get("layout", default_layout_id))
 	return loadout
+
+
+func get_car(car_id: String) -> Dictionary:
+	if cars_by_id.has(car_id):
+		return cars_by_id[car_id]
+	if cars_by_id.has(default_car_id):
+		return cars_by_id[default_car_id]
+	return {}
+
+
+func car_image_path(car_id: String) -> String:
+	var car: Dictionary = get_car(car_id)
+	var path: String = str(car.get("immagine", ""))
+	if path.is_empty():
+		var file_name: String = str(car.get("file", ""))
+		if not file_name.is_empty():
+			path = CAR_MENU_DIR + file_name
+	return path
+
+
+func default_layout_for_car(car_id: String) -> String:
+	var car: Dictionary = get_car(car_id)
+	var layout_id: String = str(car.get("layout_default", default_layout_id))
+	if layouts_by_id.has(layout_id):
+		return layout_id
+	return default_layout_id
+
+
+func loadout_for_car(car_id: String, base_loadout: Dictionary = {}) -> Dictionary:
+	var loadout: Dictionary = stock_loadout() if base_loadout.is_empty() else base_loadout.duplicate(true)
+	for cat_id in CATEGORY_ORDER:
+		if not loadout.has(cat_id):
+			loadout[cat_id] = "stock"
+	loadout["layout"] = default_layout_for_car(car_id)
+	loadout["car_id"] = str(get_car(car_id).get("id", default_car_id))
+	return loadout
+
+
+func get_track_entry(track_id: String) -> Dictionary:
+	if track_menu_by_id.has(track_id):
+		return track_menu_by_id[track_id]
+	if track_menu_by_id.has(default_track_id):
+		return track_menu_by_id[default_track_id]
+	return {}
+
+
+func is_track_playable(track_id: String) -> bool:
+	var entry: Dictionary = get_track_entry(track_id)
+	return bool(entry.get("giocabile", false)) and not str(entry.get("data_path", "")).is_empty()
+
+
+func playable_track_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for entry in track_menu:
+		if bool(entry.get("giocabile", false)) and not str(entry.get("data_path", "")).is_empty():
+			ids.append(str(entry.get("id", "")))
+	return ids
 
 
 func get_category(category_id: String) -> Dictionary:
@@ -154,6 +221,14 @@ func assemble_ai_setup(rng: SeededRng, color_hex: String, display_name: String, 
 func build_track(track_id: String) -> RaceTrack:
 	var data: Dictionary = tracks.get(track_id, {})
 	if data.is_empty():
+		var entry: Dictionary = track_menu_by_id.get(track_id, {})
+		var path: String = str(entry.get("data_path", ""))
+		if path.is_empty() or not bool(entry.get("giocabile", false)):
+			path = "res://data/tracks/circuito_4corsie.json"
+		data = _read_json(path)
+		if not data.is_empty():
+			tracks[track_id] = data
+	if data.is_empty():
 		data = _read_json("res://data/tracks/circuito_4corsie.json")
 	return RaceTrack.from_dict(data)
 
@@ -172,6 +247,55 @@ func _apply_layout(setup: CarSetup, layout_id: String) -> void:
 	setup.drag_mult = float(layout.get("drag", 1.0))
 	setup.corner_mult = float(layout.get("corner", 1.0))
 	setup.exit_traction = float(layout.get("exit_traction", 1.0))
+
+
+func _load_cars() -> void:
+	cars.clear()
+	cars_by_id.clear()
+	var data: Dictionary = _read_json("res://data/cars.json")
+	default_car_id = str(data.get("default", DEFAULT_CAR_ID))
+	var raw: Variant = data.get("cars", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return
+	for item in raw:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var car: Dictionary = item
+		var car_id: String = str(car.get("id", ""))
+		if car_id.is_empty():
+			continue
+		if str(car.get("immagine", "")).is_empty():
+			car["immagine"] = CAR_MENU_DIR + str(car.get("file", ""))
+		cars.append(car)
+		cars_by_id[car_id] = car
+
+
+func _load_track_menu() -> void:
+	track_menu.clear()
+	track_menu_by_id.clear()
+	tracks.clear()
+	track_menu_note = ""
+	var data: Dictionary = _read_json("res://data/track_menu.json")
+	default_track_id = str(data.get("default", DEFAULT_TRACK_ID))
+	track_menu_note = str(data.get("nota", ""))
+	var raw: Variant = data.get("piste", [])
+	if typeof(raw) != TYPE_ARRAY:
+		raw = []
+	for item in raw:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = item
+		var track_id: String = str(entry.get("id", ""))
+		if track_id.is_empty():
+			continue
+		track_menu.append(entry)
+		track_menu_by_id[track_id] = entry
+		if bool(entry.get("giocabile", false)):
+			var path: String = str(entry.get("data_path", ""))
+			if not path.is_empty():
+				tracks[track_id] = _read_json(path)
+	if not tracks.has(DEFAULT_TRACK_ID):
+		tracks[DEFAULT_TRACK_ID] = _read_json("res://data/tracks/circuito_4corsie.json")
 
 
 func _load_layouts() -> void:

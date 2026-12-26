@@ -1,0 +1,42 @@
+{
+  "default": "circuito_4corsie",
+  "nota": "Altre piste modulari in arrivo",
+  "piste": [
+    {
+      "id": "circuito_4corsie",
+      "nome": "Ovale Mini4WD — Blocco 5",
+      "giocabile": true,
+      "badge": "Base / Ovale",
+      "descrizione": "Ovale puro a 4 corsie con cambio corsia a ponte, 2 dossi sul rettilineo di partenza e 1 parabolica sopraelevata a 180°.",
+      "specs": ["4 corsie", "Lane Changer", "2 Dossi", "1 Parabolica"],
+      "data_path": "res://data/tracks/circuito_4corsie.json"
+    },
+    {
+      "id": "pista_01_facile",
+      "nome": "Pista 01 — Facile",
+      "giocabile": true,
+      "badge": "Facile",
+      "descrizione": "Circuito largo da 8 segmenti: 4 curve a 90°, 2 paraboliche, 2 dossi leggeri e 1 cambio corsia.",
+      "specs": ["63.6 u", "8 segmenti", "2 Paraboliche", "2 Dossi", "Lane Changer"],
+      "data_path": "res://data/tracks/pista_01_facile.json"
+    },
+    {
+      "id": "pista_02_media",
+      "nome": "Pista 02 — Media",
+      "giocabile": true,
+      "badge": "Media",
+      "descrizione": "16 segmenti con 2 chicane a S, mix di curve sopraelevate e piatte, doppio dosso e 1 cambio corsia.",
+      "specs": ["67.2 u", "16 segmenti", "2 Chicane", "2 Dossi", "Lane Changer"],
+      "data_path": "res://data/tracks/pista_02_media.json"
+    },
+    {
+      "id": "pista_03_difficile",
+      "nome": "Pista 03 — Difficile",
+      "giocabile": true,
+      "badge": "Difficile",
+      "descrizione": "12 segmenti stretti: 2 tornanti a 180°, 2 chicane, 3 dossi alti e 1 cambio corsia.",
+      "specs": ["44.6 u", "12 segmenti", "2 Tornanti", "3 Dossi", "Lane Changer"],
+      "data_path": "res://data/tracks/pista_03_difficile.json"
+    }
+  ]
+}

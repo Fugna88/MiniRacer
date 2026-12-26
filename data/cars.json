@@ -1,0 +1,86 @@
+{
+  "default": "aero_formula_01",
+  "cars": [
+    {
+      "id": "aero_formula_01",
+      "nome": "Aero Formula 01",
+      "file": "aero_formula_01.jpg",
+      "immagine": "res://assets/cars/menu/aero_formula_01.jpg",
+      "motore": "posteriore",
+      "categoria": "Motore Posteriore (VS)",
+      "layout_default": "posteriore_4wd"
+    },
+    {
+      "id": "gt_coupe_02",
+      "nome": "GT Coupé 02",
+      "file": "gt_coupe_02.jpg",
+      "immagine": "res://assets/cars/menu/gt_coupe_02.jpg",
+      "motore": "posteriore",
+      "categoria": "Motore Posteriore (VS)",
+      "layout_default": "posteriore_rwd"
+    },
+    {
+      "id": "buggy_rally_03",
+      "nome": "Buggy Rally 03",
+      "file": "buggy_rally_03.jpg",
+      "immagine": "res://assets/cars/menu/buggy_rally_03.jpg",
+      "motore": "posteriore",
+      "categoria": "Motore Posteriore (VS)",
+      "layout_default": "posteriore_4wd"
+    },
+    {
+      "id": "fm01_vipera_fm",
+      "nome": "FM-01 Vipera FM",
+      "file": "fm01_vipera_fm.png",
+      "immagine": "res://assets/cars/menu/fm01_vipera_fm.png",
+      "motore": "anteriore",
+      "categoria": "Motore Anteriore (FM)",
+      "layout_default": "anteriore_4wd"
+    },
+    {
+      "id": "fm02_sharknose_fm",
+      "nome": "FM-02 Sharknose FM",
+      "file": "fm02_sharknose_fm.png",
+      "immagine": "res://assets/cars/menu/fm02_sharknose_fm.png",
+      "motore": "anteriore",
+      "categoria": "Motore Anteriore (FM)",
+      "layout_default": "anteriore_fwd"
+    },
+    {
+      "id": "fm03_baja_truck_fm",
+      "nome": "FM-03 Baja Truck FM",
+      "file": "fm03_baja_truck_fm.png",
+      "immagine": "res://assets/cars/menu/fm03_baja_truck_fm.png",
+      "motore": "anteriore",
+      "categoria": "Motore Anteriore (FM)",
+      "layout_default": "anteriore_4wd"
+    },
+    {
+      "id": "re01_lemans_proto",
+      "nome": "RE-01 LeMans Proto",
+      "file": "re01_lemans_proto.png",
+      "immagine": "res://assets/cars/menu/re01_lemans_proto.png",
+      "motore": "posteriore",
+      "categoria": "Motore Posteriore (VS)",
+      "layout_default": "posteriore_4wd"
+    },
+    {
+      "id": "re02_cyber_wedge",
+      "nome": "RE-02 Cyber Wedge",
+      "file": "re02_cyber_wedge.png",
+      "immagine": "res://assets/cars/menu/re02_cyber_wedge.png",
+      "motore": "posteriore",
+      "categoria": "Motore Posteriore (VS)",
+      "layout_default": "posteriore_rwd"
+    },
+    {
+      "id": "re03_kturb_hatch",
+      "nome": "RE-03 K-Turbo Hatch",
+      "file": "re03_kturb_hatch.png",
+      "immagine": "res://assets/cars/menu/re03_kturb_hatch.png",
+      "motore": "posteriore",
+      "categoria": "Motore Posteriore (VS)",
+      "layout_default": "posteriore_4wd"
+    }
+  ]
+}

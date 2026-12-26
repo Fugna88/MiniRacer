@@ -6,7 +6,7 @@ extends RefCounted
 
 static func lane_surface_color(smp: TrackSample, lane: int) -> Color:
 	var base := Color(0.30, 0.31, 0.34)
-	if smp.color_tag == "blu" or (smp.on_curve and not smp.on_banked and smp.position.x > 2.0):
+	if smp.color_tag == "blu" or (smp.on_curve and not smp.on_banked):
 		base = Color(0.16, 0.38, 0.72)
 	elif smp.color_tag == "rosso" or smp.on_banked:
 		base = Color(0.72, 0.16, 0.18)
@@ -35,7 +35,7 @@ static func lane_surface_color(smp: TrackSample, lane: int) -> Color:
 
 
 static func wall_color(smp: TrackSample, outer: bool) -> Color:
-	if smp.color_tag == "blu" or (smp.on_curve and not smp.on_banked and smp.position.x > 2.0):
+	if smp.color_tag == "blu" or (smp.on_curve and not smp.on_banked):
 		return Color(0.18, 0.42, 0.82) if outer else Color(0.22, 0.48, 0.86)
 	if smp.color_tag == "rosso" or smp.on_banked:
 		return Color(0.78, 0.18, 0.20) if outer else Color(0.84, 0.24, 0.24)

@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 5** di un gioco di corse in stile Mini4WD: gara osservabile a **4 macchine** su **ovale puro a 4 corsie**, con cambio corsia a ponte, dossi, parabolica sopraelevata, salti selettivi, settori, officina e **Tipo Telaio**. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
+Prototipo **Block 6** di un gioco di corse in stile Mini4WD: menu pre-gara **Scegli Auto → Scegli Pista → Officina / Gara**, poi gara osservabile a **4 macchine** su **ovale puro a 4 corsie**, con cambio corsia a ponte, dossi, parabolica sopraelevata, salti selettivi, settori, officina e **Tipo Telaio**. Grafica 2D pixel-art isometrica, sprite multi-angolo e ombre dinamiche.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 
@@ -13,7 +13,7 @@ Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contan
 
 1. Installa Godot 4 e apri il Project Manager.
 2. Scegli **Importa** e seleziona la cartella che contiene `project.godot`.
-3. Apri il progetto e premi **F5** (o Play). La scena principale è `scenes/race.tscn`.
+3. Apri il progetto e premi **F5** (o Play). La scena principale è `scenes/game.tscn`.
 
 Da terminale:
 
@@ -49,10 +49,17 @@ Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 
 ## Controlli
 
-La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali.
+All'avvio si apre il flusso pre-gara in italiano:
+
+1. **Scegli Auto**: 9 vetture HD (solo in questo menu). Ogni modello preimposta un **Tipo Telaio**, ancora modificabile in officina.
+2. **Scegli Pista**: 4 circuiti giocabili — **Ovale Mini4WD — Blocco 5**, **Pista 01 — Facile**, **Pista 02 — Media**, **Pista 03 — Difficile**.
+3. **Officina / Gara**: configuratore e simulatore esistenti. **Cambia Auto/Pista** (o **Menu** in verticale) torna alla selezione.
+
+La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara restano gli sprite generici Mini4WD, non le foto HD del menu.
 
 - Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
-- Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait)
+- Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait), anche nei menu
+- Pulsante **Cambia Auto/Pista**: torna a Scegli Auto / Scegli Pista
 - **Tipo Telaio**: Posteriore RWD, Posteriore 4WD, Anteriore FWD, Anteriore 4WD
 - Per ciascuna delle 8 categorie: `Stock / V1 / V2 / V3 / Estrema`
 - Ogni cambio aggiorna le statistiche e **riavvia subito** la gara
@@ -67,13 +74,15 @@ L'HUD mostra **Giro**, **Settore X/4**, **Pos: N° / 4**, velocità, tempo, batt
 Separazione netta tra simulazione e presentazione, pensata per garage, negozi, overworld e multiplayer futuro.
 
 ```
-data/                  JSON di pezzi, telai, loadout e ovale a 4 corsie
+data/                  JSON di pezzi, telai, loadout, catalogo 9 auto e menu piste
+assets/cars/menu/      9 immagini HD usate solo in Scegli Auto (e miniatura in officina)
 scripts/sim/           Simulazione deterministica (niente SceneTree)
-scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk e Tipo Telaio
-scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina
-scripts/game/          Ponte: timestep fisso, camera ravvicinata, input
-scenes/race.tscn       Scena giocabile
-tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto
+scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk, Tipo Telaio, auto e piste
+scripts/presentation/  Proiezione isometrica, sprite, pista, HUD/officina, menu selezione
+scripts/game/          Flusso pre-gara, timestep fisso, camera ravvicinata, input
+scenes/game.tscn       Scena principale: Scegli Auto → Scegli Pista → Officina / Gara
+scenes/race.tscn       Simulatore di gara
+tests/run_headless.gd  Check determinismo / fisica / pista / setup / 4 auto / cataloghi Block 6
 ```
 
 ### Simulazione
@@ -92,10 +101,14 @@ I pezzi stanno in `data/parts.json`: **8 categorie × 4 tier**, più l'opzione *
 I 4 telai stanno in `data/layouts.json`.  
 Il loadout iniziale è in `data/loadout.json` (tutto Stock, telaio Posteriore 4WD).  
 `Catalog.assemble_setup()` somma i bonus e applica il Tipo Telaio.  
+Le 9 vetture del menu stanno in `data/cars.json`: nome, categoria motore, immagine HD e Tipo Telaio predefinito.  
+Il menu piste sta in `data/track_menu.json`: aggiungere un circuito giocabile significa abilitare una voce e il relativo JSON.  
 Gli avversari ricevono un loadout casuale `Stock…Estrema` e un telaio casuale, riestratti a ogni riavvio dal seed di gara.  
-La pista è in `data/tracks/circuito_4corsie.json`: un preset dati, senza toccare il motore fisico per aggiungere altri circuiti.
+Le piste stanno in `data/tracks/`: ovale Block 5 più Pista 01/02/03. Sono preset dati, senza toccare il motore fisico per aggiungere altri circuiti.
 
 ## Pista
+
+Il menu propone 4 circuiti giocabili a **4 corsie**: l'ovale Block 5 e tre piste di difficoltà crescente (Facile, Media, Difficile). L'ovale resta il preset base:
 
 Ovale puro a **4 corsie**: due rettilinei paralleli e due curve a 180°.
 
@@ -164,4 +177,4 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 
 ## Note
 
-Questo è il Block 5 del loop di gara: ovale puro, cambio corsia Mini4WD, dossi, parabolica, massa più credibile e 4 tipi di telaio. Garage persistente, negozi, storia e netcode restano per i blocchi successivi. L'architettura è già pronta per innestarli.
+Questo è il Block 6: selezione vettura e pista prima dell'officina, catalogo dati per 9 auto HD e slot modulari futuri. Il loop di gara resta quello del Block 5. Garage persistente, negozi, storia e netcode restano per i blocchi successivi.
