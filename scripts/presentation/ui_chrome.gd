@@ -184,3 +184,35 @@ static func load_menu_texture(path: String) -> Texture2D:
 		if err == OK:
 			return ImageTexture.create_from_image(image)
 	return null
+
+
+static func menu_background_path(base_name: String, portrait: bool) -> String:
+	if portrait:
+		return "res://assets/menu_hub/%s_portrait.png" % base_name
+	return "res://assets/menu_hub/%s.png" % base_name
+
+
+static func apply_menu_background(bg: TextureRect, base_name: String, portrait: bool) -> void:
+	if bg == null:
+		return
+	bg.texture = load_menu_texture(menu_background_path(base_name, portrait))
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+static func image_card_style(highlight: bool = false) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.07, 0.09, 0.18)
+	style.border_color = ACCENT if highlight else PANEL_BORDER
+	style.border_width_left = 3 if highlight else 2
+	style.border_width_top = 3 if highlight else 2
+	style.border_width_right = 3 if highlight else 2
+	style.border_width_bottom = 3 if highlight else 2
+	style.corner_radius_top_left = 8
+	style.corner_radius_top_right = 8
+	style.corner_radius_bottom_left = 8
+	style.corner_radius_bottom_right = 8
+	style.content_margin_left = 0
+	style.content_margin_right = 0
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	return style

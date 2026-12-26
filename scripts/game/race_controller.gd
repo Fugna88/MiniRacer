@@ -1,3 +1,4 @@
+class_name RaceController
 extends Node2D
 
 ## Bridges deterministic RaceSim with isometric presentation, camera and HUD.
@@ -8,9 +9,9 @@ signal session_changed(loadout: Dictionary)
 signal layout_changed(vertical: bool)
 
 const COUNTDOWN_SEC: float = 3.0
-const CAMERA_ZOOM_WIDE: float = 4.85
-const CAMERA_ZOOM_COMPACT: float = 4.35
-const CAMERA_ZOOM_VERTICAL: float = 4.55
+const CAMERA_ZOOM_WIDE: float = 6.30
+const CAMERA_ZOOM_COMPACT: float = 5.66
+const CAMERA_ZOOM_VERTICAL: float = 5.92
 const AI_COLORS: Array[String] = ["#1d4ed8", "#16a34a", "#eab308"]
 const AI_NAMES: Array[String] = ["Blu", "Verde", "Gialla"]
 

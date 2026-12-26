@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless verification for MiniRacer Blocks 7-9.
+## Headless verification for MiniRacer Blocks 7-10.
 ## Run: godot --headless --path . -s res://tests/run_headless.gd
 
 var _failures: int = 0
@@ -37,6 +37,7 @@ func _run_all() -> void:
 	_check_block7_assets_and_presentation()
 	_check_block8_hub_and_assets()
 	_check_block9_auto_setup()
+	_check_block10_ui_sprites_camera()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -1074,6 +1075,16 @@ func _check_selection_menus() -> void:
 		_fail("car select should be titled Selezione Auto")
 		cars.queue_free()
 		return
+	var subtitle: Label = cars.find_child("CarSelectSubtitle", true, false) as Label
+	if subtitle == null or subtitle.text.find("9 vetture HD") < 0 or subtitle.text.find("scorri") < 0:
+		_fail("car select subtitle should mention 9 HD cars and scrolling")
+		cars.queue_free()
+		return
+	var sample_card: Control = cars.find_child("CarCard_%s" % catalog.default_car_id, true, false) as Control
+	if sample_card == null or sample_card.mouse_filter != Control.MOUSE_FILTER_PASS:
+		_fail("car cards should pass mouse events so the list can scroll on touch")
+		cars.queue_free()
+		return
 	var card_count := 0
 	for car in catalog.cars:
 		var card: Node = cars.find_child("CarCard_%s" % str(car.get("id", "")), true, false)
@@ -1121,6 +1132,30 @@ func _check_selection_menus() -> void:
 		_fail("city map should enter vertical layout")
 		tracks.queue_free()
 		return
+	var garage_portrait: Vector2 = tracks.pin_anchor("circuito_4corsie")
+	if absf(garage_portrait.x - 0.345) > 0.0001 or absf(garage_portrait.y - 0.505) > 0.0001:
+		_fail("portrait garage pin should sit at 34.5%%, 50.5%%")
+		tracks.queue_free()
+		return
+	if tracks.find_child("LocationName", true, false) == null or tracks.find_child("TrackChoice_1", true, false) == null:
+		_fail("city map should expose a location sub-selector with numbered track buttons")
+		tracks.queue_free()
+		return
+	tracks.set_layout_vertical(false)
+	tracks.call("_select_location", "scuola")
+	if tracks.selected_track_id != "pista_03_difficile":
+		_fail("clicking Scuola should select Pista 03, got %s" % tracks.selected_track_id)
+		tracks.queue_free()
+		return
+	var scuola_detail: Label = tracks.find_child("TrackDetail", true, false) as Label
+	if scuola_detail == null or scuola_detail.text.find("Pista 03") < 0:
+		_fail("Scuola sub-selector should show Pista 03 details")
+		tracks.queue_free()
+		return
+	if scuola_detail.text.find("Difficile  ·  Difficile") >= 0:
+		_fail("track detail should not repeat the difficulty badge")
+		tracks.queue_free()
+		return
 	var confirm: Button = tracks.find_child("ConfirmTrack", true, false) as Button
 	if confirm == null or confirm.text != "Usa questa pista":
 		_fail("city map should confirm the selected track")
@@ -1156,23 +1191,26 @@ func _check_block7_assets_and_presentation() -> void:
 			return
 		var iso_size: Vector2i = _png_size(iso_path)
 		var mini_size: Vector2i = _png_size(mini_path)
-		if iso_size != Vector2i(768, 48):
-			_fail("iso sheet %s should be 768x48, got %s" % [iso_path, iso_size])
+		if iso_size != Vector2i(1536, 48):
+			_fail("iso sheet %s should be 1536x48, got %s" % [iso_path, iso_size])
 			return
 		if mini_size != Vector2i(768, 48):
 			_fail("minimap sheet %s should be 768x48, got %s" % [mini_path, mini_size])
 			return
 		var iso_frames: Array[Texture2D] = SpriteFactory.load_iso_frames(car_id)
 		var mini_frames: Array[Texture2D] = SpriteFactory.load_minimap_frames(car_id)
-		if iso_frames.size() != 16 or mini_frames.size() != 16:
-			_fail("car %s should slice into 16 directional frames" % car_id)
+		if iso_frames.size() != 32:
+			_fail("car %s should slice into 32 isometric frames, got %d" % [car_id, iso_frames.size()])
+			return
+		if mini_frames.size() != 16:
+			_fail("car %s minimap should slice into 16 directional frames, got %d" % [car_id, mini_frames.size()])
 			return
 		iso_ok += 1
 		mini_ok += 1
 	if iso_ok != 9 or mini_ok != 9:
 		_fail("expected 9 iso and 9 minimap sheets, got %d/%d" % [iso_ok, mini_ok])
 		return
-	_ok("9 iso sheets and 9 minimap sheets load as 16-dir 768x48 atlases")
+	_ok("9 iso sheets load as 32-dir 1536x48 atlases; minimap stays 16-dir 768x48")
 
 	var expected_bg := {
 		"circuito_4corsie": "bg_00_garage.png",
@@ -1218,11 +1256,19 @@ func _check_block7_assets_and_presentation() -> void:
 	if SpriteFactory.minimap_heading_to_frame(PI * 0.5) != 12:
 		_fail("minimap north heading should use the clockwise north frame")
 		return
-	var east_screen: int = SpriteFactory.screen_heading_to_frame(0.0)
-	if east_screen < 0 or east_screen > 15:
-		_fail("screen-space heading should resolve to a 16-dir frame")
+	if SpriteFactory.screen_heading_to_frame(0.0) != 0:
+		_fail("iso frame 0 should face world +X")
 		return
-	_ok("16-dir heading frames: minimap East/North and iso screen-space selection")
+	if SpriteFactory.screen_heading_to_frame(PI * 0.5) != 8:
+		_fail("iso frame 8 should face world +Y")
+		return
+	if SpriteFactory.screen_heading_to_frame(PI) != 16:
+		_fail("iso frame 16 should face world -X")
+		return
+	if SpriteFactory.screen_heading_to_frame(PI * 1.5) != 24:
+		_fail("iso frame 24 should face world -Y")
+		return
+	_ok("32-dir world-yaw iso frames and 16-dir minimap East/North selection")
 
 	var floor := TrackFloorView.new()
 	root.add_child(floor)
@@ -1368,6 +1414,19 @@ func _check_block8_hub_and_assets() -> void:
 		_fail("hub Gara button missing")
 		hub.queue_free()
 		return
+	if hub.find_child("HubCardGrid", true, false) == null:
+		_fail("menu hub should show a 2x2 image-card grid")
+		hub.queue_free()
+		return
+	var gara_image: TextureRect = race_btn.find_child("CardImage", true, false) as TextureRect
+	if gara_image == null or gara_image.texture == null:
+		_fail("hub Gara card should use card_gara.png")
+		hub.queue_free()
+		return
+	if gara_image.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST:
+		_fail("hub cards should use nearest filtering")
+		hub.queue_free()
+		return
 	hub.set_layout_vertical(true)
 	if not hub.is_vertical_layout():
 		_fail("menu hub should enter vertical layout")
@@ -1451,3 +1510,34 @@ func _check_block9_auto_setup() -> void:
 		_fail("runner JSON missing optimal_setup")
 		return
 	_ok("headless auto_setup_runner printed JSON for 4 oval setups")
+
+
+func _check_block10_ui_sprites_camera() -> void:
+	var files: Array[Dictionary] = [
+		{"path": "res://assets/menu_hub/bg_main_menu_portrait.png", "size": Vector2i(360, 640)},
+		{"path": "res://assets/menu_hub/bg_garage_workshop_portrait.png", "size": Vector2i(360, 640)},
+		{"path": "res://assets/menu_hub/bg_hobby_shop_portrait.png", "size": Vector2i(360, 640)},
+		{"path": "res://assets/menu_hub/map_city_portrait.png", "size": Vector2i(360, 640)},
+		{"path": "res://assets/menu_hub/card_officina.png", "size": Vector2i(320, 180)},
+		{"path": "res://assets/menu_hub/card_selezione_auto.png", "size": Vector2i(320, 180)},
+		{"path": "res://assets/menu_hub/card_seleziona_pista.png", "size": Vector2i(320, 180)},
+		{"path": "res://assets/menu_hub/card_gara.png", "size": Vector2i(320, 180)},
+	]
+	for spec in files:
+		var path: String = str(spec["path"])
+		if not FileAccess.file_exists(path):
+			_fail("missing Block 10 asset %s" % path)
+			return
+		var got: Vector2i = _png_size(path)
+		if got != spec["size"]:
+			_fail("%s should be %s, got %s" % [path, spec["size"], got])
+			return
+	_ok("portrait menu backgrounds and 4 hub cards match 360x640 / 320x180")
+
+	if SpriteFactory.ISO_ANGLE_COUNT != 32 or SpriteFactory.MINIMAP_ANGLE_COUNT != 16:
+		_fail("SpriteFactory should keep 32 iso dirs and 16 minimap dirs")
+		return
+	if RaceController.CAMERA_ZOOM_WIDE < 6.0 or RaceController.CAMERA_ZOOM_VERTICAL < 5.6:
+		_fail("race camera should sit closer to the player car")
+		return
+	_ok("32-dir iso sprites and closer race camera zoom")

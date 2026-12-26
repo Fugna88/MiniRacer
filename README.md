@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Blocks 7–9** di un gioco di corse in stile Mini4WD: **Menu Hub** con Officina, Selezione Auto, Seleziona Pista e Gara, poi corsa osservabile a **4 macchine**. Grafica 2D pixel-art isometrica, sprite 16 direzioni, fondali, prop, mappa città, audio DMG-01 e Auto-Setup.
+Prototipo **Block 10** di un gioco di corse in stile Mini4WD: **Menu Hub** con card illustrate, fondali portrait, Selezione Auto a scorrimento, mappa città a due livelli, poi corsa osservabile a **4 macchine**. Grafica 2D pixel-art isometrica, sprite 32 direzioni in pista, minimappa 16 direzioni, fondali, prop, audio DMG-01 e Auto-Setup.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 
@@ -52,13 +52,15 @@ Da quel momento ogni push su `main` riesporta il gioco e aggiorna la pagina.
 
 All'avvio si apre il **Menu Hub** in italiano:
 
-1. **Officina**: garage con `bg_garage_workshop.png`, Tipo Telaio e 8 categorie di upgrade.
-2. **Selezione Auto**: hobby shop con le 9 vetture HD.
-3. **Seleziona Pista**: mappa città con 4 pin (Garage, Soggiorno, Campo da basket, Scuola).
+1. **Officina**: garage con fondale landscape/portrait, Tipo Telaio e 8 categorie di upgrade.
+2. **Selezione Auto**: hobby shop con le 9 vetture HD; scorri per vederle tutte, anche su smartphone.
+3. **Seleziona Pista**: mappa città con 4 pin (Garage, Soggiorno, Campo da basket, Scuola) e sotto-selettore numerato delle piste del luogo.
 4. **Gara**: avvia subito la corsa con auto e pista correnti.
 5. **Auto-Setup**: benchmark di più setup sulla pista scelta, tabella del migliore e applicazione in un click.
 
-La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara ogni vettura usa lo sprite isometrico 16 direzioni del proprio modello; le foto HD restano nel menu.
+Il Menu Hub usa 4 card illustrate in griglia 2×2. I fondali passano automaticamente da 640×360 (landscape) a 360×640 (portrait).
+
+La gara parte da sola dopo un breve countdown. In pista ci sono **4 macchine**: la tua, configurabile dall'officina, e 3 avversarie con upgrade e telaio casuali. In gara ogni vettura usa lo sprite isometrico 32 direzioni del proprio modello; le foto HD restano nel menu. La camera è più ravvicinata sulla macchina del giocatore.
 
 - Pulsante **Setup / Officina**: apre il pannello comprimibile (PC e mobile)
 - Pulsante **HUD: Orizz.** / **HUD: Vert.**: passa dal layout orizzontale (monitor PC) a quello verticale (telefono in portrait), anche nei menu
@@ -80,12 +82,12 @@ Separazione netta tra simulazione e presentazione, pensata per garage, negozi, o
 ```
 data/                  JSON di pezzi, telai, loadout, catalogo 9 auto e menu piste
 assets/cars/menu/      9 immagini HD usate solo in Scegli Auto (e miniatura in officina)
-assets/cars/ingame_iso/ 9 sheet isometrici 16 dir (768×48) per la pista
+assets/cars/ingame_iso/ 9 sheet isometrici 32 dir (1536×48) per la pista
 assets/cars/minimap/   9 sheet top-down 16 dir per la minimappa
 assets/backgrounds/    4 fondali isometrici 2:1 seamless 512×512, uno per circuito
 assets/backgrounds/props/ 16 prop isometrici fuori pista (garage, soggiorno, basket, scuola)
 assets/audio/          Pacchetto DMG-01: BGM menu/gara/risultati/overworld e SFX
-assets/menu_hub/       Sfondi hub/officina/shop, mappa città e 4 pin
+assets/menu_hub/       Sfondi hub/officina/shop landscape e portrait, card 2×2, mappa città e 4 pin
 tools/auto_setup_runner.gd  Runner headless JSON per benchmark Auto-Setup
 scripts/sim/           Simulazione deterministica (niente SceneTree)
 scripts/data/          Catalogo: assembla Vel/Acc/Grip/Stab/Risk, Tipo Telaio, auto e piste
@@ -180,16 +182,17 @@ La batteria si scarica durante i giri: calano velocità e accelerazione. Setup p
 - Pista logica 3D a 4 corsie proiettata in 2D isometrica
 - Layer separati per suolo, ombra del ponte e impalcato diagonale, per l'occlusione al crossover
 - Dossi con shading/strisce rialzate; parabolica con corsia esterna più alta e sprite leggermente inclinati
-- Sprite isometrici 16 direzioni scelti dall'heading in spazio schermo, filtro nearest
+- Sprite isometrici 32 direzioni scelti dall'heading mondo (yaw uniforme già proiettato), filtro nearest
 - Ombra sul piano corrente; in `SALTO` la macchina si alza e l'ombra resta sotto
 - Inclinazione visiva sulle paraboliche sopraelevate
 - Fondale isometrico 2:1 seamless ancorato al mondo sotto la pista, ripetuto e filtrato nearest
 - 4 prop isometrici per circuito, piazzati in modo deterministico fuori dalla spondina esterna, con ombra a terra
 - HUD: Giro, Settore X/4, Posizione, velocità, tempo, batteria, stabilità, stato (`SALTO`, `ATTERRAGGIO`, `FUORI PISTA`, Sottopasso, Ponte, Dosso, Parabolica)
+- Camera di gara più ravvicinata (~30%) su desktop e smartphone portrait
 - Layout HUD orizzontale o verticale, minimappa top-down con sprite 16 dir e bordo colorato
 - Audio DMG-01 sul layer UI: BGM menu/gara/risultati, motore in loop con pitch dalla velocità, SFX salto/atterraggio/drift/crash, mute e unlock autoplay web al primo tap
 - Pista e sfondo minimappa statici: niente `queue_redraw()` a ogni frame; geometria precalcolata e marker separati
 
 ## Note
 
-Questo è il blocco 7–9: sprite e audio, Menu Hub con mappa città e officina, Auto-Setup in UI e runner headless JSON. La simulazione resta quella del Block 5/6. Storia e netcode restano per i blocchi successivi.
+Questo è il Block 10: polish UI, fondali portrait, card del Menu Hub, scorrimento touch in Selezione Auto, selezione pista a due livelli, sprite isometrici 32 direzioni e camera di gara più ravvicinata. La simulazione resta quella del Block 5/6. Storia e netcode restano per i blocchi successivi.

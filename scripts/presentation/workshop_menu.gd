@@ -255,6 +255,12 @@ func _on_resize() -> void:
 		return
 	_ui_scale = UiChrome.ui_scale(get_viewport())
 	_maybe_autolayout()
+	UiChrome.apply_menu_background(_bg, "bg_garage_workshop", _vertical)
+	_title.add_theme_font_size_override("font_size", int(round(24.0 * _ui_scale)))
+	_subtitle.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
+	_stats.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
+	_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
+	_audio_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var margin: float = 10.0 * _ui_scale
 	_header.position = Vector2(margin, margin)
