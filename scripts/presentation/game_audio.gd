@@ -3,17 +3,18 @@ extends Node
 ## UI/audio layer for DMG-01. Reads race snapshots from the renderer; never touches sim/.
 
 const AUDIO_DIR: String = "res://assets/audio/"
-const BGM_MENU: String = AUDIO_DIR + "menu_garage_dmg.ogg"
-const BGM_RACE: String = AUDIO_DIR + "race_track_dmg.ogg"
-const BGM_RESULTS: String = AUDIO_DIR + "results_victory_dmg.ogg"
-const BGM_OVERWORLD: String = AUDIO_DIR + "overworld_dmg.ogg"
+const BGM_MENU: String = "res://assets/audio/bgm/menu_garage_dmg.ogg"
+const BGM_RACE: String = "res://assets/audio/bgm/race_track_dmg.ogg"
+const BGM_RESULTS: String = "res://assets/audio/bgm/results_victory_dmg.ogg"
+const BGM_OVERWORLD: String = "res://assets/audio/bgm/overworld_dmg.ogg"
+const BGM_BOSS: String = "res://assets/audio/bgm/boss_race_dmg.ogg"
 const SFX_ROLLERS_WAV: String = AUDIO_DIR + "sfx_rollers_loop_dmg.wav"
-const SFX_ROLLERS_OGG: String = AUDIO_DIR + "sfx_rollers_loop_dmg.ogg"
-const SFX_JUMP: String = AUDIO_DIR + "sfx_jump_dmg.ogg"
+const SFX_ROLLERS_OGG: String = "res://assets/audio/sfx/sfx_rollers_loop_dmg.ogg"
+const SFX_JUMP: String = "res://assets/audio/sfx/sfx_jump_dmg.ogg"
 const SFX_LANDING_WAV: String = AUDIO_DIR + "sfx_landing_dmg.wav"
-const SFX_LANDING_OGG: String = AUDIO_DIR + "sfx_landing_dmg.ogg"
-const SFX_DRIFT: String = AUDIO_DIR + "sfx_drift_dmg.ogg"
-const SFX_CRASH: String = AUDIO_DIR + "sfx_crash_dmg.ogg"
+const SFX_LANDING_OGG: String = "res://assets/audio/sfx/sfx_landing_dmg.ogg"
+const SFX_DRIFT: String = "res://assets/audio/sfx/sfx_drift_dmg.ogg"
+const SFX_CRASH: String = "res://assets/audio/sfx/sfx_crash_dmg.ogg"
 
 enum BgmMode { NONE, MENU, RACE, RESULTS, OVERWORLD }
 
@@ -182,11 +183,42 @@ func landing_path() -> String:
 	return _landing_path()
 
 
+func play_ui(key: String) -> void:
+	unlock()
+	var path: String = AssetsManifest.audio_path(key)
+	if path.is_empty():
+		return
+	_play_sfx(path)
+
+
+func play_boss() -> void:
+	_race_active = true
+	_results_latched = false
+	_pending_bgm = BgmMode.RACE
+	_play_bgm_path(AssetsManifest.audio_path("bgm_boss"))
+
+
 func _make_player(player_name: String) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.name = player_name
 	add_child(player)
 	return player
+
+
+func _play_bgm_path(path: String) -> void:
+	if path.is_empty():
+		return
+	if not unlocked or muted:
+		if muted and _bgm.playing:
+			_bgm.stop()
+		return
+	var stream: AudioStream = _load_stream(path, true)
+	if stream == null:
+		return
+	if _bgm.stream == stream and _bgm.playing:
+		return
+	_bgm.stream = stream
+	_bgm.play()
 
 
 func _play_bgm(mode: int) -> void:
@@ -209,6 +241,7 @@ func _play_bgm(mode: int) -> void:
 		_:
 			_bgm.stop()
 			return
+	path = _first_existing([path, AUDIO_DIR + path.get_file()])
 	var stream: AudioStream = _load_stream(path, true)
 	if stream == null:
 		return
@@ -291,17 +324,20 @@ func _rollers_stream_path() -> String:
 	if not _rollers_path.is_empty():
 		return _rollers_path
 	# WAV keeps sample-accurate seamless loops on desktop, mobile and Web.
-	if _resource_exists(SFX_ROLLERS_WAV):
-		_rollers_path = SFX_ROLLERS_WAV
-	else:
-		_rollers_path = SFX_ROLLERS_OGG
+	_rollers_path = _first_existing([
+		SFX_ROLLERS_OGG,
+		AUDIO_DIR + "sfx_rollers_loop_dmg.ogg",
+		SFX_ROLLERS_WAV,
+	])
 	return _rollers_path
 
 
 func _landing_path() -> String:
-	if _resource_exists(SFX_LANDING_WAV):
-		return SFX_LANDING_WAV
-	return SFX_LANDING_OGG
+	return _first_existing([
+		SFX_LANDING_OGG,
+		AUDIO_DIR + "sfx_landing_dmg.ogg",
+		SFX_LANDING_WAV,
+	])
 
 
 func _first_existing(paths: Array[String]) -> String:

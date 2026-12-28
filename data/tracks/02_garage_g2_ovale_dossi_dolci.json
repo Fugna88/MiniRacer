@@ -1,0 +1,79 @@
+{
+  "id": "02_garage_g2_ovale_dossi_dolci",
+  "nome": "Ovale dei Dossi Dolci",
+  "location": "Garage",
+  "gara": 2,
+  "difficolta": "Introduttiva",
+  "livello_difficolta": 2,
+  "caratteristica_premiata": "Stabilità sui dossi",
+  "descrizione": "Ovale largo con tre dossi bassi in sequenza sul rettilineo di partenza e curve ampie da 180°.",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 10.08,
+      "dossi": [
+        {
+          "s_rel": 2.2,
+          "lunghezza": 1.3,
+          "altezza": 0.024
+        },
+        {
+          "s_rel": 4.4,
+          "lunghezza": 1.3,
+          "altezza": 0.024
+        },
+        {
+          "s_rel": 6.6,
+          "lunghezza": 1.3,
+          "altezza": 0.024
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 180,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 10.08,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.04,
+      "angolo_gradi": 180,
+      "bank_gradi": 0,
+      "colore": "blu"
+    }
+  ]
+}

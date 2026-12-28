@@ -1,0 +1,63 @@
+{
+  "id": "07_campo_g1_ovale_lungo",
+  "nome": "Ovale Lungo del Campo",
+  "location": "Campo sportivo",
+  "gara": 1,
+  "difficolta": "Avanzata",
+  "livello_difficolta": 7,
+  "caratteristica_premiata": "Efficienza energetica sui tracciati lunghi",
+  "descrizione": "Ovale di grande scala con rettilinei molto lunghi e curve larghissime: premia chi consuma meno batteria.",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 18.48
+    },
+    {
+      "tipo": "curva",
+      "raggio": 6.72,
+      "angolo_gradi": 180,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 18.48,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 6.72,
+      "angolo_gradi": 180,
+      "bank_gradi": 12,
+      "parabolica": true,
+      "colore": "rosso"
+    }
+  ]
+}

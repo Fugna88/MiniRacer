@@ -7,20 +7,27 @@ signal layout_changed(vertical: bool)
 
 var catalog: Catalog
 var selected_track_id: String = ""
+var selected_location_id: String = "garage"
 var _root: Control
-var _bg: ColorRect
+var _bg: TextureRect
 var _header: PanelContainer
 var _title: Label
 var _subtitle: Label
 var _layout_btn: Button
 var _audio_btn: Button
+var _showcase: Control
+var _location_row: HBoxContainer
+var _location_icon: TextureRect
+var _location_name: Label
+var _arrow_left: Button
+var _arrow_right: Button
+var _preview: TrackPreview
+var _side: PanelContainer
 var _scroll: ScrollContainer
 var _list: VBoxContainer
-var _footer: PanelContainer
-var _detail: Label
-var _note: Label
-var _back: Button
 var _confirm: Button
+var _back: Button
+var _location_buttons: Dictionary = {}
 var _cards: Dictionary = {}
 var _layout_locked: bool = false
 var _vertical: bool = false
@@ -41,11 +48,12 @@ func _ready() -> void:
 func bind_catalog(p_catalog: Catalog, p_selected_id: String = "") -> void:
 	catalog = p_catalog
 	selected_track_id = p_selected_id
-	if selected_track_id.is_empty() and catalog != null:
-		selected_track_id = catalog.default_track_id
-	if catalog != null and not catalog.is_track_playable(selected_track_id):
-		selected_track_id = catalog.default_track_id
-	_rebuild_cards()
+	if catalog != null:
+		if selected_track_id.is_empty() or not catalog.arcade_track_ids().has(selected_track_id):
+			var arcade: Array[String] = catalog.arcade_track_ids()
+			selected_track_id = arcade[0] if not arcade.is_empty() else catalog.default_track_id
+		selected_location_id = str(catalog.get_track_entry(selected_track_id).get("location", "garage"))
+	_rebuild_list()
 	_refresh_selection()
 	_on_resize()
 
@@ -68,182 +76,171 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
 
-	_bg = ColorRect.new()
-	_bg.color = UiChrome.BG
-	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg = UiChrome.make_cover_background(AssetsManifest.path_for("bg_map_tokyo"))
 	_root.add_child(_bg)
 
 	_header = PanelContainer.new()
 	_header.name = "Header"
 	_header.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
 	_root.add_child(_header)
-	var header_box := VBoxContainer.new()
-	_header.add_child(header_box)
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 10)
-	header_box.add_child(header_row)
+	_header.add_child(header_row)
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(titles)
 	_title = Label.new()
 	_title.name = "Title"
-	_title.text = "Scegli Pista"
-	UiChrome.apply_label(_title, 24)
+	_title.text = "Select Track"
+	UiChrome.apply_label(_title, 24, UiChrome.CREAM, true)
 	titles.add_child(_title)
 	_subtitle = Label.new()
-	_subtitle.text = "Selezione Pista  ·  Block 7"
+	_subtitle.name = "TrackSelectSubtitle"
+	_subtitle.text = "Arcade  ·  4 locations  ·  12 tracks"
 	UiChrome.apply_label(_subtitle, 14, UiChrome.ACCENT)
 	titles.add_child(_subtitle)
 	_layout_btn = Button.new()
 	_layout_btn.name = "LayoutToggle"
-	_layout_btn.text = "HUD: Orizz."
-	_layout_btn.custom_minimum_size = Vector2(132, 44)
-	_layout_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_layout_btn.text = "HUD: Landscape"
 	UiChrome.apply_button(_layout_btn, 15)
 	_layout_btn.pressed.connect(_toggle_layout)
 	header_row.add_child(_layout_btn)
-
 	_audio_btn = Button.new()
 	_audio_btn.name = "AudioToggle"
-	_audio_btn.custom_minimum_size = Vector2(120, 44)
 	UiChrome.apply_button(_audio_btn, 15)
 	_audio_btn.pressed.connect(_toggle_audio)
 	header_row.add_child(_audio_btn)
 	UiChrome.sync_audio_button(_audio_btn)
-	var audio: Node = UiChrome.audio_node()
-	if audio != null and audio.has_signal("mute_changed"):
-		audio.mute_changed.connect(_on_mute_changed)
 
+	_showcase = Control.new()
+	_showcase.name = "LocationShowcase"
+	_root.add_child(_showcase)
+	_location_row = HBoxContainer.new()
+	_location_row.name = "LocationTabs"
+	_location_row.add_theme_constant_override("separation", 8)
+	_showcase.add_child(_location_row)
+	_arrow_left = Button.new()
+	_arrow_left.name = "LocationPrev"
+	_arrow_left.text = "<"
+	_arrow_left.custom_minimum_size = Vector2(48, 48)
+	UiChrome.apply_button(_arrow_left, 18)
+	_arrow_left.pressed.connect(func() -> void: _cycle_location(-1))
+	_location_row.add_child(_arrow_left)
+	_location_icon = TextureRect.new()
+	_location_icon.name = "LocationIcon"
+	_location_icon.custom_minimum_size = Vector2(32, 32)
+	_location_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_location_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_location_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_location_row.add_child(_location_icon)
+	_location_name = Label.new()
+	_location_name.name = "LocationName"
+	_location_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiChrome.apply_label(_location_name, 18, UiChrome.CREAM, true)
+	_location_row.add_child(_location_name)
+	_arrow_right = Button.new()
+	_arrow_right.name = "LocationNext"
+	_arrow_right.text = ">"
+	_arrow_right.custom_minimum_size = Vector2(48, 48)
+	UiChrome.apply_button(_arrow_right, 18)
+	_arrow_right.pressed.connect(func() -> void: _cycle_location(1))
+	_location_row.add_child(_arrow_right)
+
+	for location in Catalog.ARCADE_LOCATIONS:
+		var button := Button.new()
+		var location_id: String = str(location.get("id", ""))
+		button.name = "LocationTab_%s" % location_id
+		button.text = str(location.get("label", location_id))
+		button.custom_minimum_size = Vector2(88, 44)
+		UiChrome.apply_button(button, 13)
+		var captured: String = location_id
+		button.pressed.connect(func() -> void: _select_location(captured))
+		_showcase.add_child(button)
+		_location_buttons[location_id] = button
+
+	_preview = TrackPreview.new()
+	_preview.name = "TrackPreview"
+	_showcase.add_child(_preview)
+
+	_side = PanelContainer.new()
+	_side.name = "TrackListPanel"
+	_side.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
+	_root.add_child(_side)
+	var side_box := VBoxContainer.new()
+	side_box.add_theme_constant_override("separation", 8)
+	_side.add_child(side_box)
 	_scroll = ScrollContainer.new()
+	_scroll.name = "TrackScroll"
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_root.add_child(_scroll)
+	side_box.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.name = "TrackList"
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 12)
+	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
-	_note = Label.new()
-	_note.name = "TrackMenuNote"
-	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UiChrome.apply_label(_note, 13, UiChrome.MUTED)
-	_list.add_child(_note)
-
-	_footer = PanelContainer.new()
-	_footer.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
-	_root.add_child(_footer)
-	var footer_box := VBoxContainer.new()
-	footer_box.add_theme_constant_override("separation", 8)
-	_footer.add_child(footer_box)
-	_detail = Label.new()
-	_detail.name = "TrackDetail"
-	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UiChrome.apply_label(_detail, 14)
-	footer_box.add_child(_detail)
-	var actions := BoxContainer.new()
-	actions.name = "TrackActions"
-	actions.add_theme_constant_override("separation", 10)
-	footer_box.add_child(actions)
-	_back = Button.new()
-	_back.name = "BackToCars"
-	_back.text = "Scegli Auto"
-	_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_back.custom_minimum_size = Vector2(160, 48)
-	UiChrome.apply_button(_back, 16)
-	_back.pressed.connect(func() -> void: back_pressed.emit())
-	actions.add_child(_back)
 	_confirm = Button.new()
 	_confirm.name = "ConfirmTrack"
-	_confirm.text = "Officina / Gara"
-	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_confirm.text = "CONFIRM TRACK"
 	_confirm.custom_minimum_size = Vector2(180, 48)
 	UiChrome.apply_button(_confirm, 16, true)
 	_confirm.pressed.connect(_on_confirm)
-	actions.add_child(_confirm)
+	side_box.add_child(_confirm)
+	_back = Button.new()
+	_back.name = "BackToHub"
+	_back.text = "BACK"
+	UiChrome.apply_button(_back, 16)
+	_back.pressed.connect(func() -> void: back_pressed.emit())
+	side_box.add_child(_back)
 
 
-func _rebuild_cards() -> void:
+func _rebuild_list() -> void:
 	if _list == null or catalog == null:
 		return
 	for child in _list.get_children():
-		if child == _note:
-			continue
 		child.queue_free()
 	_cards.clear()
-	for entry in catalog.track_menu:
-		var track_id: String = str(entry.get("id", ""))
-		var card := _make_card(entry)
+	for track_id in catalog.arcade_tracks_for_location(selected_location_id):
+		var card := _make_card(track_id)
 		_list.add_child(card)
 		_cards[track_id] = card
-	if _note != null:
-		_note.text = catalog.track_menu_note
-		_note.visible = not catalog.track_menu_note.is_empty()
-		_list.move_child(_note, _list.get_child_count() - 1)
 
 
-func _make_card(entry: Dictionary) -> PanelContainer:
-	var track_id: String = str(entry.get("id", ""))
-	var playable: bool = bool(entry.get("giocabile", false))
+func _make_card(track_id: String) -> PanelContainer:
+	var entry: Dictionary = catalog.get_track_entry(track_id)
 	var card := PanelContainer.new()
 	card.name = "TrackCard_%s" % track_id
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	card.add_theme_stylebox_override("panel", UiChrome.panel_style(track_id == selected_track_id, not playable))
+	card.add_theme_stylebox_override("panel", UiChrome.panel_style(track_id == selected_track_id))
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 4)
 	card.add_child(box)
-
-	var top := HBoxContainer.new()
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_theme_constant_override("separation", 8)
-	box.add_child(top)
 	var name_label := Label.new()
 	name_label.name = "TrackName"
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_label.text = str(entry.get("nome", track_id))
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.text = catalog.track_display_name(track_id)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UiChrome.apply_label(name_label, 18, UiChrome.CREAM if playable else UiChrome.LOCKED)
-	top.add_child(name_label)
+	UiChrome.apply_label(name_label, 16, UiChrome.CREAM, true)
+	box.add_child(name_label)
 	var badge := Label.new()
 	badge.name = "TrackBadge"
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.text = str(entry.get("badge", "Giocabile" if playable else "In arrivo (Tile Modulari)"))
-	UiChrome.apply_label(badge, 13, UiChrome.ACCENT if playable else UiChrome.MUTED)
-	top.add_child(badge)
-
-	var desc := Label.new()
-	desc.name = "TrackDesc"
-	desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	desc.text = str(entry.get("descrizione", ""))
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UiChrome.apply_label(desc, 13, UiChrome.CREAM if playable else UiChrome.MUTED)
-	box.add_child(desc)
-
-	var specs: Variant = entry.get("specs", [])
-	if typeof(specs) == TYPE_ARRAY and not (specs as Array).is_empty():
-		var spec_label := Label.new()
-		spec_label.name = "TrackSpecs"
-		var bits: PackedStringArray = PackedStringArray()
-		for spec in specs:
-			bits.append(str(spec))
-		spec_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		spec_label.text = "  ·  ".join(bits)
-		spec_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		UiChrome.apply_label(spec_label, 13, UiChrome.ACCENT if playable else UiChrome.LOCKED)
-		box.add_child(spec_label)
-
-	if playable:
-		card.gui_input.connect(func(event: InputEvent) -> void: _on_card_input(track_id, event))
-	else:
-		card.modulate = Color(0.78, 0.78, 0.78, 1.0)
+	badge.text = str(entry.get("badge", ""))
+	UiChrome.apply_label(badge, 13, UiChrome.ACCENT)
+	box.add_child(badge)
+	var reward := Label.new()
+	reward.name = "TrackReward"
+	reward.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reward.text = str(entry.get("reward", entry.get("descrizione", "")))
+	reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UiChrome.apply_label(reward, 13, UiChrome.MUTED)
+	box.add_child(reward)
+	card.gui_input.connect(func(event: InputEvent) -> void: _on_card_input(track_id, event))
 	return card
 
 
 func _on_card_input(track_id: String, event: InputEvent) -> void:
-	# Godot 4 Web emulates mouse from touch. Handle mouse only so tap tracking
-	# stays in one global viewport coordinate space.
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
@@ -258,14 +255,6 @@ func _on_card_input(track_id: String, event: InputEvent) -> void:
 			_track_press(motion.global_position)
 
 
-func _tap_slop_px() -> float:
-	return maxf(28.0, 28.0 * _ui_scale)
-
-
-func _scroll_slop_px() -> float:
-	return maxf(18.0, 18.0 * _ui_scale)
-
-
 func _begin_press(track_id: String, global_pos: Vector2) -> void:
 	_press_track_id = track_id
 	_press_global = global_pos
@@ -276,47 +265,79 @@ func _begin_press(track_id: String, global_pos: Vector2) -> void:
 func _track_press(global_pos: Vector2) -> void:
 	if _press_track_id.is_empty():
 		return
-	if _press_global.distance_to(global_pos) > _tap_slop_px():
+	if _press_global.distance_to(global_pos) > maxf(28.0, 28.0 * _ui_scale):
 		_press_dragged = true
-	if _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > _scroll_slop_px():
+	if _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > maxf(18.0, 18.0 * _ui_scale):
 		_press_dragged = true
 
 
 func _end_press(track_id: String, global_pos: Vector2) -> void:
 	_track_press(global_pos)
-	var scrolled: bool = _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > _scroll_slop_px()
+	var scrolled: bool = _scroll != null and absf(float(_scroll.scroll_vertical) - _press_scroll_y) > 18.0
 	if _press_track_id == track_id and not _press_dragged and not scrolled:
 		_select_track(track_id)
 	_press_track_id = ""
 	_press_dragged = false
 
 
+func _select_location(location_id: String) -> void:
+	selected_location_id = location_id
+	var ids: Array[String] = catalog.arcade_tracks_for_location(location_id) if catalog != null else []
+	if not ids.has(selected_track_id) and not ids.is_empty():
+		selected_track_id = ids[0]
+	UiChrome.play_ui("sfx_ui_arrow")
+	_rebuild_list()
+	_refresh_selection()
+	_on_resize()
+
+
+func _cycle_location(step: int) -> void:
+	var ids: Array[String] = []
+	for location in Catalog.ARCADE_LOCATIONS:
+		ids.append(str(location.get("id", "")))
+	if ids.is_empty():
+		return
+	var idx: int = ids.find(selected_location_id)
+	if idx < 0:
+		idx = 0
+	idx = (idx + step + ids.size()) % ids.size()
+	_select_location(ids[idx])
+
+
 func _select_track(track_id: String) -> void:
 	if catalog == null or not catalog.is_track_playable(track_id):
 		return
 	selected_track_id = track_id
+	selected_location_id = str(catalog.get_track_entry(track_id).get("location", selected_location_id))
+	UiChrome.play_ui("sfx_ui_arrow")
 	_refresh_selection()
 
 
 func _refresh_selection() -> void:
 	for track_id in _cards.keys():
 		var card: PanelContainer = _cards[track_id]
-		var playable: bool = catalog != null and catalog.is_track_playable(str(track_id))
 		if card != null:
-			card.add_theme_stylebox_override(
-				"panel",
-				UiChrome.panel_style(str(track_id) == selected_track_id, not playable)
-			)
-	if catalog == null or _detail == null:
-		return
-	var entry: Dictionary = catalog.get_track_entry(selected_track_id)
-	_detail.text = "%s  ·  %s" % [str(entry.get("nome", selected_track_id)), str(entry.get("badge", ""))]
-	_confirm.disabled = not catalog.is_track_playable(selected_track_id)
+			card.add_theme_stylebox_override("panel", UiChrome.panel_style(str(track_id) == selected_track_id))
+	for location_id in _location_buttons.keys():
+		var button: Button = _location_buttons[location_id]
+		if button != null:
+			UiChrome.apply_button(button, 13, str(location_id) == selected_location_id)
+	var location: Dictionary = {}
+	for item in Catalog.ARCADE_LOCATIONS:
+		if str(item.get("id", "")) == selected_location_id:
+			location = item
+			break
+	_location_name.text = str(location.get("label", selected_location_id))
+	_location_icon.texture = AssetsManifest.texture(str(location.get("icon", "icon_home")))
+	if catalog != null and not selected_track_id.is_empty():
+		_preview.setup(catalog.build_track(selected_track_id))
+	_confirm.disabled = catalog == null or not catalog.is_track_playable(selected_track_id)
 
 
 func _on_confirm() -> void:
 	if catalog == null or not catalog.is_track_playable(selected_track_id):
 		return
+	UiChrome.play_ui("sfx_ui_prompt")
 	track_confirmed.emit(selected_track_id)
 
 
@@ -329,13 +350,9 @@ func _toggle_audio() -> void:
 	UiChrome.sync_audio_button(_audio_btn)
 
 
-func _on_mute_changed(_muted: bool) -> void:
-	UiChrome.sync_audio_button(_audio_btn)
-
-
 func _refresh_layout_button() -> void:
 	if _layout_btn != null:
-		_layout_btn.text = "HUD: Vert." if _vertical else "HUD: Orizz."
+		_layout_btn.text = "HUD: Portrait" if _vertical else "HUD: Landscape"
 
 
 func _maybe_autolayout() -> void:
@@ -350,56 +367,42 @@ func _on_resize() -> void:
 		return
 	_ui_scale = UiChrome.ui_scale(get_viewport())
 	_maybe_autolayout()
+	UiChrome.apply_menu_background(_bg, "map_tokyo", _vertical)
 	var size: Vector2 = get_viewport().get_visible_rect().size
-	var margin: float = 10.0 * _ui_scale
-	_title.add_theme_font_size_override("font_size", int(round(24.0 * _ui_scale)))
-	_subtitle.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
-	_detail.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
-	if _note != null:
-		_note.add_theme_font_size_override("font_size", int(round(13.0 * _ui_scale)))
-	_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
-	_back.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))
-	_confirm.add_theme_font_size_override("font_size", int(round(16.0 * _ui_scale)))
-	_layout_btn.custom_minimum_size = Vector2(132.0 * _ui_scale, 44.0 * _ui_scale)
-	if _audio_btn != null:
-		_audio_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
-		_audio_btn.custom_minimum_size = Vector2(120.0 * _ui_scale, 44.0 * _ui_scale)
-		UiChrome.sync_audio_button(_audio_btn)
-	_back.custom_minimum_size = Vector2(140.0 * _ui_scale, 48.0 * _ui_scale)
-	_confirm.custom_minimum_size = Vector2(180.0 * _ui_scale, 48.0 * _ui_scale)
-	var actions: BoxContainer = _footer.find_child("TrackActions", true, false) as BoxContainer
-	if actions != null:
-		actions.vertical = _vertical
-
-	_header.position = Vector2(margin, margin)
-	_header.size = Vector2(size.x - margin * 2.0, 0.0)
+	var pad: Vector4 = UiChrome.padded_margin(get_viewport(), _ui_scale)
+	_header.position = Vector2(pad.x, pad.y)
+	_header.size = Vector2(size.x - pad.x - pad.z, 0.0)
 	_header.reset_size()
+	var top: float = _header.position.y + _header.size.y + 8.0 * _ui_scale
+	var body_h: float = maxf(size.y - top - pad.w, 180.0)
+	if _vertical:
+		var showcase_h: float = body_h * 0.52
+		_showcase.position = Vector2(pad.x, top)
+		_showcase.size = Vector2(size.x - pad.x - pad.z, showcase_h)
+		_side.position = Vector2(pad.x, top + showcase_h + 8.0 * _ui_scale)
+		_side.size = Vector2(size.x - pad.x - pad.z, maxf(size.y - _side.position.y - pad.w, 160.0))
+	else:
+		var showcase_w: float = (size.x - pad.x - pad.z) * 0.75
+		_showcase.position = Vector2(pad.x, top)
+		_showcase.size = Vector2(showcase_w, body_h)
+		_side.position = Vector2(pad.x + showcase_w + 8.0 * _ui_scale, top)
+		_side.size = Vector2(size.x - pad.z - _side.position.x, body_h)
 
-	var footer_h: float = (168.0 if _vertical else 104.0) * _ui_scale
-	_footer.custom_minimum_size = Vector2(size.x - margin * 2.0, footer_h)
-	_footer.size = Vector2(size.x - margin * 2.0, footer_h)
-	_footer.position = Vector2(margin, size.y - footer_h - margin)
-	_footer.reset_size()
-
-	_scroll.position = Vector2(margin, _header.position.y + _header.size.y + margin)
-	_scroll.size = Vector2(
-		size.x - margin * 2.0,
-		maxf(_footer.position.y - _scroll.position.y - margin, 80.0)
-	)
-	_list.custom_minimum_size = Vector2(_scroll.size.x - 8.0, 0.0)
-	for card in _cards.values():
-		if card == null:
+	_location_row.position = Vector2(0, 0)
+	_location_row.size = Vector2(_showcase.size.x, 48.0 * _ui_scale)
+	var tab_y: float = 52.0 * _ui_scale
+	var tab_w: float = (_showcase.size.x - 18.0) / 4.0
+	var i: int = 0
+	for location in Catalog.ARCADE_LOCATIONS:
+		var button: Button = _location_buttons.get(str(location.get("id", ""))) as Button
+		if button == null:
 			continue
-		(card as Control).custom_minimum_size = Vector2(_scroll.size.x - 12.0, 92.0 * _ui_scale)
-		var name_label: Label = (card as Node).find_child("TrackName", true, false) as Label
-		var badge: Label = (card as Node).find_child("TrackBadge", true, false) as Label
-		var desc: Label = (card as Node).find_child("TrackDesc", true, false) as Label
-		var specs: Label = (card as Node).find_child("TrackSpecs", true, false) as Label
-		if name_label != null:
-			name_label.add_theme_font_size_override("font_size", int(round(18.0 * _ui_scale)))
-		if badge != null:
-			badge.add_theme_font_size_override("font_size", int(round(13.0 * _ui_scale)))
-		if desc != null:
-			desc.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
-		if specs != null:
-			specs.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
+		button.position = Vector2(float(i) * (tab_w + 6.0), tab_y)
+		button.size = Vector2(tab_w, 40.0 * _ui_scale)
+		i += 1
+	_preview.position = Vector2(0, tab_y + 48.0 * _ui_scale)
+	_preview.size = Vector2(_showcase.size.x, maxf(_showcase.size.y - _preview.position.y, 80.0))
+	_preview.queue_redraw()
+	for card in _cards.values():
+		if card != null:
+			(card as Control).custom_minimum_size = Vector2(_side.size.x - 28.0, 84.0 * _ui_scale)

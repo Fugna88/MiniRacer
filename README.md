@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 11** di un gioco di corse in stile Mini4WD: splash iniziale, scelta modalità, **Arcade Hub** a 3 bande, Officina di conferma, mappa città, poi corsa osservabile a **4 macchine**. Grafica 2D pixel-art isometrica, sprite 32 direzioni in pista, minimappa 16 direzioni, fondali, prop, audio rulli/atterraggio DMG-01 e Auto-Setup.
+Prototipo **Block 12** di un gioco di corse in stile Mini4WD: splash iniziale, scelta modalità, **Arcade Hub**, Select Car, Workshop interattivo, 12 piste arcade, poi corsa osservabile a **4 macchine**. UI in inglese, Pixelify Sans, layout PC 16:9 e mobile 9:16, manifest asset centralizzato. Grafica 2D pixel-art isometrica, sprite 32 direzioni in pista, minimappa 16 direzioni, fondali, prop, audio rulli/atterraggio DMG-01 e Auto-Setup.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 

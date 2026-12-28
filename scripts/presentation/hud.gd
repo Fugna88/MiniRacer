@@ -88,7 +88,7 @@ func bind_car(car: Dictionary, image_path: String) -> void:
 			_title.text = "MiniRacer  ·  %s" % car_name
 	if _car_badge != null:
 		var categoria: String = str(car.get("categoria", "")).strip_edges()
-		_car_badge.text = categoria if not categoria.is_empty() else "Officina / Gara"
+		_car_badge.text = categoria if not categoria.is_empty() else "Workshop / Race"
 		_car_badge.visible = true
 	if _car_thumb != null:
 		_car_thumb.texture = UiChrome.load_menu_texture(image_path)
@@ -135,11 +135,11 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 	var sector_shown: int = clampi(int(car.get("sector", 1)), 1, sectors_total)
 	var race_pos: int = int(car.get("race_pos", 1))
 	var field: int = maxi(cars.size(), 1)
-	_set_label(_lap, "Giro %d/%d" % [lap_shown, laps_total], "_last_lap_text")
-	_set_label(_sector, "Settore %d/%d" % [sector_shown, sectors_total], "_last_sector_text")
-	_set_label(_pos, "Pos: %d° / %d" % [race_pos, field], "_last_pos_text")
-	_set_label(_speed, "Velocità %.1f" % float(car.get("speed", 0.0)), "_last_speed_text")
-	_set_label(_time, "Tempo %.2fs" % float(snap.get("time", 0.0)), "_last_time_text")
+	_set_label(_lap, "Lap %d/%d" % [lap_shown, laps_total], "_last_lap_text")
+	_set_label(_sector, "Sector %d/%d" % [sector_shown, sectors_total], "_last_sector_text")
+	_set_label(_pos, "Pos: %d / %d" % [race_pos, field], "_last_pos_text")
+	_set_label(_speed, "Speed %.1f" % float(car.get("speed", 0.0)), "_last_speed_text")
+	_set_label(_time, "Time %.2fs" % float(snap.get("time", 0.0)), "_last_time_text")
 	var battery: float = float(car.get("battery", 1.0)) * 100.0
 	var stability: float = float(car.get("stability", 1.0)) * 100.0
 	if absf(battery - _last_battery) >= 0.2:
@@ -148,40 +148,40 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 	if absf(stability - _last_stability) >= 0.2:
 		_stability.value = stability
 		_last_stability = stability
-	var status_text := "IN GARA"
+	var status_text := "RACING"
 	var status_color := Color(0.85, 0.95, 0.9)
 	if countdown > 0.0:
-		status_text = "VIA TRA %d" % int(ceil(countdown))
+		status_text = "START IN %d" % int(ceil(countdown))
 		status_color = Color(1.0, 0.92, 0.35)
 	elif bool(car.get("course_out", false)):
-		status_text = "FUORI PISTA  %.1fs" % maxf(float(car.get("course_out_timer", 0.0)), 0.0)
+		status_text = "COURSE OUT  %.1fs" % maxf(float(car.get("course_out_timer", 0.0)), 0.0)
 		status_color = Color(1.0, 0.35, 0.28)
 	elif bool(car.get("finished", false)):
-		status_text = "ARRIVO  %.2fs" % float(car.get("finish_time", 0.0))
+		status_text = "FINISH  %.2fs" % float(car.get("finish_time", 0.0))
 		status_color = Color(0.55, 1.0, 0.55)
 	elif bool(car.get("airborne", false)):
-		status_text = "SALTO"
+		status_text = "JUMP"
 		status_color = Color(0.55, 0.85, 1.0)
 	elif bool(car.get("landing", false)):
-		status_text = "ATTERRAGGIO"
+		status_text = "LANDING"
 		status_color = Color(1.0, 0.82, 0.35)
 	elif bool(car.get("on_underpass", false)):
-		status_text = "SOTTOPASSO"
+		status_text = "UNDERPASS"
 		status_color = Color(0.75, 0.85, 1.0)
 	elif bool(car.get("on_lane_changer", false)):
-		status_text = "CAMBIO CORSIA"
+		status_text = "LANE CHANGER"
 		status_color = Color(0.75, 0.9, 1.0)
 	elif bool(car.get("on_bridge", false)):
-		status_text = "PONTE"
+		status_text = "BRIDGE"
 		status_color = Color(0.95, 0.9, 0.55)
 	elif bool(car.get("on_bump", false)):
-		status_text = "DOSSO"
+		status_text = "BUMP"
 		status_color = Color(0.95, 0.82, 0.35)
 	elif bool(car.get("on_banked", false)):
-		status_text = "PARABOLICA"
+		status_text = "BANKED"
 		status_color = Color(1.0, 0.55, 0.45)
 	elif float(car.get("stability", 1.0)) < 0.45:
-		status_text = "INSTABILE"
+		status_text = "UNSTABLE"
 		status_color = Color(1.0, 0.7, 0.25)
 	if status_text != _last_status_text:
 		_status.text = status_text
@@ -228,10 +228,11 @@ func _build() -> void:
 	_title.text = "MiniRacer  ·  Block 7"
 	_title.add_theme_font_size_override("font_size", 20)
 	_title.add_theme_color_override("font_color", UiChrome.CREAM)
+	_title.add_theme_font_override("font", AssetsManifest.font_bold())
 	title_col.add_child(_title)
 	_car_badge = Label.new()
 	_car_badge.name = "CarBadge"
-	_car_badge.text = "Officina / Gara"
+	_car_badge.text = "Workshop / Race"
 	_car_badge.add_theme_font_size_override("font_size", 12)
 	_car_badge.add_theme_color_override("font_color", UiChrome.ACCENT)
 	title_col.add_child(_car_badge)
@@ -250,12 +251,12 @@ func _build() -> void:
 	_metrics_row.add_theme_constant_override("h_separation", 12)
 	_metrics_row.add_theme_constant_override("v_separation", 4)
 	top_box.add_child(_metrics_row)
-	_lap = _make_label("Giro 1/3")
-	_sector = _make_label("Settore 1/4")
-	_pos = _make_label("Pos: 1° / 4")
-	_speed = _make_label("Velocità 0.0")
-	_time = _make_label("Tempo 0.00s")
-	_status = _make_label("IN GARA")
+	_lap = _make_label("Lap 1/3")
+	_sector = _make_label("Sector 1/4")
+	_pos = _make_label("Pos: 1 / 4")
+	_speed = _make_label("Speed 0.0")
+	_time = _make_label("Time 0.00s")
+	_status = _make_label("RACING")
 	_metrics_row.add_child(_lap)
 	_metrics_row.add_child(_sector)
 	_metrics_row.add_child(_pos)
@@ -265,8 +266,8 @@ func _build() -> void:
 
 	_battery = _make_bar(Color(0.25, 0.75, 0.38))
 	_stability = _make_bar(Color(0.35, 0.62, 0.95))
-	top_box.add_child(_labeled_bar("Batteria", _battery))
-	top_box.add_child(_labeled_bar("Stabilità", _stability))
+	top_box.add_child(_labeled_bar("Battery", _battery))
+	top_box.add_child(_labeled_bar("Stability", _stability))
 
 	_stats = Label.new()
 	_stats.add_theme_font_size_override("font_size", 13)
@@ -289,12 +290,12 @@ func _build() -> void:
 	var shop: VBoxContainer = _shop_box
 
 	_shop_title = Label.new()
-	_shop_title.text = "Officina / Gara"
+	_shop_title.text = "Workshop / Race"
 	_shop_title.add_theme_font_size_override("font_size", 18)
 	shop.add_child(_shop_title)
 
 	_hint = Label.new()
-	_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema. Ogni cambio riavvia la gara di prova."
+	_hint.text = "Choose Chassis Type and Stock / V1 / V2 / V3 / Extreme. Each change restarts the test race."
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.add_theme_font_size_override("font_size", 12)
@@ -332,14 +333,14 @@ func _build() -> void:
 	var buttons: GridContainer = _buttons
 
 	_toggle = Button.new()
-	_toggle.text = "Setup / Officina"
+	_toggle.text = "Setup / Workshop"
 	_toggle.custom_minimum_size = Vector2(180, 44)
 	_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_toggle.pressed.connect(_toggle_officina)
 	buttons.add_child(_toggle)
 
 	_restart = Button.new()
-	_restart.text = "Riavvia"
+	_restart.text = "Restart"
 	_restart.custom_minimum_size = Vector2(120, 44)
 	_restart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_restart.pressed.connect(func() -> void: restart_pressed.emit())
@@ -347,7 +348,7 @@ func _build() -> void:
 
 	_layout_btn = Button.new()
 	_layout_btn.name = "LayoutToggle"
-	_layout_btn.text = "HUD: Orizz."
+	_layout_btn.text = "HUD: Landscape"
 	_layout_btn.custom_minimum_size = Vector2(132, 44)
 	_layout_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_layout_btn.pressed.connect(_toggle_layout)
@@ -355,7 +356,7 @@ func _build() -> void:
 
 	_menu_btn = Button.new()
 	_menu_btn.name = "MenuButton"
-	_menu_btn.text = "Cambia Auto/Pista"
+	_menu_btn.text = "Change Car/Track"
 	_menu_btn.custom_minimum_size = Vector2(168, 44)
 	_menu_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_menu_btn.pressed.connect(func() -> void: menu_pressed.emit())
@@ -378,7 +379,8 @@ func _rebuild_options() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		var label := Label.new()
-		label.text = str(category.get("nome", cat_id))
+		label.text = _catalog.category_display_name(cat_id)
+		label.add_theme_font_override("font", AssetsManifest.font_regular())
 		label.custom_minimum_size = Vector2(132.0 * _ui_scale, 0)
 		label.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
 		row.add_child(label)
@@ -430,7 +432,7 @@ func _add_layout_selector() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_layout_label = Label.new()
-	_layout_label.text = "Tipo Telaio"
+	_layout_label.text = "Chassis Type"
 	_layout_label.custom_minimum_size = Vector2(132.0 * _ui_scale, 0)
 	_layout_label.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
 	row.add_child(_layout_label)
@@ -446,7 +448,7 @@ func _add_layout_selector() -> void:
 	var selected_idx: int = 0
 	var idx: int = 0
 	for layout in _catalog.layouts:
-		_layout_option.add_item(str(layout.get("nome", layout.get("id", ""))))
+		_layout_option.add_item(_catalog.layout_display_name(str(layout.get("id", ""))))
 		_layout_option.set_item_metadata(idx, str(layout.get("id", "")))
 		if str(layout.get("id", "")) == selected_id:
 			selected_idx = idx
@@ -470,15 +472,15 @@ func _refresh_stats() -> void:
 	if _catalog == null or _stats == null:
 		return
 	var setup: CarSetup = _catalog.assemble_setup(_loadout)
-	_stats.text = "%s   Vel %.0f   Acc %.0f   Grip %.0f   Stab %.0f   Risk %+.0f%%   Totale %d CR" % [
-		setup.layout_name, setup.vel, setup.acc, setup.grip, setup.stab, setup.risk, setup.cost_cr
+	_stats.text = "%s   Spd %.0f   Acc %.0f   Grip %.0f   Stab %.0f   Risk %+.0f%%   Total %d CR" % [
+		_catalog.layout_display_name(setup.layout_id), setup.vel, setup.acc, setup.grip, setup.stab, setup.risk, setup.cost_cr
 	]
 
 
 func _toggle_officina() -> void:
 	_open = not _open
 	_officina.visible = _open
-	_toggle.text = "Chiudi Officina" if _open else "Setup / Officina"
+	_toggle.text = "Close Workshop" if _open else "Setup / Workshop"
 	_on_resize()
 	call_deferred("_on_resize")
 
@@ -490,7 +492,7 @@ func _toggle_layout() -> void:
 func _refresh_layout_button() -> void:
 	if _layout_btn == null:
 		return
-	_layout_btn.text = "HUD: Vert." if _layout == LayoutMode.VERTICAL else "HUD: Orizz."
+	_layout_btn.text = "HUD: Portrait" if _layout == LayoutMode.VERTICAL else "HUD: Landscape"
 
 
 func _toggle_audio() -> void:
@@ -511,6 +513,7 @@ func _make_label(text: String) -> Label:
 	label.text = text
 	label.add_theme_font_size_override("font_size", 16)
 	label.add_theme_color_override("font_color", UiChrome.CREAM)
+	label.add_theme_font_override("font", AssetsManifest.font_regular())
 	return label
 
 
@@ -533,9 +536,9 @@ func _labeled_bar(caption: String, bar: ProgressBar) -> HBoxContainer:
 	row.add_child(label)
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(bar)
-	if caption == "Batteria":
+	if caption == "Battery":
 		_battery_caption = label
-	elif caption == "Stabilità":
+	elif caption == "Stability":
 		_stability_caption = label
 	return row
 
@@ -595,9 +598,9 @@ func _apply_ui_scale() -> void:
 		_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_hint.add_theme_font_size_override("font_size", int(round(12.0 * s)))
 		if _is_compact() or _layout == LayoutMode.VERTICAL:
-			_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema.\nOgni cambio riavvia la gara di prova."
+			_hint.text = "Choose Chassis Type and Stock / V1 / V2 / V3 / Extreme.\nEach change restarts the test race."
 		else:
-			_hint.text = "Scegli Tipo Telaio e Stock / V1 / V2 / V3 / Estrema.\nOgni cambio riavvia la gara di prova."
+			_hint.text = "Choose Chassis Type and Stock / V1 / V2 / V3 / Extreme.\nEach change restarts the test race."
 	if _stats != null:
 		_stats.add_theme_font_size_override("font_size", int(round(13.0 * s)))
 	for label in [_lap, _sector, _pos, _speed, _time, _status, _battery_caption, _stability_caption]:
@@ -614,13 +617,17 @@ func _apply_ui_scale() -> void:
 		_stability.custom_minimum_size = Vector2(160.0 * s, 14.0 * s)
 	if _toggle != null:
 		_toggle.add_theme_font_size_override("font_size", int(round(16.0 * s)))
+		_toggle.add_theme_font_override("font", AssetsManifest.font_bold())
 	if _restart != null:
 		_restart.add_theme_font_size_override("font_size", int(round(16.0 * s)))
+		_restart.add_theme_font_override("font", AssetsManifest.font_bold())
 	if _layout_btn != null:
 		_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
+		_layout_btn.add_theme_font_override("font", AssetsManifest.font_bold())
 	if _menu_btn != null:
 		_menu_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
-		_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Cambia Auto/Pista"
+		_menu_btn.add_theme_font_override("font", AssetsManifest.font_bold())
+		_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Change Car/Track"
 	if _audio_btn != null:
 		_audio_btn.add_theme_font_size_override("font_size", int(round(14.0 * s)))
 		_audio_btn.custom_minimum_size = Vector2(120.0 * s, 36.0 * s)

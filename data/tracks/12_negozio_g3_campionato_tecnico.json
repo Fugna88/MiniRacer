@@ -1,0 +1,124 @@
+{
+  "id": "12_negozio_g3_campionato_tecnico",
+  "nome": "Campionato Tecnico",
+  "location": "Negozio di modellismo",
+  "gara": 3,
+  "difficolta": "Pro",
+  "livello_difficolta": 12,
+  "caratteristica_premiata": "Assetto completo: curve strette, chicane e dossi",
+  "descrizione": "Tracciato finale: due chicane molto strette, due tornanti R1, uno sopraelevato, e tre dossi alti in sequenza.",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "dossi": [
+        {
+          "s_rel": 1.8,
+          "lunghezza": 0.85,
+          "altezza": 0.042
+        },
+        {
+          "s_rel": 3.0,
+          "lunghezza": 0.85,
+          "altezza": 0.042
+        },
+        {
+          "s_rel": 4.2,
+          "lunghezza": 0.85,
+          "altezza": 0.042
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.26
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": -45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.68
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 180,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.26
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": -45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 1.68
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 180,
+      "bank_gradi": 18,
+      "parabolica": true,
+      "colore": "rosso"
+    }
+  ]
+}

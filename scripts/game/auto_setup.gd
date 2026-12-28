@@ -117,18 +117,18 @@ static func run_benchmark(catalog: Catalog, track_id: String, iterations: int, s
 static func summary_text(report: Dictionary) -> String:
 	var best: Dictionary = report.get("optimal_setup", {})
 	if best.is_empty():
-		return "Nessun setup valutato."
+		return "No setup evaluated."
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append("Miglior setup: %s" % str(best.get("id", "")))
-	lines.append("Telaio: %s" % str(best.get("layout", "")))
+	lines.append("Best setup: %s" % str(best.get("id", "")))
+	lines.append("Chassis: %s" % str(best.get("layout", "")))
 	if bool(best.get("finished", false)):
-		lines.append("Tempo: %.2fs" % float(best.get("finish_time", 0.0)))
+		lines.append("Time: %.2fs" % float(best.get("finish_time", 0.0)))
 	else:
-		lines.append("Tempo: non finito")
+		lines.append("Time: DNF")
 	lines.append("Course Out: %d" % int(best.get("course_out_count", 0)))
-	lines.append("Velocità max: %.2f" % float(best.get("peak_speed", 0.0)))
+	lines.append("Top speed: %.2f" % float(best.get("peak_speed", 0.0)))
 	lines.append("")
-	lines.append("Setup testati:")
+	lines.append("Setups tested:")
 	var rows: Array = report.get("setups_tested", [])
 	var shown: int = mini(rows.size(), 8)
 	for i in shown:
@@ -136,5 +136,5 @@ static func summary_text(report: Dictionary) -> String:
 		var time_txt: String = "%.2fs" % float(row.get("finish_time", 0.0)) if bool(row.get("finished", false)) else "DNF"
 		lines.append("%s  %s  CO %d" % [str(row.get("id", "")), time_txt, int(row.get("course_out_count", 0))])
 	if rows.size() > shown:
-		lines.append("… altri %d setup" % (rows.size() - shown))
+		lines.append("… %d more setups" % (rows.size() - shown))
 	return "\n".join(lines)

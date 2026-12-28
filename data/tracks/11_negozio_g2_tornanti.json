@@ -1,0 +1,75 @@
+{
+  "id": "11_negozio_g2_tornanti",
+  "nome": "Tornanti del Modellismo",
+  "location": "Negozio di modellismo",
+  "gara": 2,
+  "difficolta": "Pro",
+  "livello_difficolta": 11,
+  "caratteristica_premiata": "Tenuta nelle curve strette",
+  "descrizione": "Circuito compatto con due tornanti R1 da 180°, uno piatto e uno sopraelevato, e due dossi sul rettilineo.",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 9.24,
+      "dossi": [
+        {
+          "s_rel": 2.0,
+          "lunghezza": 0.9,
+          "altezza": 0.038
+        },
+        {
+          "s_rel": 3.3,
+          "lunghezza": 0.9,
+          "altezza": 0.038
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 180,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 9.24,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 2.1,
+      "angolo_gradi": 180,
+      "bank_gradi": 16,
+      "parabolica": true,
+      "colore": "rosso"
+    }
+  ]
+}

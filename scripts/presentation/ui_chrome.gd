@@ -69,9 +69,10 @@ static func button_style(accent: bool = false) -> StyleBoxFlat:
 	return style
 
 
-static func apply_label(label: Label, size: int, color: Color = CREAM) -> void:
+static func apply_label(label: Label, size: int, color: Color = CREAM, heading: bool = false) -> void:
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_override("font", AssetsManifest.font_bold() if heading or size >= 18 else AssetsManifest.font_regular())
 
 
 static func apply_button(button: Button, size: int, accent: bool = false) -> void:
@@ -80,6 +81,7 @@ static func apply_button(button: Button, size: int, accent: bool = false) -> voi
 	button.add_theme_color_override("font_pressed_color", ACCENT)
 	button.add_theme_color_override("font_disabled_color", LOCKED)
 	button.add_theme_font_size_override("font_size", size)
+	button.add_theme_font_override("font", AssetsManifest.font_bold())
 	button.add_theme_stylebox_override("normal", button_style(accent))
 	button.add_theme_stylebox_override("hover", button_style(true))
 	button.add_theme_stylebox_override("pressed", button_style(true))
@@ -170,6 +172,12 @@ static func sync_audio_button(button: Button) -> void:
 		button.text = "Audio: On"
 
 
+static func play_ui(key: String) -> void:
+	var audio: Node = audio_node()
+	if audio != null and audio.has_method("play_ui"):
+		audio.call("play_ui", key)
+
+
 static func toggle_audio() -> void:
 	var audio: Node = audio_node()
 	if audio != null and audio.has_method("toggle_muted"):
@@ -199,30 +207,59 @@ static func make_cover_background(path: String) -> TextureRect:
 
 static func load_menu_texture(path: String) -> Texture2D:
 	if path.is_empty():
-		return null
-	if ResourceLoader.exists(path):
-		var loaded: Resource = load(path)
-		if loaded is Texture2D:
-			return loaded as Texture2D
-	if FileAccess.file_exists(path):
-		var image := Image.new()
-		var err: Error = image.load(path)
-		if err == OK:
-			return ImageTexture.create_from_image(image)
-	return null
+		return AssetsManifest.placeholder_texture()
+	var tex: Texture2D = AssetsManifest.load_texture_path(path)
+	if tex != null:
+		return tex
+	if not path.begins_with("res://"):
+		tex = AssetsManifest.texture(path)
+		if tex != null:
+			return tex
+	push_warning("Missing menu texture, using placeholder: %s" % path)
+	return AssetsManifest.placeholder_texture()
 
 
 static func menu_background_path(base_name: String, portrait: bool) -> String:
+	var key: String = background_key(base_name, portrait)
+	var manifest_path: String = AssetsManifest.path_for(key)
+	if not manifest_path.is_empty():
+		return manifest_path
 	if portrait:
 		return "res://assets/menu_hub/%s_portrait.png" % base_name
 	return "res://assets/menu_hub/%s.png" % base_name
 
 
+static func background_key(base_name: String, portrait: bool) -> String:
+	match base_name:
+		"bg_main_menu", "main_menu":
+			return AssetsManifest.bg_key("bg_main_menu", portrait)
+		"bg_hobby_shop", "bg_shop", "shop":
+			return AssetsManifest.bg_key("bg_shop", portrait)
+		"bg_garage_workshop", "bg_garage", "garage":
+			return AssetsManifest.bg_key("bg_garage", portrait)
+		"map_city", "map_tokyo":
+			return "bg_map_tokyo"
+		"career_intro_01":
+			return AssetsManifest.bg_key("bg_career_intro_01", portrait)
+		"career_intro_02":
+			return AssetsManifest.bg_key("bg_career_intro_02", portrait)
+		_:
+			return AssetsManifest.bg_key(base_name, portrait)
+
+
 static func apply_menu_background(bg: TextureRect, base_name: String, portrait: bool) -> void:
 	if bg == null:
 		return
-	bg.texture = load_menu_texture(menu_background_path(base_name, portrait))
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.texture = AssetsManifest.texture(background_key(base_name, portrait))
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+static func apply_option_button(option: OptionButton, size: int = 14) -> void:
+	if option == null:
+		return
+	option.add_theme_font_override("font", AssetsManifest.font_regular())
+	option.add_theme_font_size_override("font_size", size)
+	option.add_theme_color_override("font_color", CREAM)
 
 
 static func image_card_style(highlight: bool = false) -> StyleBoxFlat:
