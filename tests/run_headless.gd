@@ -41,6 +41,7 @@ func _run_all() -> void:
 	_check_block11_arcade_flow_and_assets()
 	_check_block12_ui_assets_and_tracks()
 	_check_block13_physics_and_balancing()
+	_check_block14_career_mode()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -1608,19 +1609,23 @@ func _check_block11_arcade_flow_and_assets() -> void:
 	root.add_child(modes)
 	var career: Button = modes.find_child("CareerButton", true, false) as Button
 	var arcade: Button = modes.find_child("ArcadeButton", true, false) as Button
-	if career == null or not career.disabled:
-		_fail("CAREER should be visible and disabled")
+	if career == null or career.disabled:
+		_fail("CAREER should be visible and selectable")
 		modes.queue_free()
 		return
-	if modes.find_child("ComingSoon", true, false) == null:
-		_fail("CAREER should show a COMING SOON badge")
+	if modes.find_child("ComingSoon", true, false) != null:
+		_fail("CAREER should no longer show a COMING SOON badge")
+		modes.queue_free()
+		return
+	if modes.find_child("ResetCareer", true, false) == null:
+		_fail("Mode Select should expose RESET CAREER")
 		modes.queue_free()
 		return
 	if arcade == null or arcade.disabled:
 		_fail("ARCADE should be selectable")
 		modes.queue_free()
 		return
-	_ok("mode select keeps CAREER locked and ARCADE open")
+	_ok("mode select unlocks CAREER and keeps ARCADE open")
 	modes.queue_free()
 
 	var catalog := _catalog()
@@ -1869,3 +1874,124 @@ func _check_block13_physics_and_balancing() -> void:
 		return
 	_ok("workshop surfaces %s" % slots_label.text)
 	workshop.queue_free()
+
+
+func _check_block14_career_mode() -> void:
+	if not FileAccess.file_exists("res://assets/character/player_walk_sheet.png"):
+		_fail("missing player_walk_sheet.png")
+		return
+	if AssetsManifest.path_for("player_walk_sheet").is_empty():
+		_fail("player_walk_sheet should be registered in the asset manifest")
+		return
+	if CareerData.bosses().size() != 4:
+		_fail("career bosses should list 4 calibrated 1v1 rivals")
+		return
+	var expected_bosses: Array[String] = [
+		"Marco \"The Neighbor\"",
+		"Elena \"The Brain\"",
+		"Dario \"Turbo\"",
+		"Master Kenji",
+	]
+	for i in expected_bosses.size():
+		var boss: Dictionary = CareerData.boss_for_location(i + 1)
+		if str(boss.get("boss_name", "")) != expected_bosses[i]:
+			_fail("boss %d should be %s" % [i + 1, expected_bosses[i]])
+			return
+	_ok("Career assets, walk sheet and 4 calibrated bosses are registered")
+
+	var save_path := "user://career_save_block14_test.json"
+	var state: CareerState = CareerState.wipe(save_path)
+	if state.intro_seen or state.credits != 200 or state.unlocked_locations != 1:
+		_fail("fresh career save should start at intro/credits 200/location 1")
+		return
+	if state.owned_cars.size() != 1 or state.active_car_id.is_empty():
+		_fail("fresh career should own exactly one starter car")
+		return
+	state.credits = 640
+	state.intro_seen = true
+	state.mark_dialogue_seen("career_start")
+	state.save()
+	var loaded: CareerState = CareerState.load_or_create(save_path)
+	if not loaded.intro_seen or loaded.credits != 640 or not loaded.has_seen_dialogue("career_start"):
+		_fail("career save/load should restore intro, credits and seen dialogues")
+		return
+	loaded.reset_and_save()
+	var reset_state: CareerState = CareerState.load_or_create(save_path)
+	if reset_state.intro_seen or reset_state.credits != 200 or reset_state.has_seen_dialogue("career_start"):
+		_fail("career reset should restore the first-launch defaults")
+		return
+	_ok("Career save/load/reset persists user://career_save.json")
+
+	var catalog := _catalog()
+	reset_state.credits = 500
+	var buy_part: Dictionary = reset_state.buy_part(catalog, "motore", "v1")
+	if not bool(buy_part.get("ok", false)) or not reset_state.owns_part("motore", "v1"):
+		_fail("shop should sell an unlocked V1 motor for credits")
+		return
+	var buy_again: Dictionary = reset_state.buy_part(catalog, "motore", "v1")
+	if bool(buy_again.get("ok", true)) or str(buy_again.get("reason", "")) != "owned":
+		_fail("owned shop parts should be non-purchasable")
+		return
+	var locked_part: Dictionary = reset_state.buy_part(catalog, "motore", "estrema")
+	if bool(locked_part.get("ok", true)) or str(locked_part.get("reason", "")) != "locked":
+		_fail("higher-tier parts should stay locked until later locations")
+		return
+	var buy_car: Dictionary = reset_state.buy_car("gt_coupe_02")
+	if not bool(buy_car.get("ok", false)) or not reset_state.owns_car("gt_coupe_02"):
+		_fail("shop should sell an unlocked car")
+		return
+	_ok("Career shop purchase, owned lock and coming-soon tiers")
+
+	reset_state.record_tournament_win("garage")
+	if not reset_state.is_boss_unlocked("garage"):
+		_fail("winning the location tournament should unlock the 1v1 Boss")
+		return
+	reset_state.record_boss_win("garage", 1)
+	if reset_state.unlocked_locations != 2 or reset_state.bosses_defeated() != 1:
+		_fail("boss victory should unlock the next location")
+		return
+	reset_state.record_tournament_win("school")
+	reset_state.record_boss_win("school", 2)
+	reset_state.record_tournament_win("court")
+	reset_state.record_boss_win("court", 3)
+	reset_state.record_tournament_win("shop")
+	reset_state.record_boss_win("shop", 4)
+	if reset_state.bosses_defeated() != 4:
+		_fail("career progression should record 4 boss wins")
+		return
+	_ok("tournament unlocks Boss races and Boss wins unlock the next location")
+
+	var overlay := DialogueOverlay.new()
+	root.add_child(overlay)
+	var finished_missing := [false]
+	overlay.finished.connect(func() -> void: finished_missing[0] = true)
+	overlay.try_trigger("missing_event_id_block14", reset_state)
+	if overlay.is_active() or not finished_missing[0]:
+		_fail("DialogueOverlay should skip missing event IDs without freezing")
+		overlay.queue_free()
+		return
+	reset_state.mark_dialogue_seen("career_champion")
+	var finished_seen := [false]
+	overlay.finished.connect(func() -> void: finished_seen[0] = true)
+	overlay.try_trigger("career_champion", reset_state)
+	if overlay.is_active() or not finished_seen[0]:
+		_fail("DialogueOverlay should skip already-seen event IDs")
+		overlay.queue_free()
+		return
+	overlay.queue_free()
+	_ok("DialogueOverlay missing/seen ID resilience")
+
+	var map := CareerMap.new()
+	root.add_child(map)
+	map.bind_state(catalog, reset_state)
+	if map.find_child("TokyoMap", true, false) == null or map.find_child("CareerHud", true, false) == null:
+		_fail("Career Map should render Tokyo and the career HUD")
+		map.queue_free()
+		return
+	if map.find_child("Marker_garage", true, false) == null or map.find_child("Marker_shop", true, false) == null:
+		_fail("Career Map should build the 4 location markers")
+		map.queue_free()
+		return
+	map.queue_free()
+	_ok("Career Map builds Tokyo markers and HUD")
+

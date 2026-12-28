@@ -2,6 +2,8 @@ class_name ModeSelect
 extends CanvasLayer
 
 signal arcade_pressed
+signal career_pressed
+signal career_reset
 signal layout_changed(vertical: bool)
 
 var _root: Control
@@ -14,6 +16,9 @@ var _audio_btn: Button
 var _row: BoxContainer
 var _career_btn: Button
 var _arcade_btn: Button
+var _reset_btn: Button
+var _reset_confirm: Button
+var _reset_armed: bool = false
 var _layout_locked: bool = false
 var _vertical: bool = false
 var _ui_scale: float = 1.0
@@ -84,14 +89,27 @@ func _build() -> void:
 	_row.add_theme_constant_override("separation", 12)
 	_root.add_child(_row)
 
-	_career_btn = _make_mode_card("CareerButton", "CAREER", "card_officina.png", true)
-	_career_btn.disabled = true
-	_career_btn.focus_mode = Control.FOCUS_NONE
+	_career_btn = _make_mode_card("CareerButton", "CAREER", "card_officina.png", false)
+	_career_btn.pressed.connect(func() -> void: career_pressed.emit())
 	_row.add_child(_career_btn)
 
 	_arcade_btn = _make_mode_card("ArcadeButton", "ARCADE", "card_gara.png", false)
 	_arcade_btn.pressed.connect(func() -> void: arcade_pressed.emit())
 	_row.add_child(_arcade_btn)
+
+	_reset_btn = Button.new()
+	_reset_btn.name = "ResetCareer"
+	_reset_btn.text = "RESET CAREER"
+	UiChrome.apply_button(_reset_btn, 14)
+	_reset_btn.pressed.connect(_on_reset_pressed)
+	_root.add_child(_reset_btn)
+	_reset_confirm = Button.new()
+	_reset_confirm.name = "ResetCareerConfirm"
+	_reset_confirm.text = "CONFIRM RESET"
+	_reset_confirm.visible = false
+	UiChrome.apply_button(_reset_confirm, 14, true)
+	_reset_confirm.pressed.connect(_on_reset_confirm)
+	_root.add_child(_reset_confirm)
 
 
 func _make_mode_card(node_name: String, label: String, file: String, locked: bool) -> Button:
@@ -157,6 +175,20 @@ func _make_mode_card(node_name: String, label: String, file: String, locked: boo
 	return button
 
 
+func _on_reset_pressed() -> void:
+	_reset_armed = true
+	_reset_btn.text = "RESET?"
+	_reset_confirm.visible = true
+
+
+func _on_reset_confirm() -> void:
+	CareerState.wipe()
+	_reset_armed = false
+	_reset_btn.text = "RESET CAREER"
+	_reset_confirm.visible = false
+	career_reset.emit()
+
+
 func _toggle_layout() -> void:
 	set_layout_vertical(not _vertical)
 
@@ -196,7 +228,13 @@ func _on_resize() -> void:
 	var top: float = _header.position.y + _header.size.y + 12.0 * _ui_scale
 	var row_h: float = maxf(size.y - top - pad.w, 180.0 * _ui_scale)
 	_row.position = Vector2(pad.x, top)
-	_row.size = Vector2(size.x - pad.x - pad.z, row_h)
+	_row.size = Vector2(size.x - pad.x - pad.z, maxf(row_h - 56.0 * _ui_scale, 140.0 * _ui_scale))
+	if _reset_btn != null:
+		_reset_btn.position = Vector2(pad.x, size.y - pad.w - 48.0 * _ui_scale)
+		_reset_btn.size = Vector2(180.0 * _ui_scale, 44.0 * _ui_scale)
+	if _reset_confirm != null:
+		_reset_confirm.position = Vector2(pad.x + 190.0 * _ui_scale, size.y - pad.w - 48.0 * _ui_scale)
+		_reset_confirm.size = Vector2(180.0 * _ui_scale, 44.0 * _ui_scale)
 	if _vertical:
 		_row.vertical = true
 	else:

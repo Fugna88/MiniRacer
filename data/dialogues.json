@@ -1,0 +1,49 @@
+{
+  "career_start": [
+    {"speaker": "Dad", "text": "The old Mini4WD kit is yours. Tokyo is waiting.", "portrait": ""},
+    {"speaker": "You", "text": "Garage first. Then the whole city.", "portrait": ""}
+  ],
+  "first_garage_visit": [
+    {"speaker": "You", "text": "Workbench is ready. Stock parts today, upgrades tomorrow.", "portrait": ""}
+  ],
+  "first_shop_visit": [
+    {"speaker": "Clerk", "text": "Credits on the counter, parts on the wall. No refunds.", "portrait": ""}
+  ],
+  "loc1_boss_intro": [
+    {"speaker": "Marco", "text": "Neighbor rules: my rectangle, my race. Try to keep up.", "portrait": ""}
+  ],
+  "loc1_boss_win": [
+    {"speaker": "Marco", "text": "Fine. You earned the street. School club is next.", "portrait": ""}
+  ],
+  "loc2_unlock": [
+    {"speaker": "You", "text": "School gates are open. New track, new rivals.", "portrait": ""}
+  ],
+  "loc2_boss_intro": [
+    {"speaker": "Elena", "text": "I logged every lap. Your setup is... optimistic.", "portrait": ""}
+  ],
+  "loc2_boss_win": [
+    {"speaker": "Elena", "text": "Data does not lie. The sports field is yours to enter.", "portrait": ""}
+  ],
+  "loc3_unlock": [
+    {"speaker": "You", "text": "Open air, long straights. Time to spend those credits.", "portrait": ""}
+  ],
+  "loc3_boss_intro": [
+    {"speaker": "Dario", "text": "Turbo is not a nickname. Blink and I am gone.", "portrait": ""}
+  ],
+  "loc3_boss_win": [
+    {"speaker": "Dario", "text": "Okay, okay. Hobby Shop finals. Do not get cocky.", "portrait": ""}
+  ],
+  "loc4_unlock": [
+    {"speaker": "Clerk", "text": "Championship counter is live. Kenji is already waiting.", "portrait": ""}
+  ],
+  "loc4_boss_intro": [
+    {"speaker": "Kenji", "text": "A complete setup beats a loud motor. Show me yours.", "portrait": ""}
+  ],
+  "loc4_boss_win": [
+    {"speaker": "Kenji", "text": "Clean lines. Tokyo has a new champion.", "portrait": ""}
+  ],
+  "career_champion": [
+    {"speaker": "You", "text": "Four bosses down. The city map is finally quiet.", "portrait": ""},
+    {"speaker": "Dad", "text": "Keep the car. The next season will be faster.", "portrait": ""}
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "starting_credits": 200,
+  "starter_car_id": "aero_formula_01",
+  "save_path": "user://career_save.json",
+  "rewards": {
+    "single_finish": 40,
+    "single_win": 90,
+    "tournament_bonus": 280,
+    "boss": [420, 760, 1200, 1800]
+  },
+  "locations": [
+    {
+      "id": "garage",
+      "index": 1,
+      "label": "Garage",
+      "icon": "icon_home",
+      "x": 0.155,
+      "y": 0.235,
+      "tracks": [
+        "01_garage_g1_triangolo_velocita",
+        "02_garage_g2_ovale_dossi_dolci",
+        "03_garage_g3_rettangolo_uscite"
+      ]
+    },
+    {
+      "id": "school",
+      "index": 2,
+      "label": "School",
+      "icon": "icon_school",
+      "x": 0.395,
+      "y": 0.205,
+      "tracks": [
+        "04_scuola_g1_esse_del_cortile",
+        "05_scuola_g2_ovale_parabolico",
+        "06_scuola_g3_esagono_ritmo"
+      ]
+    },
+    {
+      "id": "court",
+      "index": 3,
+      "label": "Sports Field",
+      "icon": "icon_court",
+      "x": 0.175,
+      "y": 0.575,
+      "tracks": [
+        "07_campo_g1_ovale_lungo",
+        "08_campo_g2_rettangolo_paraboliche",
+        "09_campo_g3_campo_esse_veloci"
+      ]
+    },
+    {
+      "id": "shop",
+      "index": 4,
+      "label": "Hobby Shop",
+      "icon": "icon_shop",
+      "x": 0.875,
+      "y": 0.515,
+      "tracks": [
+        "10_negozio_g1_chicane_strette",
+        "11_negozio_g2_tornanti",
+        "12_negozio_g3_campionato_tecnico"
+      ]
+    }
+  ],
+  "cars": [
+    {"id": "aero_formula_01", "price": 0, "unlock_location": 1},
+    {"id": "gt_coupe_02", "price": 350, "unlock_location": 1},
+    {"id": "fm02_sharknose_fm", "price": 380, "unlock_location": 1},
+    {"id": "fm01_vipera_fm", "price": 520, "unlock_location": 2},
+    {"id": "buggy_rally_03", "price": 640, "unlock_location": 2},
+    {"id": "re03_kturb_hatch", "price": 980, "unlock_location": 3},
+    {"id": "fm03_baja_truck_fm", "price": 1100, "unlock_location": 3},
+    {"id": "re02_cyber_wedge", "price": 1450, "unlock_location": 4},
+    {"id": "re01_lemans_proto", "price": 1800, "unlock_location": 4}
+  ],
+  "part_unlock": {
+    "stock": 1,
+    "v1": 1,
+    "v2": 2,
+    "v3": 3,
+    "estrema": 4
+  },
+  "part_names": {
+    "motore:stock": "Stock Motor",
+    "motore:v1": "Tuned Windings",
+    "motore:v2": "Neodymium Magnets",
+    "motore:v3": "Silver Brushes",
+    "motore:estrema": "Coreless Brushless",
+    "rapporti:stock": "Stock Gears",
+    "rapporti:v1": "Short Gears 4:1",
+    "rapporti:v2": "Balanced Gears",
+    "rapporti:v3": "Long Gears 3.5:1",
+    "rapporti:estrema": "Carbon CVT",
+    "trasmissione:stock": "Stock Drivetrain",
+    "trasmissione:v1": "Brass Bushings",
+    "trasmissione:v2": "Shielded Bearings",
+    "trasmissione:v3": "Ceramic Bearings",
+    "trasmissione:estrema": "Titanium Shafts",
+    "gomme:stock": "Stock Tires",
+    "gomme:v1": "Medium Sponge",
+    "gomme:v2": "Low-Profile Tires",
+    "gomme:v3": "Heat Slicks",
+    "gomme:estrema": "Variable Diameter",
+    "telaio:stock": "Stock Chassis",
+    "telaio:v1": "Fiberglass Braces",
+    "telaio:v2": "Carbon Monocoque",
+    "telaio:v3": "Semi-Floating Arms",
+    "telaio:estrema": "Active Flex Alloy",
+    "rulli:stock": "Stock Rollers",
+    "rulli:v1": "Aluminum + O-Ring",
+    "rulli:v2": "Double Bearings",
+    "rulli:v3": "Sliding Dampers",
+    "rulli:estrema": "Magnetic Guides",
+    "batteria:stock": "Stock Battery",
+    "batteria:v1": "Selected NiMH",
+    "batteria:v2": "High-Discharge Pack",
+    "batteria:v3": "Low-Resistance Race",
+    "batteria:estrema": "Li-Ion Super Cap",
+    "aero:stock": "Stock Aero",
+    "aero:v1": "Adjustable Wing",
+    "aero:v2": "Polycarbonate Splitter",
+    "aero:v3": "Floating Mass Dampers",
+    "aero:estrema": "Active Ground Effect"
+  }
+}

@@ -7,6 +7,7 @@ extends Node2D
 signal menu_requested
 signal session_changed(loadout: Dictionary)
 signal layout_changed(vertical: bool)
+signal race_finished(result: Dictionary)
 
 const COUNTDOWN_SEC: float = 3.0
 const CAMERA_ZOOM_WIDE: float = 6.30
@@ -46,6 +47,10 @@ var _car_model_ids: Array[String] = []
 var _follow_iso: Vector2 = Vector2.ZERO
 var _car_scale: float = 1.0
 var _shadow_scale: float = 0.78
+var career_opts: Dictionary = {}
+var _career_mode: bool = false
+var _career_result_shown: bool = false
+var _result_layer: CanvasLayer
 
 
 func prepare_session(
@@ -54,7 +59,8 @@ func prepare_session(
 	track_id: String,
 	p_loadout: Dictionary,
 	vertical: bool,
-	layout_locked: bool
+	layout_locked: bool,
+	p_career_opts: Dictionary = {}
 ) -> void:
 	catalog = p_catalog
 	selected_car_id = car_id
@@ -62,6 +68,8 @@ func prepare_session(
 	loadout = p_loadout.duplicate(true)
 	_prepared_vertical = vertical
 	_prepared_layout_locked = layout_locked
+	career_opts = p_career_opts.duplicate(true)
+	_career_mode = not career_opts.is_empty()
 
 
 func current_loadout() -> Dictionary:
@@ -93,13 +101,15 @@ func _ready() -> void:
 	_start_race()
 	if track_view != null:
 		track_view.cache_static_layers()
-	var audio: Node = UiChrome.audio_node()
-	if audio != null and audio.has_method("play_race"):
-		audio.call("play_race")
 
 
 func _process(delta: float) -> void:
 	if sim == null:
+		return
+	if _career_mode and _career_result_shown:
+		_render(1.0)
+		_update_hud()
+		_follow_camera(delta)
 		return
 	if countdown > 0.0:
 		countdown = maxf(0.0, countdown - delta)
@@ -115,6 +125,9 @@ func _process(delta: float) -> void:
 		sim.step()
 		curr_snap = sim.snapshot()
 		accum -= RaceSim.FIXED_DT
+		if sim.race_over:
+			_maybe_finish_career_race()
+			break
 	var alpha: float = clampf(accum / RaceSim.FIXED_DT, 0.0, 1.0)
 	_render(alpha)
 	_update_hud()
@@ -123,6 +136,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _career_mode:
+		return
 	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and event.keycode == KEY_R):
 		_start_race()
 
@@ -200,6 +215,8 @@ func _build_hud() -> void:
 	add_child(hud)
 	hud.bind_catalog(catalog, loadout)
 	hud.bind_car(catalog.get_car(selected_car_id), catalog.car_image_path(selected_car_id))
+	if hud.has_method("set_career_mode"):
+		hud.set_career_mode(_career_mode)
 	if _prepared_layout_locked:
 		hud.set_layout_vertical(_prepared_vertical)
 	var setup: CarSetup = catalog.assemble_setup(loadout)
@@ -233,24 +250,35 @@ func _start_race() -> void:
 	config.lanes.clear()
 	var player_setup: CarSetup = catalog.assemble_setup(loadout)
 	player_setup.id = "player"
-	player_setup.display_name = "Giocatore"
+	player_setup.display_name = "Player"
 	config.setups.append(player_setup)
 	config.lanes.append(track.player_lane)
 
-	var ai_rng := SeededRng.new(seed_now ^ 0x51F2A11)
-	var next_lane: int = 0
-	for i in AI_COLORS.size():
-		while next_lane == track.player_lane or config.lanes.has(next_lane):
+	if _career_mode and str(career_opts.get("kind", "")) == "boss":
+		var boss: Dictionary = career_opts.get("boss", {})
+		var boss_loadout: Dictionary = boss.get("loadout", {})
+		var boss_setup: CarSetup = catalog.assemble_setup(boss_loadout)
+		boss_setup.id = "boss"
+		boss_setup.display_name = str(boss.get("boss_name", "Boss"))
+		boss_setup.color_hex = "#1d4ed8"
+		config.setups.append(boss_setup)
+		var boss_lane: int = 0 if track.player_lane != 0 else 1
+		config.lanes.append(boss_lane)
+	else:
+		var ai_rng := SeededRng.new(seed_now ^ 0x51F2A11)
+		var next_lane: int = 0
+		for i in AI_COLORS.size():
+			while next_lane == track.player_lane or config.lanes.has(next_lane):
+				next_lane += 1
+			var ai_setup: CarSetup = catalog.assemble_ai_setup(
+				ai_rng,
+				AI_COLORS[i],
+				AI_NAMES[i],
+				"ai_%d" % i
+			)
+			config.setups.append(ai_setup)
+			config.lanes.append(next_lane)
 			next_lane += 1
-		var ai_setup: CarSetup = catalog.assemble_ai_setup(
-			ai_rng,
-			AI_COLORS[i],
-			AI_NAMES[i],
-			"ai_%d" % i
-		)
-		config.setups.append(ai_setup)
-		config.lanes.append(next_lane)
-		next_lane += 1
 
 	sim = RaceSim.new()
 	sim.start(config, track)
@@ -268,8 +296,14 @@ func _start_race() -> void:
 	if floor_view != null and camera != null:
 		floor_view.cover_camera(camera)
 	var audio: Node = UiChrome.audio_node()
-	if audio != null and audio.has_method("play_race"):
+	if _career_mode and str(career_opts.get("kind", "")) == "boss" and audio != null and audio.has_method("play_boss"):
+		audio.call("play_boss")
+	elif audio != null and audio.has_method("play_race"):
 		audio.call("play_race")
+	_career_result_shown = false
+	if _result_layer != null:
+		_result_layer.queue_free()
+		_result_layer = null
 
 
 func _rebuild_car_views() -> void:
@@ -408,6 +442,10 @@ func _player_iso(snap: Dictionary) -> Vector2:
 func _assign_car_models() -> void:
 	_car_model_ids.clear()
 	_car_model_ids.append(selected_car_id)
+	if _career_mode and str(career_opts.get("kind", "")) == "boss":
+		var boss: Dictionary = career_opts.get("boss", {})
+		_car_model_ids.append(str(boss.get("car_id", selected_car_id)))
+		return
 	var remaining: Array[String] = []
 	if catalog != null:
 		for car_id in catalog.car_ids():
@@ -450,3 +488,61 @@ func _update_hud() -> void:
 	if hud == null or curr_snap.is_empty():
 		return
 	hud.update_from_snapshot(_visual_snapshot(), 0, track.laps, countdown)
+
+
+func _maybe_finish_career_race() -> void:
+	if not _career_mode or _career_result_shown or sim == null or not sim.race_over:
+		return
+	_career_result_shown = true
+	curr_snap = sim.snapshot()
+	var cars: Array = curr_snap.get("cars", [])
+	var player: Dictionary = cars[0] if not cars.is_empty() else {}
+	var won: bool = int(player.get("race_pos", 99)) == 1 and bool(player.get("finished", false))
+	var kind: String = str(career_opts.get("kind", "single"))
+	var audio: Node = UiChrome.audio_node()
+	if kind == "boss" and won and audio != null and audio.has_method("play_boss_victory"):
+		audio.call("play_boss_victory")
+	elif audio != null and audio.has_method("play_results"):
+		audio.call("play_results")
+	_show_career_result(won, player)
+
+
+func _show_career_result(won: bool, player: Dictionary) -> void:
+	_result_layer = CanvasLayer.new()
+	_result_layer.layer = 12
+	add_child(_result_layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_result_layer.add_child(root)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
+	root.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "VICTORY" if won else "RACE OVER"
+	UiChrome.apply_label(title, 24, UiChrome.ACCENT if won else UiChrome.CREAM, true)
+	box.add_child(title)
+	var detail := Label.new()
+	detail.text = "Pos %d   Time %.2fs" % [int(player.get("race_pos", 0)), float(player.get("finish_time", 0.0))]
+	UiChrome.apply_label(detail, 16)
+	box.add_child(detail)
+	var cont := Button.new()
+	cont.name = "CareerContinue"
+	cont.text = "CONTINUE"
+	UiChrome.apply_button(cont, 16, true)
+	cont.pressed.connect(func() -> void:
+		race_finished.emit({
+			"kind": str(career_opts.get("kind", "single")),
+			"location_id": str(career_opts.get("location_id", "")),
+			"track_id": selected_track_id,
+			"won": won,
+			"race_pos": int(player.get("race_pos", 0)),
+			"finish_time": float(player.get("finish_time", 0.0)),
+		})
+	)
+	box.add_child(cont)
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	panel.position = Vector2(view.x * 0.5 - 180.0, view.y * 0.5 - 90.0)
+	panel.size = Vector2(360, 180)

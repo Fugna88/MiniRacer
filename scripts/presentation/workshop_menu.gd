@@ -11,6 +11,8 @@ const HIGHLIGHT_CATEGORIES: Array[String] = ["motore", "rapporti", "trasmissione
 var catalog: Catalog
 var loadout: Dictionary = {}
 var selected_category: String = "motore"
+var career_mode: bool = false
+var career_state: CareerState
 var body_on: bool = true
 var _root: Control
 var _bg: TextureRect
@@ -59,6 +61,13 @@ func bind_catalog(p_catalog: Catalog, p_loadout: Dictionary) -> void:
 	_refresh_visuals()
 	_refresh_stats()
 	_on_resize()
+
+
+func bind_career(p_career: CareerState) -> void:
+	career_mode = p_career != null
+	career_state = p_career
+	_rebuild_options()
+	_refresh_stats()
 
 
 func current_loadout() -> Dictionary:
@@ -248,6 +257,8 @@ func _rebuild_options() -> void:
 				var chassis: String = catalog.chassis_code_for_car(car_id) if not car_id.is_empty() else catalog.chassis_code_for_layout(str(loadout.get("layout", catalog.default_layout_id)))
 				if str(part.get("id", "stock")) != "stock" and not catalog.is_part_compatible(part, chassis):
 					caption += " · incompatible"
+				if career_mode and career_state != null and str(part.get("id", "stock")) != "stock" and not career_state.owns_part(cat_id, str(part.get("id", ""))):
+					caption += " · not owned"
 				option.add_item(caption)
 				option.set_item_metadata(idx, str(part.get("id", "stock")))
 				if str(part.get("id", "")) == selected_id:
@@ -309,7 +320,13 @@ func _on_part_selected(category_id: String, option: OptionButton, index: int) ->
 		return
 	selected_category = category_id
 	var previous: String = str(loadout.get(category_id, "stock"))
-	loadout[category_id] = str(option.get_item_metadata(index))
+	var next_part: String = str(option.get_item_metadata(index))
+	if career_mode and career_state != null and not career_state.owns_part(category_id, next_part):
+		_updating_ui = true
+		_rebuild_options()
+		_updating_ui = false
+		return
+	loadout[category_id] = next_part
 	var report: Dictionary = catalog.validate_loadout(loadout)
 	if not bool(report.get("ok", false)):
 		loadout[category_id] = previous

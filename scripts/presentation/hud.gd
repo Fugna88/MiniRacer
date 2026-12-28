@@ -71,6 +71,18 @@ func _ready() -> void:
 	call_deferred("_on_resize")
 
 
+func set_career_mode(enabled: bool) -> void:
+	if _toggle != null:
+		_toggle.visible = not enabled
+	if _restart != null:
+		_restart.visible = not enabled
+	if enabled and _officina != null:
+		_open = false
+		_officina.visible = false
+	if _menu_btn != null and enabled:
+		_menu_btn.text = "Career Map"
+
+
 func bind_catalog(catalog: Catalog, loadout: Dictionary) -> void:
 	_catalog = catalog
 	_loadout = loadout.duplicate(true)
@@ -636,7 +648,10 @@ func _apply_ui_scale() -> void:
 	if _menu_btn != null:
 		_menu_btn.add_theme_font_size_override("font_size", int(round(15.0 * s)))
 		_menu_btn.add_theme_font_override("font", AssetsManifest.font_bold())
-		_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Change Car/Track"
+		if _restart != null and not _restart.visible:
+			_menu_btn.text = "Career Map"
+		else:
+			_menu_btn.text = "Menu" if (_is_compact() or _layout == LayoutMode.VERTICAL) else "Change Car/Track"
 	if _audio_btn != null:
 		_audio_btn.add_theme_font_size_override("font_size", int(round(14.0 * s)))
 		_audio_btn.custom_minimum_size = Vector2(120.0 * s, 36.0 * s)

@@ -7,7 +7,7 @@ config_version=5
 [application]
 
 config/name="MiniRacer"
-config/description="Mini4WD-style observational racing prototype — Block 12 UI, graphics, asset pipeline and 12 arcade tracks"
+config/description="Mini4WD-style observational racing prototype — Block 14 Career Mode, UI, graphics and 12 arcade tracks"
 run/main_scene="res://scenes/game.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
