@@ -224,6 +224,7 @@ var track_menu_note: String = ""
 
 
 func load_all() -> void:
+	PhysicsConfig.ensure_loaded()
 	parts = _read_json("res://data/parts.json")
 	bases = {
 		"vel": 50.0,
@@ -231,15 +232,19 @@ func load_all() -> void:
 		"grip": 50.0,
 		"stab": 50.0,
 		"risk": 0.0,
+		"weight": 50.0,
+		"efficiency": 50.0,
 	}
 	var raw_bases: Variant = parts.get("basi", {})
 	if typeof(raw_bases) == TYPE_DICTIONARY:
 		var b: Dictionary = raw_bases
-		bases["vel"] = float(b.get("vel", 50.0))
-		bases["acc"] = float(b.get("acc", 50.0))
+		bases["vel"] = float(b.get("vel", b.get("speed", 50.0)))
+		bases["acc"] = float(b.get("acc", b.get("acceleration", 50.0)))
 		bases["grip"] = float(b.get("grip", 50.0))
-		bases["stab"] = float(b.get("stab", 50.0))
+		bases["stab"] = float(b.get("stab", b.get("stability", 50.0)))
 		bases["risk"] = float(b.get("risk", 0.0))
+		bases["weight"] = float(b.get("weight", b.get("wgt", 50.0)))
+		bases["efficiency"] = float(b.get("efficiency", b.get("eff", 50.0)))
 	categories.clear()
 	var raw_cats: Variant = parts.get("categorie", [])
 	if typeof(raw_cats) == TYPE_ARRAY:
@@ -354,17 +359,12 @@ func arcade_tracks_for_location(location_id: String) -> Array[String]:
 
 
 func display_stats(setup: CarSetup) -> Dictionary:
-	var speed: float = clampf(setup.vel, 0.0, 100.0)
-	var acceleration: float = clampf(setup.acc, 0.0, 100.0)
-	var weight: float = clampf(setup.mass * 80.0, 0.0, 100.0)
-	var stability: float = clampf(setup.stab, 0.0, 100.0)
-	var efficiency: float = clampf((setup.grip + (100.0 - maxf(setup.risk, 0.0))) * 0.5, 0.0, 100.0)
 	return {
-		"speed": speed,
-		"acceleration": acceleration,
-		"weight": weight,
-		"stability": stability,
-		"efficiency": efficiency,
+		"speed": clampf(setup.speed, 0.0, 100.0),
+		"acceleration": clampf(setup.acceleration, 0.0, 100.0),
+		"weight": clampf(setup.weight, 0.0, 100.0),
+		"stability": clampf(setup.stability, 0.0, 100.0),
+		"efficiency": clampf(setup.efficiency, 0.0, 100.0),
 	}
 
 
@@ -372,8 +372,32 @@ func max_display_stats(car_id: String, layout_id: String = "") -> Dictionary:
 	var loadout: Dictionary = loadout_for_car(car_id)
 	if not layout_id.is_empty():
 		loadout["layout"] = layout_id
+	var budget: int = car_slot_budget(car_id)
+	var ranked: Array[Dictionary] = []
 	for cat_id in CATEGORY_ORDER:
-		loadout[cat_id] = "estrema"
+		for part_id in TIER_ORDER:
+			if part_id == "stock":
+				continue
+			var trial: Dictionary = loadout.duplicate(true)
+			trial[cat_id] = part_id
+			if not bool(validate_loadout(trial).get("ok", false)):
+				continue
+			var part: Dictionary = get_part(cat_id, part_id)
+			var score: float = float(part.get("vel", 0.0)) + float(part.get("acc", 0.0)) + float(part.get("stab", 0.0)) + float(part.get("eff", 0.0))
+			ranked.append({"cat": cat_id, "part": part_id, "score": score, "slots": part_slot_cost(part)})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("score", 0.0)) > float(b.get("score", 0.0)))
+	var used: Dictionary = {}
+	var slots_used: int = 0
+	for row in ranked:
+		var cat_id: String = str(row.get("cat", ""))
+		if used.has(cat_id):
+			continue
+		var cost: int = int(row.get("slots", 0))
+		if slots_used + cost > budget:
+			continue
+		loadout[cat_id] = str(row.get("part", "stock"))
+		used[cat_id] = true
+		slots_used += cost
 	return display_stats(assemble_setup(loadout))
 
 
@@ -491,34 +515,88 @@ func assemble_setup(loadout: Dictionary = {}) -> CarSetup:
 	setup.id = str(default_loadout.get("id", "custom"))
 	setup.display_name = str(default_loadout.get("nome", "Setup Officina"))
 	setup.color_hex = str(default_loadout.get("colore", "#d62828"))
+	setup.car_id = str(chosen.get("car_id", ""))
 	setup.part_ids = chosen.duplicate(true)
 	setup.part_ids.erase("layout")
-	setup.vel = float(bases.get("vel", 50.0))
-	setup.acc = float(bases.get("acc", 50.0))
+	setup.part_ids.erase("car_id")
+	setup.part_ids.erase("id")
+	var car: Dictionary = {}
+	if not setup.car_id.is_empty() and cars_by_id.has(setup.car_id):
+		car = cars_by_id[setup.car_id]
+	var car_bases: Dictionary = {}
+	if not car.is_empty():
+		var raw_bases: Variant = car.get("base_stats", {})
+		if typeof(raw_bases) == TYPE_DICTIONARY:
+			car_bases = raw_bases
+	setup.vel = float(car_bases.get("speed", bases.get("vel", 50.0)))
+	setup.acc = float(car_bases.get("acceleration", bases.get("acc", 50.0)))
 	setup.grip = float(bases.get("grip", 50.0))
-	setup.stab = float(bases.get("stab", 50.0))
+	setup.stab = float(car_bases.get("stability", bases.get("stab", 50.0)))
 	setup.risk = float(bases.get("risk", 0.0))
+	setup.weight = float(car_bases.get("weight", bases.get("weight", 50.0)))
+	setup.efficiency = float(car_bases.get("efficiency", bases.get("efficiency", 50.0)))
 	setup.downforce = 0.0
 	setup.cost_cr = 0
+	setup.roller_tier = 0
+	setup.battery_tier = 0
 	for cat_id in CATEGORY_ORDER:
 		var part: Dictionary = get_part(cat_id, str(chosen.get(cat_id, "stock")))
-		setup.vel += float(part.get("vel", 0.0))
-		setup.acc += float(part.get("acc", 0.0))
+		setup.vel += float(part.get("vel", part.get("speed", 0.0)))
+		setup.acc += float(part.get("acc", part.get("acceleration", 0.0)))
 		setup.grip += float(part.get("grip", 0.0))
-		setup.stab += float(part.get("stab", 0.0))
+		setup.stab += float(part.get("stab", part.get("stability", 0.0)))
 		setup.risk += float(part.get("risk", 0.0))
+		setup.weight += float(part.get("weight", part.get("wgt", 0.0)))
+		setup.efficiency += float(part.get("efficiency", part.get("eff", 0.0)))
 		setup.downforce += float(part.get("downforce", 0.0))
 		setup.cost_cr += int(part.get("costo", 0))
+		if cat_id == "rulli":
+			setup.roller_tier = _tier_index(str(part.get("id", "stock")))
+		elif cat_id == "batteria":
+			setup.battery_tier = _tier_index(str(part.get("id", "stock")))
 	_apply_layout(setup, str(chosen.get("layout", default_layout_id)))
+	var report: Dictionary = validate_loadout(chosen)
+	setup.slots_used = int(report.get("slots_used", 0))
+	setup.slots_total = int(report.get("slots_total", 5))
+	setup.setup_valid = bool(report.get("ok", true))
+	setup.chassis = str(report.get("chassis", chassis_code_for_layout(setup.layout_id)))
+	setup.speed = setup.vel
+	setup.acceleration = setup.acc
+	setup.stability = setup.stab
 	setup.clamp_stats()
 	return setup
 
 
 func random_loadout(rng: SeededRng) -> Dictionary:
-	var loadout: Dictionary = {}
-	for cat_id in CATEGORY_ORDER:
-		loadout[cat_id] = TIER_ORDER[rng.next_index(TIER_ORDER.size())]
-	loadout["layout"] = random_layout_id(rng)
+	return random_loadout_for_car(rng, default_car_id)
+
+
+func random_loadout_for_car(rng: SeededRng, car_id: String) -> Dictionary:
+	var loadout: Dictionary = stock_loadout()
+	var resolved: String = str(get_car(car_id).get("id", default_car_id))
+	loadout["car_id"] = resolved
+	loadout["layout"] = default_layout_for_car(resolved)
+	var cats: Array[String] = CATEGORY_ORDER.duplicate()
+	for i in range(cats.size() - 1, 0, -1):
+		var j: int = rng.next_index(i + 1)
+		var tmp: String = cats[i]
+		cats[i] = cats[j]
+		cats[j] = tmp
+	for cat_id in cats:
+		var options: Array[String] = compatible_part_ids(cat_id, resolved)
+		if options.is_empty():
+			loadout[cat_id] = "stock"
+			continue
+		var pick: String = options[rng.next_index(options.size())]
+		var trial: Dictionary = loadout.duplicate(true)
+		trial[cat_id] = pick
+		if bool(validate_loadout(trial).get("ok", false)):
+			loadout[cat_id] = pick
+		else:
+			loadout[cat_id] = "stock"
+	var layouts_ok: Array[String] = compatible_layout_ids(resolved)
+	if not layouts_ok.is_empty():
+		loadout["layout"] = layouts_ok[rng.next_index(layouts_ok.size())]
 	return loadout
 
 
@@ -530,11 +608,149 @@ func random_layout_id(rng: SeededRng) -> String:
 
 
 func assemble_ai_setup(rng: SeededRng, color_hex: String, display_name: String, car_id: String) -> CarSetup:
-	var setup: CarSetup = assemble_setup(random_loadout(rng))
+	var resolved: String = car_id
+	if not cars_by_id.has(resolved):
+		resolved = default_car_id
+	var setup: CarSetup = assemble_setup(random_loadout_for_car(rng, resolved))
 	setup.id = car_id
 	setup.display_name = display_name
 	setup.color_hex = color_hex
 	return setup
+
+
+func chassis_code_for_car(car_id: String) -> String:
+	var car: Dictionary = get_car(car_id)
+	var chassis: String = str(car.get("chassis", ""))
+	if chassis == "FM" or chassis == "RM":
+		return chassis
+	return "FM" if str(car.get("motore", "")) == "anteriore" else "RM"
+
+
+func chassis_code_for_layout(layout_id: String) -> String:
+	return "FM" if layout_id.begins_with("anteriore_") else "RM"
+
+
+func car_slot_budget(car_id: String) -> int:
+	if car_id.is_empty() or not cars_by_id.has(car_id):
+		return 5
+	return clampi(int(get_car(car_id).get("slots", 5)), 4, 7)
+
+
+func part_slot_cost(part: Dictionary) -> int:
+	if part.has("slots"):
+		return maxi(int(part.get("slots", 0)), 0)
+	return slot_cost_for_tier(str(part.get("id", "stock")))
+
+
+func slot_cost_for_tier(part_id: String) -> int:
+	match part_id:
+		"v1", "v2":
+			return 1
+		"v3", "estrema":
+			return 2
+		_:
+			return 0
+
+
+func part_chassis_compat(part: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var raw: Variant = part.get("chassisCompat", ["FM", "RM"])
+	if typeof(raw) == TYPE_ARRAY:
+		for item in raw:
+			out.append(str(item))
+	if out.is_empty():
+		out.append("FM")
+		out.append("RM")
+	return out
+
+
+func is_part_compatible(part: Dictionary, chassis: String) -> bool:
+	return part_chassis_compat(part).has(chassis)
+
+
+func compatible_part_ids(category_id: String, car_id: String) -> Array[String]:
+	var chassis: String = chassis_code_for_car(car_id)
+	var ids: Array[String] = []
+	var category: Dictionary = get_category(category_id)
+	var list: Variant = category.get("pezzi", [])
+	if typeof(list) != TYPE_ARRAY:
+		return ids
+	for item in list:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var part: Dictionary = item
+		if is_part_compatible(part, chassis):
+			ids.append(str(part.get("id", "stock")))
+	return ids
+
+
+func compatible_layout_ids(car_id: String) -> Array[String]:
+	var chassis: String = chassis_code_for_car(car_id)
+	var ids: Array[String] = []
+	for layout in layouts:
+		var layout_id: String = str(layout.get("id", ""))
+		if chassis_code_for_layout(layout_id) == chassis:
+			ids.append(layout_id)
+	return ids
+
+
+func validate_loadout(loadout: Dictionary) -> Dictionary:
+	var car_id: String = str(loadout.get("car_id", ""))
+	var chassis: String = chassis_code_for_car(car_id) if not car_id.is_empty() else chassis_code_for_layout(str(loadout.get("layout", default_layout_id)))
+	var layout_id: String = str(loadout.get("layout", default_layout_id))
+	var slots_total: int = car_slot_budget(car_id)
+	var slots_used: int = 0
+	var errors: Array[String] = []
+	if not car_id.is_empty() and chassis_code_for_layout(layout_id) != chassis:
+		errors.append("layout %s is not compatible with chassis %s" % [layout_id, chassis])
+	for cat_id in CATEGORY_ORDER:
+		var part_id: String = str(loadout.get(cat_id, "stock"))
+		var part: Dictionary = get_part(cat_id, part_id)
+		slots_used += part_slot_cost(part)
+		if not car_id.is_empty() and not is_part_compatible(part, chassis):
+			errors.append("%s %s is not compatible with chassis %s" % [cat_id, part_id, chassis])
+	if slots_used > slots_total:
+		errors.append("slot budget exceeded: %d / %d" % [slots_used, slots_total])
+	return {
+		"ok": errors.is_empty(),
+		"slots_used": slots_used,
+		"slots_total": slots_total,
+		"chassis": chassis,
+		"errors": errors,
+	}
+
+
+func sanitize_loadout(loadout: Dictionary) -> Dictionary:
+	var cleaned: Dictionary = stock_loadout()
+	for key in loadout.keys():
+		cleaned[str(key)] = str(loadout[key])
+	var car_id: String = str(cleaned.get("car_id", ""))
+	if not car_id.is_empty():
+		var layouts_ok: Array[String] = compatible_layout_ids(car_id)
+		if not layouts_ok.is_empty() and not layouts_ok.has(str(cleaned.get("layout", ""))):
+			cleaned["layout"] = layouts_ok[0]
+	for cat_id in CATEGORY_ORDER:
+		var trial: Dictionary = cleaned.duplicate(true)
+		if not bool(validate_loadout(trial).get("ok", false)):
+			cleaned[cat_id] = "stock"
+	if not bool(validate_loadout(cleaned).get("ok", false)):
+		for cat_id in CATEGORY_ORDER:
+			cleaned[cat_id] = "stock"
+	return cleaned
+
+
+func _tier_index(part_id: String) -> int:
+	match part_id:
+		"v1":
+			return 1
+		"v2":
+			return 2
+		"v3":
+			return 3
+		"estrema":
+			return 4
+		_:
+			return 0
 
 
 func build_track(track_id: String) -> RaceTrack:
@@ -560,12 +776,15 @@ func _apply_layout(setup: CarSetup, layout_id: String) -> void:
 	setup.layout_acc = float(layout.get("acc", 1.0))
 	setup.layout_grip = float(layout.get("grip", 1.0))
 	setup.layout_stab = float(layout.get("stab", 1.0))
-	setup.mass = float(layout.get("mass", 1.0))
-	setup.weight_front = float(layout.get("weight_front", 0.5))
-	setup.takeoff_mult = float(layout.get("takeoff", 1.0))
 	setup.drag_mult = float(layout.get("drag", 1.0))
-	setup.corner_mult = float(layout.get("corner", 1.0))
-	setup.exit_traction = float(layout.get("exit_traction", 1.0))
+	PhysicsConfig.ensure_loaded()
+	var profile: Dictionary = PhysicsConfig.chassis_profile(PhysicsConfig.chassis_kind_for_layout(setup.layout_id))
+	setup.mass = PhysicsConfig.mass_from_weight(setup.weight, float(layout.get("mass", 1.0)))
+	setup.weight_front = float(profile.get("front_weight_bias", layout.get("weight_front", 0.5)))
+	setup.takeoff_mult = float(profile.get("takeoff_pitch_factor", layout.get("takeoff", 1.0)))
+	setup.corner_mult = float(profile.get("corner_factor", layout.get("corner", 1.0)))
+	setup.exit_traction = float(profile.get("exit_factor", layout.get("exit_traction", 1.0)))
+	setup.chassis = chassis_code_for_layout(setup.layout_id)
 
 
 func _load_cars() -> void:

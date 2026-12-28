@@ -28,6 +28,8 @@ var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _stats: StatBars
+var _slots: Label
+var _compat: Label
 var _back: Button
 var _confirm: Button
 var _layout_option: OptionButton
@@ -51,7 +53,7 @@ func _ready() -> void:
 
 func bind_catalog(p_catalog: Catalog, p_loadout: Dictionary) -> void:
 	catalog = p_catalog
-	loadout = p_loadout.duplicate(true)
+	loadout = catalog.sanitize_loadout(p_loadout)
 	_prev_stats = {}
 	_rebuild_options()
 	_refresh_visuals()
@@ -154,6 +156,16 @@ func _build() -> void:
 	_stats = StatBars.new()
 	_stats.name = "WorkshopStats"
 	box.add_child(_stats)
+	_slots = Label.new()
+	_slots.name = "WorkshopSlots"
+	_slots.text = "Slots: 0 / 5"
+	UiChrome.apply_label(_slots, 14, UiChrome.ACCENT)
+	box.add_child(_slots)
+	_compat = Label.new()
+	_compat.name = "WorkshopCompat"
+	_compat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UiChrome.apply_label(_compat, 13)
+	box.add_child(_compat)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -168,6 +180,8 @@ func _build() -> void:
 	_confirm.text = "CONFIRM SETUP"
 	UiChrome.apply_button(_confirm, 16, true)
 	_confirm.pressed.connect(func() -> void:
+		if catalog != null and not bool(catalog.validate_loadout(loadout).get("ok", false)):
+			return
 		UiChrome.play_ui("sfx_ui_prompt")
 		loadout_changed.emit(loadout.duplicate(true))
 		confirm_pressed.emit()
@@ -230,6 +244,10 @@ func _rebuild_options() -> void:
 				var caption := "Stock"
 				if str(part.get("id", "stock")) != "stock":
 					caption = "%s · %s" % [str(part.get("tier", "")), str(part.get("nome", ""))]
+				var car_id: String = str(loadout.get("car_id", ""))
+				var chassis: String = catalog.chassis_code_for_car(car_id) if not car_id.is_empty() else catalog.chassis_code_for_layout(str(loadout.get("layout", catalog.default_layout_id)))
+				if str(part.get("id", "stock")) != "stock" and not catalog.is_part_compatible(part, chassis):
+					caption += " · incompatible"
 				option.add_item(caption)
 				option.set_item_metadata(idx, str(part.get("id", "stock")))
 				if str(part.get("id", "")) == selected_id:
@@ -258,8 +276,14 @@ func _add_layout_selector() -> void:
 	var selected_id: String = str(loadout.get("layout", catalog.default_layout_id))
 	var selected_idx: int = 0
 	var idx: int = 0
+	var car_id: String = str(loadout.get("car_id", ""))
+	var allowed_layouts: Array[String] = []
+	if not car_id.is_empty():
+		allowed_layouts = catalog.compatible_layout_ids(car_id)
 	for layout in catalog.layouts:
 		var layout_id: String = str(layout.get("id", ""))
+		if not allowed_layouts.is_empty() and not allowed_layouts.has(layout_id):
+			continue
 		_layout_option.add_item(catalog.layout_display_name(layout_id))
 		_layout_option.set_item_metadata(idx, layout_id)
 		if layout_id == selected_id:
@@ -284,7 +308,16 @@ func _on_part_selected(category_id: String, option: OptionButton, index: int) ->
 	if _updating_ui:
 		return
 	selected_category = category_id
+	var previous: String = str(loadout.get(category_id, "stock"))
 	loadout[category_id] = str(option.get_item_metadata(index))
+	var report: Dictionary = catalog.validate_loadout(loadout)
+	if not bool(report.get("ok", false)):
+		loadout[category_id] = previous
+		_updating_ui = true
+		_rebuild_options()
+		_updating_ui = false
+		_refresh_stats()
+		return
 	UiChrome.play_ui("sfx_ui_equip")
 	_refresh_visuals()
 	_refresh_stats()
@@ -294,7 +327,12 @@ func _on_part_selected(category_id: String, option: OptionButton, index: int) ->
 func _on_layout_selected(index: int) -> void:
 	if _updating_ui or _layout_option == null:
 		return
+	var previous_layout: String = str(loadout.get("layout", catalog.default_layout_id))
 	loadout["layout"] = str(_layout_option.get_item_metadata(index))
+	if not bool(catalog.validate_loadout(loadout).get("ok", false)):
+		loadout["layout"] = previous_layout
+		_refresh_stats()
+		return
 	selected_category = "telaio"
 	UiChrome.play_ui("sfx_ui_equip")
 	_refresh_visuals()
@@ -340,6 +378,17 @@ func _refresh_stats() -> void:
 	var maximum: Dictionary = catalog.max_display_stats(car_id, str(loadout.get("layout", catalog.default_layout_id)))
 	_stats.set_stats(current, maximum, _prev_stats)
 	_prev_stats = current.duplicate(true)
+	var report: Dictionary = catalog.validate_loadout(loadout)
+	if _slots != null:
+		_slots.text = "Slots: %d / %d" % [int(report.get("slots_used", 0)), int(report.get("slots_total", 5))]
+	if _compat != null:
+		var errors: Array = report.get("errors", [])
+		if bool(report.get("ok", false)):
+			_compat.text = "Chassis %s · setup valid" % str(report.get("chassis", ""))
+		else:
+			_compat.text = "Invalid setup: %s" % ", ".join(PackedStringArray(errors))
+	if _confirm != null:
+		_confirm.disabled = not bool(report.get("ok", false))
 
 
 func _toggle_layout() -> void:

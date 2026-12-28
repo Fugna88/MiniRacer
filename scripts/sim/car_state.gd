@@ -51,6 +51,11 @@ var lane_changed_this_sector: bool = false
 var race_pos: int = 1
 var last_delta_vz: float = 0.0
 var hop_airtime: float = 0.0
+var coasting: bool = false
+var retired: bool = false
+var dnf_reason: String = ""
+var coast_stall_time: float = 0.0
+var on_bump_latched: bool = false
 
 
 func to_snapshot() -> Dictionary:
@@ -66,11 +71,17 @@ func to_snapshot() -> Dictionary:
 		"position": position,
 		"surface_z": surface_z,
 		"battery": battery,
+		"battery_pct": battery * 100.0,
 		"stability": stability,
+		"coasting": coasting,
+		"retired": retired,
+		"retired_battery": retired and dnf_reason == "retired_battery",
+		"dnf_reason": dnf_reason,
 		"lap": lap,
 		"sector": sector,
 		"finished": finished,
 		"finish_time": finish_time,
+		"done": finished or retired,
 		"course_out": course_out,
 		"course_out_timer": course_out_timer,
 		"course_out_count": course_out_count,

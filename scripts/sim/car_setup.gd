@@ -14,6 +14,11 @@ var acc: float = 50.0
 var grip: float = 50.0
 var stab: float = 50.0
 var risk: float = 0.0
+var speed: float = 50.0
+var acceleration: float = 50.0
+var weight: float = 50.0
+var stability: float = 50.0
+var efficiency: float = 50.0
 var downforce: float = 0.0
 var cost_cr: int = 0
 var part_ids: Dictionary = {}
@@ -29,22 +34,55 @@ var layout_vel: float = 1.0
 var layout_acc: float = 1.0
 var layout_grip: float = 1.0
 var layout_stab: float = 1.0
+var engine_speed: float = 60.5
+var engine_acc: float = 19.0
+var engine_grip: float = 42.5
+var engine_stab: float = 42.5
+var roller_tier: int = 0
+var battery_tier: int = 0
+var slots_used: int = 0
+var slots_total: int = 5
+var setup_valid: bool = true
+var chassis: String = "RM"
+var car_id: String = ""
 
 
 func clamp_stats() -> void:
+	PhysicsConfig.ensure_loaded()
 	vel = clampf(vel, 10.0, 220.0)
 	acc = clampf(acc, 10.0, 220.0)
 	grip = clampf(grip, 10.0, 220.0)
 	stab = clampf(stab, 10.0, 220.0)
 	risk = clampf(risk, -60.0, 80.0)
+	speed = clampf(speed, 0.0, 100.0)
+	acceleration = clampf(acceleration, 0.0, 100.0)
+	weight = clampf(weight, 0.0, 100.0)
+	stability = clampf(stability, 0.0, 100.0)
+	efficiency = clampf(efficiency, PhysicsConfig.efficiency_stat_clamp.x, PhysicsConfig.efficiency_stat_clamp.y)
 	downforce = clampf(downforce, 0.0, 8.0)
 	cost_cr = maxi(cost_cr, 0)
-	mass = clampf(mass, 0.70, 1.40)
+	mass = clampf(mass, PhysicsConfig.mass_clamp.x, PhysicsConfig.mass_clamp.y)
 	weight_front = clampf(weight_front, 0.25, 0.75)
 	takeoff_mult = clampf(takeoff_mult, 0.45, 1.60)
 	drag_mult = clampf(drag_mult, 0.70, 1.40)
 	corner_mult = clampf(corner_mult, 0.70, 1.30)
 	exit_traction = clampf(exit_traction, 0.70, 1.30)
+	slots_used = maxi(slots_used, 0)
+	slots_total = clampi(slots_total, 4, 7)
+	roller_tier = clampi(roller_tier, 0, 4)
+	battery_tier = clampi(battery_tier, 0, 4)
+	_refresh_engine_maps()
+
+
+func _refresh_engine_maps() -> void:
+	PhysicsConfig.ensure_loaded()
+	speed = vel
+	acceleration = acc
+	stability = stab
+	engine_speed = PhysicsConfig.map_speed(speed)
+	engine_acc = PhysicsConfig.map_acc(acceleration)
+	engine_grip = PhysicsConfig.map_grip(grip)
+	engine_stab = PhysicsConfig.map_stab(stability)
 
 
 func to_dict() -> Dictionary:
@@ -57,6 +95,22 @@ func to_dict() -> Dictionary:
 		"grip": grip,
 		"stab": stab,
 		"risk": risk,
+		"speed": speed,
+		"acceleration": acceleration,
+		"weight": weight,
+		"stability": stability,
+		"efficiency": efficiency,
+		"engine_speed": engine_speed,
+		"engine_acc": engine_acc,
+		"engine_grip": engine_grip,
+		"engine_stab": engine_stab,
+		"roller_tier": roller_tier,
+		"battery_tier": battery_tier,
+		"slots_used": slots_used,
+		"slots_total": slots_total,
+		"setup_valid": setup_valid,
+		"chassis": chassis,
+		"car_id": car_id,
 		"downforce": downforce,
 		"cost_cr": cost_cr,
 		"part_ids": part_ids.duplicate(true),
@@ -80,11 +134,23 @@ static func from_dict(data: Dictionary) -> CarSetup:
 	setup.id = str(data.get("id", ""))
 	setup.display_name = str(data.get("display_name", setup.id))
 	setup.color_hex = str(data.get("color_hex", "#d62828"))
-	setup.vel = float(data.get("vel", 50.0))
-	setup.acc = float(data.get("acc", 50.0))
+	setup.vel = float(data.get("vel", data.get("speed", 50.0)))
+	setup.acc = float(data.get("acc", data.get("acceleration", 50.0)))
 	setup.grip = float(data.get("grip", 50.0))
-	setup.stab = float(data.get("stab", 50.0))
+	setup.stab = float(data.get("stab", data.get("stability", 50.0)))
 	setup.risk = float(data.get("risk", 0.0))
+	setup.speed = float(data.get("speed", setup.vel))
+	setup.acceleration = float(data.get("acceleration", setup.acc))
+	setup.weight = float(data.get("weight", 50.0))
+	setup.stability = float(data.get("stability", setup.stab))
+	setup.efficiency = float(data.get("efficiency", 50.0))
+	setup.roller_tier = int(data.get("roller_tier", 0))
+	setup.battery_tier = int(data.get("battery_tier", 0))
+	setup.slots_used = int(data.get("slots_used", 0))
+	setup.slots_total = int(data.get("slots_total", 5))
+	setup.setup_valid = bool(data.get("setup_valid", true))
+	setup.chassis = str(data.get("chassis", "RM"))
+	setup.car_id = str(data.get("car_id", ""))
 	setup.downforce = float(data.get("downforce", 0.0))
 	setup.cost_cr = int(data.get("cost_cr", 0))
 	var parts: Variant = data.get("part_ids", {})

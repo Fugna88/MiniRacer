@@ -156,9 +156,18 @@ func update_from_snapshot(snap: Dictionary, player_index: int, laps_total: int, 
 	elif bool(car.get("course_out", false)):
 		status_text = "COURSE OUT  %.1fs" % maxf(float(car.get("course_out_timer", 0.0)), 0.0)
 		status_color = Color(1.0, 0.35, 0.28)
+	elif bool(car.get("retired_battery", false)) or str(car.get("dnf_reason", "")) == "retired_battery":
+		status_text = "BATTERY OUT"
+		status_color = Color(1.0, 0.45, 0.28)
+	elif bool(car.get("retired", false)):
+		status_text = "DNF"
+		status_color = Color(1.0, 0.45, 0.28)
 	elif bool(car.get("finished", false)):
 		status_text = "FINISH  %.2fs" % float(car.get("finish_time", 0.0))
 		status_color = Color(0.55, 1.0, 0.55)
+	elif bool(car.get("coasting", false)):
+		status_text = "COASTING"
+		status_color = Color(1.0, 0.82, 0.35)
 	elif bool(car.get("airborne", false)):
 		status_text = "JUMP"
 		status_color = Color(0.55, 0.85, 1.0)
