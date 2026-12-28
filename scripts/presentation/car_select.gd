@@ -8,6 +8,7 @@ signal layout_changed(vertical: bool)
 var catalog: Catalog
 var selected_car_id: String = ""
 var mode: String = "arcade"
+var owned_car_ids: Array[String] = []
 var _root: Control
 var _bg: TextureRect
 var _header: PanelContainer
@@ -50,6 +51,13 @@ func bind_catalog(p_catalog: Catalog, p_selected_id: String = "", p_mode: String
 		selected_car_id = catalog.default_car_id
 	_refresh_car()
 	_on_resize()
+
+
+func bind_owned_cars(car_ids: Array[String]) -> void:
+	owned_car_ids = car_ids.duplicate()
+	if mode == "career" and not owned_car_ids.is_empty() and not owned_car_ids.has(selected_car_id):
+		selected_car_id = owned_car_ids[0]
+	_refresh_car()
 
 
 func set_mode(p_mode: String) -> void:
@@ -206,6 +214,8 @@ func _cycle(step: int) -> void:
 	if catalog == null:
 		return
 	var ids: Array[String] = catalog.car_ids()
+	if mode == "career" and not owned_car_ids.is_empty():
+		ids = owned_car_ids.duplicate()
 	if ids.is_empty():
 		return
 	var idx: int = ids.find(selected_car_id)

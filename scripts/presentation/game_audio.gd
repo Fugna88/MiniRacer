@@ -198,6 +198,18 @@ func play_boss() -> void:
 	_play_bgm_path(AssetsManifest.audio_path("bgm_boss"))
 
 
+func play_boss_victory() -> void:
+	_race_active = false
+	_results_latched = true
+	_stop_race_sfx()
+	unlock()
+	var path: String = AssetsManifest.audio_path("bgm_boss_victory")
+	if path.is_empty():
+		play_results()
+		return
+	_play_sfx(path)
+
+
 func _make_player(player_name: String) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.name = player_name

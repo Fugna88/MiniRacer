@@ -1,0 +1,108 @@
+{
+  "bosses": [
+    {
+      "id": "loc1_boss",
+      "location": 1,
+      "location_id": "garage",
+      "boss_name": "Marco \"The Neighbor\"",
+      "track": "03_garage_g3_rettangolo_uscite",
+      "track_name": "Exit Rectangle",
+      "car_id": "gt_coupe_02",
+      "calibrated_car": "car_02",
+      "calibrated_car_name": "Spark Dash RM",
+      "calibrated_chassis": "rear_motor",
+      "calibrated_parts": ["mot_1", "trn_1", "aer_1", "tir_1"],
+      "budget_cr": 800,
+      "loadout": {
+        "car_id": "gt_coupe_02",
+        "layout": "posteriore_rwd",
+        "motore": "v1",
+        "rapporti": "v1",
+        "trasmissione": "stock",
+        "gomme": "v1",
+        "telaio": "stock",
+        "rulli": "stock",
+        "batteria": "stock",
+        "aero": "v1"
+      }
+    },
+    {
+      "id": "loc2_boss",
+      "location": 2,
+      "location_id": "school",
+      "boss_name": "Elena \"The Brain\"",
+      "track": "06_scuola_g3_esagono_ritmo",
+      "track_name": "Rhythm Hexagon",
+      "car_id": "fm01_vipera_fm",
+      "calibrated_car": "car_04",
+      "calibrated_car_name": "Iron Bull FM",
+      "calibrated_chassis": "front_motor",
+      "calibrated_parts": ["mot_2", "aer_1", "tir_1"],
+      "budget_cr": 2050,
+      "loadout": {
+        "car_id": "fm01_vipera_fm",
+        "layout": "anteriore_fwd",
+        "motore": "v2",
+        "rapporti": "stock",
+        "trasmissione": "stock",
+        "gomme": "v1",
+        "telaio": "stock",
+        "rulli": "stock",
+        "batteria": "stock",
+        "aero": "v1"
+      }
+    },
+    {
+      "id": "loc3_boss",
+      "location": 3,
+      "location_id": "court",
+      "boss_name": "Dario \"Turbo\"",
+      "track": "09_campo_g3_campo_esse_veloci",
+      "track_name": "Fast Field Esses",
+      "car_id": "buggy_rally_03",
+      "calibrated_car": "car_05",
+      "calibrated_car_name": "Track Hawk RM",
+      "calibrated_chassis": "rear_motor",
+      "calibrated_parts": ["mot_2", "trn_2", "rol_1", "aer_1", "tir_1"],
+      "budget_cr": 4750,
+      "loadout": {
+        "car_id": "buggy_rally_03",
+        "layout": "posteriore_rwd",
+        "motore": "v2",
+        "rapporti": "v3",
+        "trasmissione": "stock",
+        "gomme": "v1",
+        "telaio": "stock",
+        "rulli": "v1",
+        "batteria": "stock",
+        "aero": "v1"
+      }
+    },
+    {
+      "id": "loc4_boss",
+      "location": 4,
+      "location_id": "shop",
+      "boss_name": "Master Kenji",
+      "track": "12_negozio_g3_campionato_tecnico",
+      "track_name": "Technical Championship",
+      "car_id": "fm03_baja_truck_fm",
+      "calibrated_car": "car_08",
+      "calibrated_car_name": "Apex Titan FM",
+      "calibrated_chassis": "front_motor",
+      "calibrated_parts": ["trn_1", "rol_2", "aer_1", "bat_2", "tir_1"],
+      "budget_cr": 10350,
+      "loadout": {
+        "car_id": "fm03_baja_truck_fm",
+        "layout": "anteriore_fwd",
+        "motore": "stock",
+        "rapporti": "v1",
+        "trasmissione": "stock",
+        "gomme": "v1",
+        "telaio": "stock",
+        "rulli": "v2",
+        "batteria": "v2",
+        "aero": "v1"
+      }
+    }
+  ]
+}

@@ -34,6 +34,8 @@
   "icon_school": "res://assets/ui/icon_school.png",
   "icon_court": "res://assets/ui/icon_court.png",
   "icon_shop": "res://assets/ui/icon_shop.png",
+  "player_walk_sheet": "res://assets/character/player_walk_sheet.png",
+  "player_walk_spec": "res://assets/character/player_walk_spec.json",
   "car_01_hd": "res://assets/cars/car_01_aero_formula_hd.png",
   "car_02_hd": "res://assets/cars/car_02_gt_coupe_hd.png",
   "car_03_hd": "res://assets/cars/car_03_buggy_rally_hd.png",

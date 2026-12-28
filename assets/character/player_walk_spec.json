@@ -1,0 +1,23 @@
+{
+  "frame_width": 48,
+  "frame_height": 48,
+  "columns": 4,
+  "rows": 4,
+  "row_order": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "frame_order": [
+    "idle",
+    "step_left",
+    "idle",
+    "step_right"
+  ],
+  "recommended_fps": 8,
+  "pivot": [
+    24,
+    42
+  ]
+}
