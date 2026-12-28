@@ -1,0 +1,128 @@
+{
+  "id": "09_campo_g3_campo_esse_veloci",
+  "nome": "Esse Veloci del Campo",
+  "location": "Campo sportivo",
+  "gara": 3,
+  "difficolta": "Avanzata",
+  "livello_difficolta": 9,
+  "caratteristica_premiata": "Velocità e controllo nelle esse larghe",
+  "descrizione": "Circuito grande con due esse larghe e angoli misti: alterna tratti veloci a cambi di direzione.",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 4.2
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": 45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 2.1
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": -45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 4.2
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.88,
+      "angolo_gradi": 90,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": 90,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 4.2
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": 45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 2.1
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": -45,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 4.2
+    },
+    {
+      "tipo": "curva",
+      "raggio": 5.88,
+      "angolo_gradi": 90,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": 90,
+      "bank_gradi": 0,
+      "colore": "blu"
+    }
+  ]
+}

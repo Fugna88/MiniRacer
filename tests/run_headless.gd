@@ -39,6 +39,7 @@ func _run_all() -> void:
 	_check_block9_auto_setup()
 	_check_block10_ui_sprites_camera()
 	_check_block11_arcade_flow_and_assets()
+	_check_block12_ui_assets_and_tracks()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -799,8 +800,8 @@ func _check_hud_layout_and_minimap() -> void:
 		hud.queue_free()
 		return
 	var layout_btn: Button = hud.find_child("LayoutToggle", true, false) as Button
-	if layout_btn == null or layout_btn.text != "HUD: Orizz.":
-		_fail("horizontal HUD toggle should read HUD: Orizz.")
+	if layout_btn == null or layout_btn.text != "HUD: Landscape":
+		_fail("horizontal HUD toggle should read HUD: Landscape")
 		hud.queue_free()
 		return
 	var telaio: OptionButton = hud.find_child("LayoutSelector", true, false) as OptionButton
@@ -813,8 +814,8 @@ func _check_hud_layout_and_minimap() -> void:
 		_fail("HUD should enter vertical layout")
 		hud.queue_free()
 		return
-	if layout_btn.text != "HUD: Vert.":
-		_fail("vertical HUD toggle should read HUD: Vert.")
+	if layout_btn.text != "HUD: Portrait":
+		_fail("vertical HUD toggle should read HUD: Portrait")
 		hud.queue_free()
 		return
 	telaio = hud.find_child("LayoutSelector", true, false) as OptionButton
@@ -951,14 +952,14 @@ func _check_car_catalog() -> void:
 
 func _check_track_menu_catalog() -> void:
 	var catalog := _catalog()
-	if catalog.track_menu.size() != 4:
-		_fail("expected 4 playable track menu slots, got %d" % catalog.track_menu.size())
+	if catalog.track_menu.size() != 16:
+		_fail("expected oval + 3 regression + 12 arcade track slots, got %d" % catalog.track_menu.size())
 		return
 	var expected_names := {
-		"circuito_4corsie": "Ovale Mini4WD — Blocco 5",
-		"pista_01_facile": "Pista 01 — Facile",
-		"pista_02_media": "Pista 02 — Media",
-		"pista_03_difficile": "Pista 03 — Difficile",
+		"circuito_4corsie": "Mini4WD Oval — Block 5",
+		"pista_01_facile": "Track 01 — Easy",
+		"pista_02_media": "Track 02 — Medium",
+		"pista_03_difficile": "Track 03 — Hard",
 	}
 	for track_id in expected_names.keys():
 		var entry: Dictionary = catalog.get_track_entry(str(track_id))
@@ -985,14 +986,17 @@ func _check_track_menu_catalog() -> void:
 		_fail("oval specs missing")
 		return
 	var spec_text := str(specs)
-	for needed in ["4 corsie", "Lane Changer", "2 Dossi", "1 Parabolica"]:
+	for needed in ["4 lanes", "Lane Changer", "2 Bumps", "1 Banked Curve"]:
 		if spec_text.find(needed) < 0:
 			_fail("oval specs should include %s" % needed)
 			return
-	if catalog.playable_track_ids().size() != 4:
-		_fail("all 4 Block 6 tracks should be playable")
+	if catalog.playable_track_ids().size() != 16:
+		_fail("oval, 3 regression tracks and 12 arcade tracks should be playable")
 		return
-	_ok("track catalog: 4 playable circuits including oval + Facile/Media/Difficile")
+	if catalog.arcade_track_ids().size() != 12:
+		_fail("expected 12 arcade tracks, got %d" % catalog.arcade_track_ids().size())
+		return
+	_ok("track catalog: reference oval + 12 arcade location tracks")
 
 
 func _check_all_playable_tracks() -> void:
@@ -1059,89 +1063,84 @@ func _check_all_playable_tracks() -> void:
 			_fail("%s snapshot missing after tick" % track_id)
 			return
 	_ok("all 4 tracks load, close, render, and simulate one tick")
+	for track_id in catalog.arcade_track_ids():
+		var track: RaceTrack = catalog.build_track(track_id)
+		if track.id != track_id:
+			_fail("build_track(%s) loaded id %s" % [track_id, track.id])
+			return
+		if track.lane_count != 4:
+			_fail("%s must have 4 lanes" % track_id)
+			return
+		var start: TrackSample = track.sample(0.0)
+		var end: TrackSample = track.sample(track.total_length)
+		if start.position.distance_to(end.position) > 0.12:
+			_fail("%s is not closed" % track_id)
+			return
+		if not track.has_crossover:
+			_fail("%s missing lane-changer crossover" % track_id)
+			return
+		var setup: CarSetup = catalog.assemble_setup(catalog.stock_loadout())
+		var config := RaceConfig.new()
+		config.track_id = track.id
+		config.seed = 21
+		config.player_lane = track.player_lane
+		config.setups = [setup]
+		var sim := RaceSim.new()
+		sim.start(config, track)
+		sim.step()
+		if sim.cars.is_empty() or sim.tick != 1:
+			_fail("%s simulation tick failed" % track_id)
+			return
+	_ok("12 arcade tracks load, close, and simulate one tick")
 
 
 func _check_selection_menus() -> void:
 	var catalog := _catalog()
 	var cars := CarSelectMenu.new()
 	root.add_child(cars)
-	cars.bind_catalog(catalog, catalog.default_car_id)
+	cars.bind_catalog(catalog, catalog.default_car_id, "arcade")
 	cars.set_layout_vertical(false)
-	if cars.find_child("Title", true, false) == null:
-		_fail("car select title missing")
-		cars.queue_free()
-		return
 	var title: Label = cars.find_child("Title", true, false) as Label
-	if title == null or title.text != "Selezione Auto":
-		_fail("car select should be titled Selezione Auto")
+	if title == null or title.text != "Select Car":
+		_fail("car select should be titled Select Car")
 		cars.queue_free()
 		return
 	var subtitle: Label = cars.find_child("CarSelectSubtitle", true, false) as Label
-	if subtitle == null or subtitle.text.find("9 vetture HD") < 0 or subtitle.text.find("scorri") < 0:
-		_fail("car select subtitle should mention 9 HD cars and scrolling")
+	if subtitle == null or subtitle.text.find("9 HD cars") < 0:
+		_fail("car select subtitle should mention 9 HD cars")
 		cars.queue_free()
 		return
-	var sample_card: Control = cars.find_child("CarCard_%s" % catalog.default_car_id, true, false) as Control
-	if sample_card == null or sample_card.mouse_filter != Control.MOUSE_FILTER_PASS:
-		_fail("car cards should pass mouse events so the list can scroll on touch")
+	if cars.find_child("CarHd", true, false) == null:
+		_fail("car select should show the HD showcase")
 		cars.queue_free()
 		return
-	var card_count := 0
-	for car in catalog.cars:
-		var card: Node = cars.find_child("CarCard_%s" % str(car.get("id", "")), true, false)
-		if card == null:
-			_fail("car select missing card for %s" % str(car.get("id", "")))
-			cars.queue_free()
-			return
-		card_count += 1
-	if card_count != 9:
-		_fail("car select should show 9 HD cards, got %d" % card_count)
+	if cars.find_child("ArrowLeft", true, false) == null or cars.find_child("ArrowRight", true, false) == null:
+		_fail("car select should expose left/right arrows")
+		cars.queue_free()
+		return
+	if cars.find_child("StatBars", true, false) == null:
+		_fail("car select should show the 5 stat bars")
 		cars.queue_free()
 		return
 	if cars.find_child("AudioToggle", true, false) == null:
 		_fail("car select should expose an Audio On/Off toggle")
 		cars.queue_free()
 		return
-	var vai_officina: Button = cars.find_child("ConfirmCar", true, false) as Button
-	if vai_officina == null or vai_officina.text != "VAI IN OFFICINA":
-		_fail("car select should send the player to Officina")
+	var confirm_car: Button = cars.find_child("ConfirmCar", true, false) as Button
+	if confirm_car == null or confirm_car.text != "GO TO WORKSHOP":
+		_fail("arcade car select should send the player to the Workshop")
 		cars.queue_free()
 		return
-	cars.bind_catalog(catalog, "")
-	vai_officina = cars.find_child("ConfirmCar", true, false) as Button
-	if vai_officina == null or not vai_officina.disabled:
-		_fail("VAI IN OFFICINA should stay disabled until a car is tapped")
+	var start_id: String = cars.selected_car_id
+	cars.call("_cycle", 1)
+	if cars.selected_car_id == start_id:
+		_fail("right arrow should cycle to the next car")
 		cars.queue_free()
 		return
-	var tap_card: Control = cars.find_child("CarCard_%s" % catalog.default_car_id, true, false) as Control
-	if tap_card == null:
-		_fail("car select missing default card for tap check")
-		cars.queue_free()
-		return
-	var tap_pos: Vector2 = tap_card.get_global_rect().get_center()
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	press.position = tap_card.get_local_mouse_position()
-	press.global_position = tap_pos
-	cars.call("_on_card_input", catalog.default_car_id, press)
-	var mixed_touch := InputEventScreenTouch.new()
-	mixed_touch.pressed = true
-	mixed_touch.position = Vector2(8.0, 8.0)
-	cars.call("_on_card_input", catalog.default_car_id, mixed_touch)
-	var release := InputEventMouseButton.new()
-	release.button_index = MOUSE_BUTTON_LEFT
-	release.pressed = false
-	release.position = tap_card.get_local_mouse_position()
-	release.global_position = tap_pos
-	cars.call("_on_card_input", catalog.default_car_id, release)
-	if cars.selected_car_id != catalog.default_car_id:
-		_fail("mobile/web tap should select the car card, got %s" % cars.selected_car_id)
-		cars.queue_free()
-		return
-	vai_officina = cars.find_child("ConfirmCar", true, false) as Button
-	if vai_officina == null or vai_officina.disabled:
-		_fail("VAI IN OFFICINA should enable immediately after a car tap")
+	cars.bind_catalog(catalog, catalog.default_car_id, "career")
+	confirm_car = cars.find_child("ConfirmCar", true, false) as Button
+	if confirm_car == null or confirm_car.text != "CONFIRM CAR":
+		_fail("career car select should use CONFIRM CAR")
 		cars.queue_free()
 		return
 	cars.set_layout_vertical(true)
@@ -1151,64 +1150,47 @@ func _check_selection_menus() -> void:
 		return
 	cars.queue_free()
 
-	var tracks := CityMapMenu.new()
+	var tracks := TrackSelectMenu.new()
 	root.add_child(tracks)
-	tracks.bind_catalog(catalog, catalog.default_track_id)
+	tracks.bind_catalog(catalog, catalog.arcade_track_ids()[0])
 	tracks.set_layout_vertical(false)
 	var track_title: Label = tracks.find_child("Title", true, false) as Label
-	if track_title == null or track_title.text != "Seleziona Pista":
-		_fail("city map should be titled Seleziona Pista")
+	if track_title == null or track_title.text != "Select Track":
+		_fail("track select should be titled Select Track")
 		tracks.queue_free()
 		return
-	for track_id in ["circuito_4corsie", "pista_01_facile", "pista_02_media", "pista_03_difficile"]:
-		if tracks.find_child("Pin_%s" % track_id, true, false) == null:
-			_fail("city map missing pin %s" % track_id)
-			tracks.queue_free()
-			return
-	var garage_anchor: Vector2 = tracks.pin_anchor("circuito_4corsie")
-	if absf(garage_anchor.x - 0.205) > 0.0001 or absf(garage_anchor.y - 0.640) > 0.0001:
-		_fail("garage pin should sit at 20.5%%, 64.0%%")
+	if tracks.find_child("TrackPreview", true, false) == null:
+		_fail("track select should draw a top-down preview")
+		tracks.queue_free()
+		return
+	if tracks.find_child("LocationName", true, false) == null:
+		_fail("track select should expose location tabs")
+		tracks.queue_free()
+		return
+	tracks.call("_select_location", "school")
+	if tracks.selected_location_id != "school":
+		_fail("School tab should select the School location")
+		tracks.queue_free()
+		return
+	if tracks.find_child("TrackCard_04_scuola_g1_esse_del_cortile", true, false) == null:
+		_fail("School list should show Courtyard Esses")
+		tracks.queue_free()
+		return
+	var confirm: Button = tracks.find_child("ConfirmTrack", true, false) as Button
+	if confirm == null or confirm.text != "CONFIRM TRACK":
+		_fail("track select should confirm the selected track")
+		tracks.queue_free()
+		return
+	if tracks.find_child("AudioToggle", true, false) == null:
+		_fail("track select should expose an Audio On/Off toggle")
 		tracks.queue_free()
 		return
 	tracks.set_layout_vertical(true)
 	if not tracks.is_vertical_layout():
-		_fail("city map should enter vertical layout")
+		_fail("track select should enter vertical layout")
 		tracks.queue_free()
 		return
-	var garage_portrait: Vector2 = tracks.pin_anchor("circuito_4corsie")
-	if absf(garage_portrait.x - 0.345) > 0.0001 or absf(garage_portrait.y - 0.505) > 0.0001:
-		_fail("portrait garage pin should sit at 34.5%%, 50.5%%")
-		tracks.queue_free()
-		return
-	if tracks.find_child("LocationName", true, false) == null or tracks.find_child("TrackChoice_1", true, false) == null:
-		_fail("city map should expose a location sub-selector with numbered track buttons")
-		tracks.queue_free()
-		return
-	tracks.set_layout_vertical(false)
-	tracks.call("_select_location", "scuola")
-	if tracks.selected_track_id != "pista_03_difficile":
-		_fail("clicking Scuola should select Pista 03, got %s" % tracks.selected_track_id)
-		tracks.queue_free()
-		return
-	var scuola_detail: Label = tracks.find_child("TrackDetail", true, false) as Label
-	if scuola_detail == null or scuola_detail.text.find("Pista 03") < 0:
-		_fail("Scuola sub-selector should show Pista 03 details")
-		tracks.queue_free()
-		return
-	if scuola_detail.text.find("Difficile  ·  Difficile") >= 0:
-		_fail("track detail should not repeat the difficulty badge")
-		tracks.queue_free()
-		return
-	var confirm: Button = tracks.find_child("ConfirmTrack", true, false) as Button
-	if confirm == null or confirm.text != "Usa questa pista":
-		_fail("city map should confirm the selected track")
-		tracks.queue_free()
-		return
-	if tracks.find_child("AudioToggle", true, false) == null:
-		_fail("city map should expose an Audio On/Off toggle")
-		tracks.queue_free()
-		return
-	_ok("Italian hobby shop and city map, 9 cars, 4 playable tracks, dual layout")
+	_ok("English car select and arcade track select, 9 cars, 12 tracks, dual layout")
 	tracks.queue_free()
 
 
@@ -1442,16 +1424,16 @@ func _check_block8_hub_and_assets() -> void:
 	var race_btn: Button = hub.find_child("RaceButton", true, false) as Button
 	var cars_btn: Button = hub.find_child("CarsButton", true, false) as Button
 	var tracks_btn: Button = hub.find_child("TracksButton", true, false) as Button
-	if cars_btn == null or cars_btn.text != "SELEZIONA AUTO":
-		_fail("hub Selezione Auto button missing")
+	if cars_btn == null or cars_btn.text != "SELECT CAR":
+		_fail("hub Select Car button missing")
 		hub.queue_free()
 		return
-	if tracks_btn == null or tracks_btn.text != "SELEZIONA TRACCIATO":
-		_fail("hub Seleziona Tracciato button missing")
+	if tracks_btn == null or tracks_btn.text != "SELECT TRACK":
+		_fail("hub Select Track button missing")
 		hub.queue_free()
 		return
-	if race_btn == null or race_btn.text != "AVVIA GARA":
-		_fail("hub Avvia Gara button missing")
+	if race_btn == null or race_btn.text != "START RACE":
+		_fail("hub Start Race button missing")
 		hub.queue_free()
 		return
 	if hub.find_child("ArcadeBands", true, false) == null:
@@ -1459,7 +1441,7 @@ func _check_block8_hub_and_assets() -> void:
 		hub.queue_free()
 		return
 	if race_btn.disabled != true:
-		_fail("Avvia Gara should stay locked until car and track are confirmed")
+		_fail("Start Race should stay locked until car and track are confirmed")
 		hub.queue_free()
 		return
 	var gara_image: TextureRect = race_btn.find_child("CardImage", true, false) as TextureRect
@@ -1476,7 +1458,7 @@ func _check_block8_hub_and_assets() -> void:
 		_fail("menu hub should enter vertical layout")
 		hub.queue_free()
 		return
-	_ok("Arcade Hub exposes 3 bands, Auto-Setup and locked Avvia Gara")
+	_ok("Arcade Hub exposes 3 bands, Auto-Setup and locked Start Race")
 	hub.queue_free()
 
 	var workshop := WorkshopMenu.new()
@@ -1487,20 +1469,24 @@ func _check_block8_hub_and_assets() -> void:
 		workshop.queue_free()
 		return
 	var title: Label = workshop.find_child("Title", true, false) as Label
-	if title == null or title.text != "Officina":
-		_fail("workshop should be titled Officina")
+	if title == null or title.text != "Workshop":
+		_fail("workshop should be titled Workshop")
 		workshop.queue_free()
 		return
 	if workshop.find_child("LayoutSelector", true, false) == null:
-		_fail("workshop should expose Tipo Telaio")
+		_fail("workshop should expose Chassis Type")
+		workshop.queue_free()
+		return
+	if workshop.find_child("BodyToggle", true, false) == null:
+		_fail("workshop should expose BODY ON/OFF")
 		workshop.queue_free()
 		return
 	var confirm_setup: Button = workshop.find_child("ConfirmSetup", true, false) as Button
-	if confirm_setup == null or confirm_setup.text != "CONFERMA SETUP":
-		_fail("workshop should expose CONFERMA SETUP")
+	if confirm_setup == null or confirm_setup.text != "CONFIRM SETUP":
+		_fail("workshop should expose CONFIRM SETUP")
 		workshop.queue_free()
 		return
-	_ok("Officina workshop loads garage configurator")
+	_ok("Workshop loads the interactive garage configurator")
 	workshop.queue_free()
 
 
@@ -1622,18 +1608,18 @@ func _check_block11_arcade_flow_and_assets() -> void:
 	var career: Button = modes.find_child("CareerButton", true, false) as Button
 	var arcade: Button = modes.find_child("ArcadeButton", true, false) as Button
 	if career == null or not career.disabled:
-		_fail("CARRIERA should be visible and disabled")
+		_fail("CAREER should be visible and disabled")
 		modes.queue_free()
 		return
 	if modes.find_child("ComingSoon", true, false) == null:
-		_fail("CARRIERA should show an IN ARRIVO badge")
+		_fail("CAREER should show a COMING SOON badge")
 		modes.queue_free()
 		return
 	if arcade == null or arcade.disabled:
 		_fail("ARCADE should be selectable")
 		modes.queue_free()
 		return
-	_ok("mode select keeps CARRIERA locked and ARCADE open")
+	_ok("mode select keeps CAREER locked and ARCADE open")
 	modes.queue_free()
 
 	var catalog := _catalog()
@@ -1641,15 +1627,15 @@ func _check_block11_arcade_flow_and_assets() -> void:
 	root.add_child(hub)
 	hub.bind_state(catalog, catalog.default_car_id, catalog.default_track_id, false, true, true)
 	if not hub.race_unlocked():
-		_fail("Avvia Gara should unlock after car+workshop and track confirmation")
+		_fail("Start Race should unlock after car+workshop and track confirmation")
 		hub.queue_free()
 		return
 	hub.bind_state(catalog, catalog.default_car_id, "", false, true, false)
 	if hub.race_unlocked():
-		_fail("Avvia Gara should stay locked without a track")
+		_fail("Start Race should stay locked without a track")
 		hub.queue_free()
 		return
-	_ok("Arcade Hub unlocks Avvia Gara only after car and track confirmation")
+	_ok("Arcade Hub unlocks Start Race only after car and track confirmation")
 	hub.queue_free()
 
 	if TrackPaint.wall_draw_thickness(catalog.build_track(Catalog.DEFAULT_TRACK_ID)) > 0.04:
@@ -1679,3 +1665,54 @@ func _check_block11_arcade_flow_and_assets() -> void:
 		_fail("in-race viewport should be at least 1920x1080, got %dx%d" % [vp_w, vp_h])
 		return
 	_ok("race viewport is 1920x1080 for sharper rendering")
+
+
+func _check_block12_ui_assets_and_tracks() -> void:
+	if not FileAccess.file_exists("res://data/assets_manifest.json"):
+		_fail("missing data/assets_manifest.json")
+		return
+	var keys: Array[String] = [
+		"bg_main_menu_pc", "bg_main_menu_mobile", "bg_shop_pc", "bg_shop_mobile",
+		"bg_garage_pc", "bg_garage_mobile", "font_bold", "font_regular",
+		"ui_arrow_left", "ui_arrow_right", "ui_statbar_bg", "ui_statbar_fill",
+		"bgm_boss", "sfx_ui_arrow", "sfx_ui_equip", "sfx_ui_prompt",
+		"car_aero_formula_01_hd", "car_aero_formula_01_cutout",
+		"chassis_re_4wd", "highlight_motor", "icon_home", "icon_school", "icon_court", "icon_shop",
+	]
+	for key in keys:
+		var path: String = AssetsManifest.path_for(key)
+		if path.is_empty() or not FileAccess.file_exists(path):
+			_fail("manifest key %s missing file %s" % [key, path])
+			return
+	var missing_tex: Texture2D = AssetsManifest.texture("does_not_exist_block12")
+	if missing_tex == null:
+		_fail("missing manifest texture should return a placeholder")
+		return
+	if AssetsManifest.font_bold() == null or AssetsManifest.font_regular() == null:
+		_fail("Pixelify Sans fonts should load or fall back")
+		return
+	_ok("Block 12 manifest, Pixelify fonts, UI kit and safe fallbacks")
+
+	var catalog := _catalog()
+	if catalog.arcade_track_ids().size() != 12:
+		_fail("arcade catalog should list 12 tracks")
+		return
+	for location_id in ["garage", "school", "court", "shop"]:
+		if catalog.arcade_tracks_for_location(location_id).size() != 3:
+			_fail("%s should expose 3 arcade tracks" % location_id)
+			return
+	_ok("12 arcade tracks grouped 3 per location")
+
+	var oval: RaceTrack = catalog.build_track("circuito_4corsie")
+	var straight_count := 0
+	var curve_180 := 0
+	for seg in oval.segments:
+		var tipo: String = str(seg.get("tipo", ""))
+		if tipo == "rettilineo":
+			straight_count += 1
+		elif tipo == "curva" and absf(rad_to_deg(float(seg.get("angolo", 0.0)))) >= 179.0:
+			curve_180 += 1
+	if straight_count != 2 or curve_180 != 2:
+		_fail("reference oval should keep 2 straights + 2 180 curves")
+		return
+	_ok("2-straight / 2x180 assertion stays scoped to the reference oval")

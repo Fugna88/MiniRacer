@@ -10,7 +10,7 @@ var mode_select: ModeSelect
 var hub: MenuHub
 var workshop: WorkshopMenu
 var car_menu: CarSelectMenu
-var track_menu: CityMapMenu
+var track_menu: TrackSelectMenu
 var race: Node2D
 
 var selected_car_id: String = ""
@@ -139,7 +139,7 @@ func _show_cars() -> void:
 		add_child(car_menu)
 	car_menu.visible = true
 	var shown_id: String = pending_car_id if not pending_car_id.is_empty() else selected_car_id
-	car_menu.bind_catalog(catalog, shown_id)
+	car_menu.bind_catalog(catalog, shown_id, "arcade")
 	if _layout_locked:
 		car_menu.set_layout_vertical(_vertical)
 	_play_menu_audio()
@@ -150,8 +150,8 @@ func _show_tracks() -> void:
 	_hide_submenus()
 	screen = Screen.TRACKS
 	if track_menu == null:
-		track_menu = CityMapMenu.new()
-		track_menu.name = "CityMap"
+		track_menu = TrackSelectMenu.new()
+		track_menu.name = "TrackSelect"
 		track_menu.track_confirmed.connect(_on_track_confirmed)
 		track_menu.back_pressed.connect(_show_hub)
 		track_menu.layout_changed.connect(_on_layout_changed)

@@ -1,0 +1,70 @@
+{
+  "id": "05_scuola_g2_ovale_parabolico",
+  "nome": "Ovale Parabolico",
+  "location": "Scuola",
+  "gara": 2,
+  "difficolta": "Intermedia",
+  "livello_difficolta": 5,
+  "caratteristica_premiata": "Tenuta in curva parabolica",
+  "descrizione": "Ovale con una parabolica a 180° da 20° di banking e una curva piatta a 180°, più un dosso leggero.",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 10.08,
+      "dossi": [
+        {
+          "s_rel": 3.0,
+          "lunghezza": 1.1,
+          "altezza": 0.026
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": 180,
+      "bank_gradi": 20,
+      "parabolica": true,
+      "colore": "rosso"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 10.08,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 4.2,
+      "angolo_gradi": 180,
+      "bank_gradi": 0,
+      "colore": "blu"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "06_scuola_g3_esagono_ritmo",
+  "nome": "Esagono del Ritmo",
+  "location": "Scuola",
+  "gara": 3,
+  "difficolta": "Intermedia",
+  "livello_difficolta": 6,
+  "caratteristica_premiata": "Bilanciamento misto",
+  "descrizione": "Esagono con sei curve medie da 60° e un doppio dosso: serve un assetto equilibrato tra velocità e stabilità.",
+  "corsie": 4,
+  "larghezza_corsia": 0.42,
+  "spessore_spondina": 0.05,
+  "altezza_spondina": 0.22,
+  "altezza_ponte": 0.38,
+  "giri": 3,
+  "settori_per_giro": 4,
+  "origine": [
+    0.0,
+    0.0
+  ],
+  "heading_iniziale": 0.0,
+  "corsia_giocatore": 1,
+  "corsia_interna": 0,
+  "cambio_corsia_mappa": [
+    3,
+    0,
+    1,
+    2
+  ],
+  "segmenti": [
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "dossi": [
+        {
+          "s_rel": 2.0,
+          "lunghezza": 1.0,
+          "altezza": 0.034
+        },
+        {
+          "s_rel": 3.4,
+          "lunghezza": 1.0,
+          "altezza": 0.034
+        }
+      ]
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 60,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 60,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4,
+      "cambia_corsia": true,
+      "lane_changer": {
+        "corsia_ponte": 0,
+        "altezza": 0.38,
+        "rampa": 2.55,
+        "ponte_inizio": 0.28,
+        "ponte_fine": 0.72
+      }
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 60,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 60,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 60,
+      "bank_gradi": 0,
+      "colore": "blu"
+    },
+    {
+      "tipo": "rettilineo",
+      "lunghezza": 8.4
+    },
+    {
+      "tipo": "curva",
+      "raggio": 3.36,
+      "angolo_gradi": 60,
+      "bank_gradi": 0,
+      "colore": "blu"
+    }
+  ]
+}

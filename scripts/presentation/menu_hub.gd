@@ -9,9 +9,9 @@ signal apply_setup_pressed(loadout: Dictionary)
 signal layout_changed(vertical: bool)
 
 const BAND_SPECS: Array[Dictionary] = [
-	{"name": "CarsButton", "label": "SELEZIONA AUTO", "file": "card_selezione_auto.png"},
-	{"name": "TracksButton", "label": "SELEZIONA TRACCIATO", "file": "card_seleziona_pista.png"},
-	{"name": "RaceButton", "label": "AVVIA GARA", "file": "card_gara.png"},
+	{"name": "CarsButton", "label": "SELECT CAR", "file": "card_selezione_auto.png"},
+	{"name": "TracksButton", "label": "SELECT TRACK", "file": "card_seleziona_pista.png"},
+	{"name": "RaceButton", "label": "START RACE", "file": "card_gara.png"},
 ]
 
 var catalog: Catalog
@@ -93,7 +93,7 @@ func set_benchmark_running(running: bool) -> void:
 	_refresh_bands()
 	if _race_btn != null and running:
 		_set_card_label(_race_btn, "Auto-Setup in corso…")
-		_race_btn.text = "Auto-Setup in corso…"
+		_race_btn.text = "Auto-Setup running…"
 
 
 func show_benchmark_report(report: Dictionary) -> void:
@@ -142,7 +142,7 @@ func _build() -> void:
 	titles.add_child(_status)
 	_layout_btn = Button.new()
 	_layout_btn.name = "LayoutToggle"
-	_layout_btn.text = "HUD: Orizz."
+	_layout_btn.text = "HUD: Landscape"
 	UiChrome.apply_button(_layout_btn, 15)
 	_layout_btn.pressed.connect(_toggle_layout)
 	header_row.add_child(_layout_btn)
@@ -184,7 +184,7 @@ func _build() -> void:
 	_result.visible = false
 	UiChrome.apply_label(_result, 13)
 	foot.add_child(_result)
-	_apply_btn = _make_hub_button("Applica setup", "ApplySetupButton")
+	_apply_btn = _make_hub_button("Apply setup", "ApplySetupButton")
 	_apply_btn.visible = false
 	_apply_btn.pressed.connect(func() -> void:
 		if not _best_loadout.is_empty():
@@ -258,7 +258,7 @@ func _make_image_card(spec: Dictionary) -> Button:
 	var lock := Label.new()
 	lock.name = "LockBadge"
 	lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lock.text = "BLOCCATO"
+	lock.text = "LOCKED"
 	lock.visible = false
 	lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lock.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -347,41 +347,37 @@ func _refresh_auto_button() -> void:
 func _refresh_status() -> void:
 	if _status == null:
 		return
-	var car_txt := "Nessuna auto selezionata"
-	var track_txt := "Nessun tracciato selezionato"
+	var car_txt := "No car selected"
+	var track_txt := "No track selected"
 	if car_ready and catalog != null and not selected_car_id.is_empty():
-		var car: Dictionary = catalog.get_car(selected_car_id)
-		car_txt = str(car.get("nome", selected_car_id))
+		car_txt = catalog.car_display_name(selected_car_id)
 	if track_ready and catalog != null and not selected_track_id.is_empty():
-		var track: Dictionary = catalog.get_track_entry(selected_track_id)
-		track_txt = str(track.get("nome", selected_track_id))
+		track_txt = catalog.track_display_name(selected_track_id)
 	_status.text = "%s  ·  %s" % [car_txt, track_txt]
 
 
 func _refresh_bands() -> void:
-	var car_txt := "Nessuna auto selezionata"
+	var car_txt := "No car selected"
 	if car_ready and catalog != null and not selected_car_id.is_empty():
-		var car: Dictionary = catalog.get_car(selected_car_id)
-		car_txt = str(car.get("nome", selected_car_id))
+		car_txt = catalog.car_display_name(selected_car_id)
 	_set_band_summary(_cars_btn, car_txt)
-	_set_card_label(_cars_btn, "SELEZIONA AUTO")
+	_set_card_label(_cars_btn, "SELECT CAR")
 	if _cars_btn != null:
-		_cars_btn.text = "SELEZIONA AUTO"
+		_cars_btn.text = "SELECT CAR"
 
-	var track_txt := "Nessun tracciato selezionato"
+	var track_txt := "No track selected"
 	if track_ready and catalog != null and not selected_track_id.is_empty():
-		var track: Dictionary = catalog.get_track_entry(selected_track_id)
-		track_txt = str(track.get("nome", selected_track_id))
+		track_txt = catalog.track_display_name(selected_track_id)
 	_set_band_summary(_tracks_btn, track_txt)
-	_set_card_label(_tracks_btn, "SELEZIONA TRACCIATO")
+	_set_card_label(_tracks_btn, "SELECT TRACK")
 	if _tracks_btn != null:
-		_tracks_btn.text = "SELEZIONA TRACCIATO"
+		_tracks_btn.text = "SELECT TRACK"
 
 	var unlocked: bool = race_unlocked()
 	if _race_btn != null:
 		_race_btn.disabled = not unlocked
-		_race_btn.text = "AVVIA GARA"
-		_set_card_label(_race_btn, "AVVIA GARA" if not _running_benchmark else "Auto-Setup in corso…")
+		_race_btn.text = "START RACE"
+		_set_card_label(_race_btn, "START RACE" if not _running_benchmark else "Auto-Setup running…")
 		var lock: Label = _race_btn.find_child("LockBadge", true, false) as Label
 		if lock != null:
 			lock.visible = not unlocked
@@ -392,13 +388,13 @@ func _refresh_bands() -> void:
 		if image != null:
 			image.modulate = Color(0.42, 0.42, 0.45, 0.9) if not unlocked else Color.WHITE
 		if unlocked:
-			_set_band_summary(_race_btn, "Pronto a partire")
+			_set_band_summary(_race_btn, "Ready to race")
 		elif not car_ready and not track_ready:
-			_set_band_summary(_race_btn, "Completa auto e tracciato")
+			_set_band_summary(_race_btn, "Confirm a car and a track")
 		elif not car_ready:
-			_set_band_summary(_race_btn, "Conferma auto in Officina")
+			_set_band_summary(_race_btn, "Confirm the car in the Workshop")
 		else:
-			_set_band_summary(_race_btn, "Seleziona un tracciato")
+			_set_band_summary(_race_btn, "Select a track")
 
 
 func _toggle_layout() -> void:
@@ -412,7 +408,7 @@ func _toggle_audio() -> void:
 
 func _refresh_layout_button() -> void:
 	if _layout_btn != null:
-		_layout_btn.text = "HUD: Vert." if _vertical else "HUD: Orizz."
+		_layout_btn.text = "HUD: Portrait" if _vertical else "HUD: Landscape"
 
 
 func _maybe_autolayout() -> void:

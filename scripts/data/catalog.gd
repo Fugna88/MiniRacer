@@ -49,13 +49,162 @@ const TRACK_PROPS: Dictionary = {
 		"scuola_cones.png",
 		"scuola_lockers.png",
 	],
+	"01_garage_g1_triangolo_velocita": [
+		"garage_workbench.png",
+		"garage_toolbox.png",
+		"garage_tires.png",
+		"garage_oil_cans.png",
+	],
+	"02_garage_g2_ovale_dossi_dolci": [
+		"garage_workbench.png",
+		"garage_toolbox.png",
+		"garage_tires.png",
+		"garage_oil_cans.png",
+	],
+	"03_garage_g3_rettangolo_uscite": [
+		"garage_workbench.png",
+		"garage_toolbox.png",
+		"garage_tires.png",
+		"garage_oil_cans.png",
+	],
+	"04_scuola_g1_esse_del_cortile": [
+		"scuola_desk.png",
+		"scuola_backpack.png",
+		"scuola_cones.png",
+		"scuola_lockers.png",
+	],
+	"05_scuola_g2_ovale_parabolico": [
+		"scuola_desk.png",
+		"scuola_backpack.png",
+		"scuola_cones.png",
+		"scuola_lockers.png",
+	],
+	"06_scuola_g3_esagono_ritmo": [
+		"scuola_desk.png",
+		"scuola_backpack.png",
+		"scuola_cones.png",
+		"scuola_lockers.png",
+	],
+	"07_campo_g1_ovale_lungo": [
+		"basket_bench.png",
+		"basket_balls.png",
+		"basket_backpack.png",
+		"basket_cone.png",
+	],
+	"08_campo_g2_rettangolo_paraboliche": [
+		"basket_bench.png",
+		"basket_balls.png",
+		"basket_backpack.png",
+		"basket_cone.png",
+	],
+	"09_campo_g3_campo_esse_veloci": [
+		"basket_bench.png",
+		"basket_balls.png",
+		"basket_backpack.png",
+		"basket_cone.png",
+	],
+	"10_negozio_g1_chicane_strette": [
+		"soggiorno_sofa.png",
+		"soggiorno_table.png",
+		"soggiorno_plant.png",
+		"soggiorno_lamp.png",
+	],
+	"11_negozio_g2_tornanti": [
+		"soggiorno_sofa.png",
+		"soggiorno_table.png",
+		"soggiorno_plant.png",
+		"soggiorno_lamp.png",
+	],
+	"12_negozio_g3_campionato_tecnico": [
+		"soggiorno_sofa.png",
+		"soggiorno_table.png",
+		"soggiorno_plant.png",
+		"soggiorno_lamp.png",
+	],
 }
 const TRACK_BACKGROUNDS: Dictionary = {
 	"circuito_4corsie": "bg_00_garage.png",
 	"pista_01_facile": "bg_01_soggiorno.png",
 	"pista_02_media": "bg_02_basket.png",
 	"pista_03_difficile": "bg_03_scuola.png",
+	"01_garage_g1_triangolo_velocita": "bg_00_garage.png",
+	"02_garage_g2_ovale_dossi_dolci": "bg_00_garage.png",
+	"03_garage_g3_rettangolo_uscite": "bg_00_garage.png",
+	"04_scuola_g1_esse_del_cortile": "bg_03_scuola.png",
+	"05_scuola_g2_ovale_parabolico": "bg_03_scuola.png",
+	"06_scuola_g3_esagono_ritmo": "bg_03_scuola.png",
+	"07_campo_g1_ovale_lungo": "bg_02_basket.png",
+	"08_campo_g2_rettangolo_paraboliche": "bg_02_basket.png",
+	"09_campo_g3_campo_esse_veloci": "bg_02_basket.png",
+	"10_negozio_g1_chicane_strette": "bg_01_soggiorno.png",
+	"11_negozio_g2_tornanti": "bg_01_soggiorno.png",
+	"12_negozio_g3_campionato_tecnico": "bg_01_soggiorno.png",
 }
+const CAR_HD_KEYS: Dictionary = {
+	"aero_formula_01": "car_aero_formula_01_hd",
+	"gt_coupe_02": "car_gt_coupe_02_hd",
+	"buggy_rally_03": "car_buggy_rally_03_hd",
+	"fm01_vipera_fm": "car_fm01_vipera_fm_hd",
+	"fm02_sharknose_fm": "car_fm02_sharknose_fm_hd",
+	"fm03_baja_truck_fm": "car_fm03_baja_truck_fm_hd",
+	"re01_lemans_proto": "car_re01_lemans_proto_hd",
+	"re02_cyber_wedge": "car_re02_cyber_wedge_hd",
+	"re03_kturb_hatch": "car_re03_kturb_hatch_hd",
+}
+const CAR_CUTOUT_KEYS: Dictionary = {
+	"aero_formula_01": "car_aero_formula_01_cutout",
+	"gt_coupe_02": "car_gt_coupe_02_cutout",
+	"buggy_rally_03": "car_buggy_rally_03_cutout",
+	"fm01_vipera_fm": "car_fm01_vipera_fm_cutout",
+	"fm02_sharknose_fm": "car_fm02_sharknose_fm_cutout",
+	"fm03_baja_truck_fm": "car_fm03_baja_truck_fm_cutout",
+	"re01_lemans_proto": "car_re01_lemans_proto_cutout",
+	"re02_cyber_wedge": "car_re02_cyber_wedge_cutout",
+	"re03_kturb_hatch": "car_re03_kturb_hatch_cutout",
+}
+const CAR_EN_NAMES: Dictionary = {
+	"aero_formula_01": "Aero Formula 01",
+	"gt_coupe_02": "GT Coupe 02",
+	"buggy_rally_03": "Buggy Rally 03",
+	"fm01_vipera_fm": "FM-01 Vipera FM",
+	"fm02_sharknose_fm": "FM-02 Sharknose FM",
+	"fm03_baja_truck_fm": "FM-03 Baja Truck FM",
+	"re01_lemans_proto": "RE-01 LeMans Proto",
+	"re02_cyber_wedge": "RE-02 Cyber Wedge",
+	"re03_kturb_hatch": "RE-03 K-Turbo Hatch",
+}
+const LAYOUT_EN_NAMES: Dictionary = {
+	"posteriore_rwd": "Rear RWD",
+	"posteriore_4wd": "Rear 4WD",
+	"anteriore_fwd": "Front FWD",
+	"anteriore_4wd": "Front 4WD",
+}
+const CATEGORY_EN_NAMES: Dictionary = {
+	"motore": "Motor",
+	"rapporti": "Gears",
+	"trasmissione": "Drivetrain",
+	"gomme": "Wheels / Tires",
+	"telaio": "Chassis",
+	"rulli": "Rollers",
+	"batteria": "Battery",
+	"aero": "Aero / Weights",
+}
+const HIGHLIGHT_KEYS: Dictionary = {
+	"motore": "highlight_motor",
+	"rapporti": "highlight_gears",
+	"trasmissione": "highlight_drivetrain",
+	"gomme": "highlight_wheels",
+	"rulli": "highlight_rollers",
+	"telaio": "highlight_chassis",
+	"batteria": "highlight_chassis",
+	"aero": "highlight_chassis",
+}
+const ARCADE_LOCATIONS: Array[Dictionary] = [
+	{"id": "garage", "label": "Garage", "icon": "icon_home"},
+	{"id": "school", "label": "School", "icon": "icon_school"},
+	{"id": "court", "label": "Sports Field", "icon": "icon_court"},
+	{"id": "shop", "label": "Hobby Shop", "icon": "icon_shop"},
+]
 
 var parts: Dictionary = {}
 var categories: Array[Dictionary] = []
@@ -131,6 +280,101 @@ func car_image_path(car_id: String) -> String:
 		if not file_name.is_empty():
 			path = CAR_MENU_DIR + file_name
 	return path
+
+
+func car_hd_key(car_id: String) -> String:
+	var resolved: String = str(get_car(car_id).get("id", default_car_id))
+	return str(CAR_HD_KEYS.get(resolved, "car_01_hd"))
+
+
+func car_cutout_key(car_id: String) -> String:
+	var resolved: String = str(get_car(car_id).get("id", default_car_id))
+	return str(CAR_CUTOUT_KEYS.get(resolved, "car_01_cutout"))
+
+
+func car_display_name(car_id: String) -> String:
+	var resolved: String = str(get_car(car_id).get("id", car_id))
+	if CAR_EN_NAMES.has(resolved):
+		return str(CAR_EN_NAMES[resolved])
+	return str(get_car(car_id).get("nome", resolved))
+
+
+func layout_display_name(layout_id: String) -> String:
+	if LAYOUT_EN_NAMES.has(layout_id):
+		return str(LAYOUT_EN_NAMES[layout_id])
+	return str(get_layout(layout_id).get("nome", layout_id))
+
+
+func category_display_name(category_id: String) -> String:
+	if CATEGORY_EN_NAMES.has(category_id):
+		return str(CATEGORY_EN_NAMES[category_id])
+	return str(get_category(category_id).get("nome", category_id))
+
+
+func chassis_key_for_layout(layout_id: String) -> String:
+	match layout_id:
+		"posteriore_rwd":
+			return "chassis_re_2wd"
+		"anteriore_fwd":
+			return "chassis_fm_2wd"
+		"anteriore_4wd":
+			return "chassis_fm_4wd"
+		_:
+			return "chassis_re_4wd"
+
+
+func highlight_key_for_category(category_id: String) -> String:
+	return str(HIGHLIGHT_KEYS.get(category_id, ""))
+
+
+func track_display_name(track_id: String) -> String:
+	var entry: Dictionary = get_track_entry(track_id)
+	var english: String = str(entry.get("name", ""))
+	if not english.is_empty():
+		return english
+	return str(entry.get("nome", track_id))
+
+
+func arcade_track_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for entry in track_menu:
+		if bool(entry.get("arcade", false)) and bool(entry.get("giocabile", false)):
+			ids.append(str(entry.get("id", "")))
+	return ids
+
+
+func arcade_tracks_for_location(location_id: String) -> Array[String]:
+	var ids: Array[String] = []
+	for entry in track_menu:
+		if not bool(entry.get("arcade", false)):
+			continue
+		if str(entry.get("location", "")) == location_id:
+			ids.append(str(entry.get("id", "")))
+	return ids
+
+
+func display_stats(setup: CarSetup) -> Dictionary:
+	var speed: float = clampf(setup.vel, 0.0, 100.0)
+	var acceleration: float = clampf(setup.acc, 0.0, 100.0)
+	var weight: float = clampf(setup.mass * 80.0, 0.0, 100.0)
+	var stability: float = clampf(setup.stab, 0.0, 100.0)
+	var efficiency: float = clampf((setup.grip + (100.0 - maxf(setup.risk, 0.0))) * 0.5, 0.0, 100.0)
+	return {
+		"speed": speed,
+		"acceleration": acceleration,
+		"weight": weight,
+		"stability": stability,
+		"efficiency": efficiency,
+	}
+
+
+func max_display_stats(car_id: String, layout_id: String = "") -> Dictionary:
+	var loadout: Dictionary = loadout_for_car(car_id)
+	if not layout_id.is_empty():
+		loadout["layout"] = layout_id
+	for cat_id in CATEGORY_ORDER:
+		loadout[cat_id] = "estrema"
+	return display_stats(assemble_setup(loadout))
 
 
 func car_ids() -> Array[String]:
@@ -368,7 +612,10 @@ func _load_track_menu() -> void:
 		if bool(entry.get("giocabile", false)):
 			var path: String = str(entry.get("data_path", ""))
 			if not path.is_empty():
-				tracks[track_id] = _read_json(path)
+				var track_data: Dictionary = _read_json(path)
+				if track_data.is_empty():
+					push_warning("Track JSON missing or invalid: %s" % path)
+				tracks[track_id] = track_data
 	if not tracks.has(DEFAULT_TRACK_ID):
 		tracks[DEFAULT_TRACK_ID] = _read_json("res://data/tracks/circuito_4corsie.json")
 

@@ -44,7 +44,7 @@ func _build() -> void:
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiChrome.apply_label(_prompt, 28, UiChrome.CREAM)
+	UiChrome.apply_label(_prompt, 28, UiChrome.CREAM, true)
 	_prompt.add_theme_color_override("font_outline_color", Color(0.05, 0.06, 0.08, 0.92))
 	_prompt.add_theme_constant_override("outline_size", 8)
 	_root.add_child(_prompt)

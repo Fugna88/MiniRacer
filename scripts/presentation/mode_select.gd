@@ -63,12 +63,12 @@ func _build() -> void:
 	UiChrome.apply_label(_title, 24)
 	titles.add_child(_title)
 	_subtitle = Label.new()
-	_subtitle.text = "Scegli modalità"
+	_subtitle.text = "Choose mode"
 	UiChrome.apply_label(_subtitle, 14, UiChrome.ACCENT)
 	titles.add_child(_subtitle)
 	_layout_btn = Button.new()
 	_layout_btn.name = "LayoutToggle"
-	_layout_btn.text = "HUD: Orizz."
+	_layout_btn.text = "HUD: Landscape"
 	UiChrome.apply_button(_layout_btn, 15)
 	_layout_btn.pressed.connect(_toggle_layout)
 	header_row.add_child(_layout_btn)
@@ -84,7 +84,7 @@ func _build() -> void:
 	_row.add_theme_constant_override("separation", 12)
 	_root.add_child(_row)
 
-	_career_btn = _make_mode_card("CareerButton", "CARRIERA", "card_officina.png", true)
+	_career_btn = _make_mode_card("CareerButton", "CAREER", "card_officina.png", true)
 	_career_btn.disabled = true
 	_career_btn.focus_mode = Control.FOCUS_NONE
 	_row.add_child(_career_btn)
@@ -147,7 +147,7 @@ func _make_mode_card(node_name: String, label: String, file: String, locked: boo
 		var badge := Label.new()
 		badge.name = "ComingSoon"
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.text = "IN ARRIVO"
+		badge.text = "COMING SOON"
 		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		badge.set_anchors_preset(Control.PRESET_TOP_WIDE)
 		badge.offset_top = 12.0
@@ -168,7 +168,7 @@ func _toggle_audio() -> void:
 
 func _refresh_layout_button() -> void:
 	if _layout_btn != null:
-		_layout_btn.text = "HUD: Vert." if _vertical else "HUD: Orizz."
+		_layout_btn.text = "HUD: Portrait" if _vertical else "HUD: Landscape"
 
 
 func _maybe_autolayout() -> void:

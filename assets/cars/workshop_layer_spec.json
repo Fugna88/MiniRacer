@@ -1,0 +1,134 @@
+{
+  "canvas": [
+    512,
+    512
+  ],
+  "pivot": [
+    256,
+    420
+  ],
+  "pivot_note": "Bottom-center of the chassis contact line. Same canvas and pivot for every layer, so layers stack without offsets.",
+  "orientation": {
+    "re_4wd": "Rear motor, 4WD, side driveshaft present. Source view.",
+    "re_2wd": "Rear motor, 2WD, side driveshaft removed.",
+    "fm_4wd": "Front motor, 4WD. Horizontal mirror of re_4wd.",
+    "fm_2wd": "Front motor, 2WD. Horizontal mirror of re_2wd."
+  },
+  "layer_stack": [
+    {
+      "order": 0,
+      "id": "chassis_base",
+      "files": [
+        "chassis_re_4wd_base.png",
+        "chassis_re_2wd_base.png",
+        "chassis_fm_4wd_base.png",
+        "chassis_fm_2wd_base.png"
+      ],
+      "note": "Bare chassis including the baked contact shadow. Pick one configuration."
+    },
+    {
+      "order": 1,
+      "id": "component_highlight",
+      "files": [
+        "highlight_chassis.png",
+        "highlight_motor.png",
+        "highlight_gears.png",
+        "highlight_drivetrain.png",
+        "highlight_wheels.png",
+        "highlight_rollers.png"
+      ],
+      "note": "Optional overlay, one component at a time. Cyan #62D8F0 fill at 45% alpha, 2px #F6F0DC rim, clipped to the chassis."
+    },
+    {
+      "order": 2,
+      "id": "body_shell",
+      "files": [],
+      "note": "Removable body shell, not part of this PoC. Draw above the chassis and highlights."
+    }
+  ],
+  "components": {
+    "motor": {
+      "label": "Motore",
+      "bbox": [
+        292,
+        222,
+        360,
+        289
+      ],
+      "description": "Rear transverse silver motor"
+    },
+    "gears": {
+      "label": "Rapporti",
+      "bbox": [
+        190,
+        262,
+        409,
+        380
+      ],
+      "description": "Counter gear and purple crown gears"
+    },
+    "drivetrain": {
+      "label": "Trasmissione",
+      "bbox": [
+        152,
+        298,
+        354,
+        360
+      ],
+      "description": "Silver side driveshaft and axle shafts"
+    },
+    "wheels": {
+      "label": "Ruote",
+      "bbox": [
+        110,
+        231,
+        455,
+        412
+      ],
+      "description": "Four tires and wheels"
+    },
+    "rollers": {
+      "label": "Rulli",
+      "bbox": [
+        56,
+        322,
+        221,
+        420
+      ],
+      "description": "Blue guide rollers"
+    },
+    "chassis": {
+      "label": "Telaio",
+      "bbox": [
+        69,
+        217,
+        455,
+        416
+      ],
+      "description": "Main black frame and battery bay"
+    }
+  },
+  "highlight_style": {
+    "fill": "#62D8F0",
+    "fill_alpha": 115,
+    "fill_alpha_percent": 45,
+    "rim": "#F6F0DC",
+    "rim_px": 2,
+    "clipped_to": "chassis alpha, excluding the contact shadow"
+  },
+  "replaceability": {
+    "character_sprite": "Keep the map character sprite swappable by replacing a single spritesheet PNG."
+  },
+  "bbox_format": "[x0, y0, x1, y1] exclusive end, pixels on the 512x512 canvas, RE-4WD orientation. Mirror x for FM: x' = 512 - x.",
+  "recommended_bench_placement": {
+    "note": "Place car/chassis pivot comfortably centered on the wooden tabletop (higher up from the front edge so it never looks like it is about to fall off).",
+    "garage_16x9_normalized_pivot": [
+      0.36,
+      0.72
+    ],
+    "garage_9x16_normalized_pivot": [
+      0.5,
+      0.54
+    ]
+  }
+}
