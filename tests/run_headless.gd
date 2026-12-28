@@ -40,6 +40,7 @@ func _run_all() -> void:
 	_check_block10_ui_sprites_camera()
 	_check_block11_arcade_flow_and_assets()
 	_check_block12_ui_assets_and_tracks()
+	_check_block13_physics_and_balancing()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -82,7 +83,7 @@ func _run_race(setups: Array[CarSetup], seed: int, max_ticks: int) -> RaceSim:
 
 func _run_single(setup: CarSetup, seed: int) -> RaceSim:
 	var setups: Array[CarSetup] = [setup]
-	return _run_race(setups, seed, 60 * 180)
+	return _run_race(setups, seed, 60 * 300)
 
 
 func _fresh_sim(setup: CarSetup, seed: int) -> RaceSim:
@@ -1716,3 +1717,155 @@ func _check_block12_ui_assets_and_tracks() -> void:
 		_fail("reference oval should keep 2 straights + 2 180 curves")
 		return
 	_ok("2-straight / 2x180 assertion stays scoped to the reference oval")
+
+
+func _check_block13_physics_and_balancing() -> void:
+	PhysicsConfig.reload()
+	if not PhysicsConfig.loaded_from_disk():
+		_fail("data/sim_physics_config.json should load from disk")
+		return
+	if absf(PhysicsConfig.fixed_dt_seconds - (1.0 / 60.0)) > 0.0000001:
+		_fail("simulation.fixed_dt_seconds should stay 1/60, got %.9f" % PhysicsConfig.fixed_dt_seconds)
+		return
+	if absf(PhysicsConfig.energy_k - 0.48) > 0.0001:
+		_fail("energy_k should come from JSON, got %.3f" % PhysicsConfig.energy_k)
+		return
+	if PhysicsConfig.roller_reduction_by_tier.size() < 4:
+		_fail("roller_reduction_by_tier should expose 4 tiers")
+		return
+	if absf(PhysicsConfig.roller_reduction(1) - 0.2) > 0.0001:
+		_fail("roller reduction tier 1 should be 0.2")
+		return
+	if PhysicsConfig.empty_mode != "coast_then_retire":
+		_fail("battery_empty_rule.mode should be coast_then_retire")
+		return
+	if absf(PhysicsConfig.map_speed(50.0) - 60.5) > 0.001:
+		_fail("stat_mapping speed 50 should map to 60.5")
+		return
+	var front: Dictionary = PhysicsConfig.chassis_profile("front_motor")
+	var rear: Dictionary = PhysicsConfig.chassis_profile("rear_motor")
+	if float(front.get("front_weight_bias", 0.0)) <= float(rear.get("front_weight_bias", 1.0)):
+		_fail("front_motor profile should carry more front weight than rear_motor")
+		return
+	_ok("external JSON physics config loaded with mapping, energy, rollers and chassis profiles")
+
+	var catalog := _catalog()
+	var stock: CarSetup = catalog.assemble_setup(catalog.stock_loadout())
+	if absf(stock.weight - 50.0) > 0.01 or absf(stock.efficiency - 50.0) > 0.01:
+		_fail("stock 5-stat weight/efficiency should be 50, got %.1f/%.1f" % [stock.weight, stock.efficiency])
+		return
+	var motore_v1: Dictionary = catalog.stock_loadout()
+	motore_v1["motore"] = "v1"
+	var tuned: CarSetup = catalog.assemble_setup(motore_v1)
+	if tuned.efficiency >= stock.efficiency or tuned.weight <= stock.weight:
+		_fail("Motore V1 should trade efficiency for weight, eff=%.1f wgt=%.1f" % [tuned.efficiency, tuned.weight])
+		return
+	_ok("5-stat bonus-malus aggrega weight/efficiency from parts")
+
+	var over: Dictionary = catalog.loadout_for_car("gt_coupe_02")
+	over["motore"] = "v3"
+	over["rapporti"] = "v3"
+	over["batteria"] = "v3"
+	var over_report: Dictionary = catalog.validate_loadout(over)
+	if bool(over_report.get("ok", true)):
+		_fail("GT Coupe 4-slot budget should reject 6 slots of V3 parts")
+		return
+	if int(over_report.get("slots_used", 0)) <= int(over_report.get("slots_total", 0)):
+		_fail("over-budget loadout should report slots_used > slots_total")
+		return
+	_ok("slot budget enforcement rejects over-budget setups")
+
+	var fm_loadout: Dictionary = catalog.loadout_for_car("fm02_sharknose_fm")
+	fm_loadout["telaio"] = "estrema"
+	var fm_report: Dictionary = catalog.validate_loadout(fm_loadout)
+	if bool(fm_report.get("ok", true)):
+		_fail("RM-only telaio Estrema should be incompatible with FM Sharknose")
+		return
+	var rm_loadout: Dictionary = catalog.loadout_for_car("aero_formula_01")
+	rm_loadout["aero"] = "estrema"
+	var rm_report: Dictionary = catalog.validate_loadout(rm_loadout)
+	if bool(rm_report.get("ok", true)):
+		_fail("FM-only aero Estrema should be incompatible with RM Aero Formula")
+		return
+	var motor_ok: Dictionary = catalog.loadout_for_car("fm01_vipera_fm")
+	motor_ok["motore"] = "v2"
+	if not bool(catalog.validate_loadout(motor_ok).get("ok", false)):
+		_fail("motors should stay universal on FM/RM chassis")
+		return
+	_ok("chassisCompat enforcement keeps motors universal and rejects chassis-specific parts")
+
+	var coast_setup: CarSetup = catalog.assemble_setup(catalog.stock_loadout())
+	var coast_sim: RaceSim = _fresh_sim(coast_setup, 13)
+	coast_sim.cars[0].battery = 0.0
+	coast_sim.cars[0].speed = 2.4
+	coast_sim.cars[0].s = 6.4
+	var output_zero := false
+	for _i in 8:
+		coast_sim.step()
+		if coast_sim.cars[0].battery <= 0.0 and coast_sim.cars[0].coasting:
+			output_zero = true
+	if not output_zero:
+		_fail("empty battery should enter coasting with motor output 0")
+		return
+	if coast_sim.cars[0].retired:
+		_fail("coasting car with residual speed should not retire immediately")
+		return
+	coast_sim.cars[0].speed = 0.0
+	var retired := false
+	for _j in 30:
+		coast_sim.step()
+		if coast_sim.cars[0].retired:
+			retired = true
+			break
+	if not retired or coast_sim.cars[0].dnf_reason != "retired_battery":
+		_fail("coast_then_retire should retire after speed stays below 0.05 m/s for 0.25s")
+		return
+	var snap: Dictionary = coast_sim.snapshot()
+	var snap_car: Dictionary = (snap.get("cars", []) as Array)[0]
+	if not bool(snap_car.get("retired_battery", false)):
+		_fail("snapshot should expose retired_battery for HUD")
+		return
+	_ok("coast_then_retire drops thrust at 0%% and retires after the configured stall hold")
+
+	var finish_setup: CarSetup = catalog.assemble_setup(catalog.stock_loadout())
+	var finish_sim: RaceSim = _fresh_sim(finish_setup, 17)
+	var finish_car: CarState = finish_sim.cars[0]
+	finish_car.battery = 0.0
+	finish_car.speed = 4.0
+	finish_car.lap = finish_sim.track.laps - 1
+	finish_car.sector = finish_sim.track.sectors_per_lap
+	finish_car.s = finish_sim.track.total_length - 0.05
+	var crossed := false
+	for _k in 30:
+		finish_sim.step()
+		if finish_sim.cars[0].finished:
+			crossed = true
+			break
+		if finish_sim.cars[0].retired:
+			break
+	if not crossed:
+		_fail("coasting across the finish line should count as a valid finish")
+		return
+	_ok("finish by inertia is allowed while coasting")
+
+	var oval: RaceSim = _run_single(catalog.assemble_setup(catalog.stock_loadout()), 7)
+	if not oval.cars[0].finished:
+		_fail("reference oval stock regression should still finish")
+		return
+	if oval.cars[0].retired:
+		_fail("reference oval stock regression should not retire on battery")
+		return
+	_ok("reference oval regression stock finish=%.2fs battery=%.3f" % [
+		oval.cars[0].finish_time, oval.cars[0].battery
+	])
+
+	var workshop := WorkshopMenu.new()
+	root.add_child(workshop)
+	workshop.bind_catalog(catalog, catalog.loadout_for_car(catalog.default_car_id))
+	var slots_label: Label = workshop.find_child("WorkshopSlots", true, false) as Label
+	if slots_label == null or slots_label.text.find("Slots:") < 0:
+		_fail("workshop should surface slot usage")
+		workshop.queue_free()
+		return
+	_ok("workshop surfaces %s" % slots_label.text)
+	workshop.queue_free()

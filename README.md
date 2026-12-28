@@ -1,6 +1,6 @@
 # MiniRacer
 
-Prototipo **Block 12** di un gioco di corse in stile Mini4WD: splash iniziale, scelta modalità, **Arcade Hub**, Select Car, Workshop interattivo, 12 piste arcade, poi corsa osservabile a **4 macchine**. UI in inglese, Pixelify Sans, layout PC 16:9 e mobile 9:16, manifest asset centralizzato. Grafica 2D pixel-art isometrica, sprite 32 direzioni in pista, minimappa 16 direzioni, fondali, prop, audio rulli/atterraggio DMG-01 e Auto-Setup.
+Prototipo **Block 13** di un gioco di corse in stile Mini4WD: splash iniziale, scelta modalità, **Arcade Hub**, Select Car, Workshop interattivo, 12 piste arcade, poi corsa osservabile a **4 macchine**. UI in inglese, Pixelify Sans, layout PC 16:9 e mobile 9:16, manifest asset centralizzato. Grafica 2D pixel-art isometrica, sprite 32 direzioni in pista, minimappa 16 direzioni, fondali, prop, audio rulli/atterraggio DMG-01 e Auto-Setup.
 
 Il giocatore **non guida**. Come nelle Mini4WD reali, si osserva la gara: contano setup, telaio, pista, caso seminato e tenuta in curva/dosso/rampa.
 
@@ -114,7 +114,8 @@ La presentazione legge solo snapshot (`posizione`, heading, batteria, stabilità
 I pezzi stanno in `data/parts.json`: **8 categorie × 4 tier**, più l'opzione **Stock** a bonus zero.  
 I 4 telai stanno in `data/layouts.json`.  
 Il loadout iniziale è in `data/loadout.json` (tutto Stock, telaio Posteriore 4WD).  
-`Catalog.assemble_setup()` somma i bonus e applica il Tipo Telaio.  
+`Catalog.assemble_setup()` somma i bonus/malus a 5 stat (Speed, Acceleration, Weight, Stability, Efficiency), applica slot/`chassisCompat` e il Tipo Telaio.  
+Le costanti fisiche ed energetiche stanno in `data/sim_physics_config.json` e vengono lette da `PhysicsConfig`.  
 Le 9 vetture del menu stanno in `data/cars.json`: nome, categoria motore, immagine HD e Tipo Telaio predefinito.  
 Il menu piste sta in `data/track_menu.json`: aggiungere un circuito giocabile significa abilitare una voce e il relativo JSON.  
 Gli avversari ricevono un loadout casuale `Stock…Estrema` e un telaio casuale, riestratti a ogni riavvio dal seed di gara.  

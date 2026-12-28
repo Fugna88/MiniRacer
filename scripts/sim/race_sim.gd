@@ -3,10 +3,11 @@ extends RefCounted
 
 ## Deterministic observational Mini4WD race simulation.
 ## Fixed timestep, seeded RNG, no rendering and no SceneTree dependency.
-## Aggregated Vel / Acc / Grip / Stab / Risk and Tipo Telaio drive the physics.
+## Aggregated 5-stat Speed / Acc / Weight / Stab / Efficiency and chassis drive the physics.
+## Numeric energy, mapping, discharge, empty-battery and track-loss constants come from
+## data/sim_physics_config.json via PhysicsConfig.
 
 const FIXED_DT: float = 1.0 / 60.0
-const MAX_SPEED_BASE: float = 5.35
 const BASE_ACCEL: float = 5.4
 const COURSE_OUT_PENALTY: float = 1.0
 const STOCK_STAT: float = 50.0
@@ -28,6 +29,7 @@ var race_over: bool = false
 
 
 func start(p_config: RaceConfig, p_track: RaceTrack) -> void:
+	PhysicsConfig.ensure_loaded()
 	config = p_config
 	track = p_track
 	rng = SeededRng.new(config.seed)
@@ -48,6 +50,11 @@ func start(p_config: RaceConfig, p_track: RaceTrack) -> void:
 		car.stability = 1.0
 		car.stability_pause = 0.0
 		car.was_critical = false
+		car.coasting = false
+		car.retired = false
+		car.dnf_reason = ""
+		car.coast_stall_time = 0.0
+		car.on_bump_latched = false
 		car.lap = 0
 		car.sector = 1
 		car.lane_changed_this_sector = false
@@ -61,10 +68,15 @@ func start(p_config: RaceConfig, p_track: RaceTrack) -> void:
 func step() -> void:
 	if track == null or cars.is_empty():
 		return
+	var dt: float = PhysicsConfig.fixed_dt_seconds
 	for car in cars:
-		_step_car(car, FIXED_DT)
-	time += FIXED_DT
+		_step_car(car, dt)
+	time += dt
 	tick += 1
+	if time >= PhysicsConfig.max_race_time_seconds:
+		for car in cars:
+			if not car.finished and not car.retired:
+				_retire_car(car, "retired_timeout")
 	_update_race_positions()
 	race_over = _all_finished()
 
@@ -88,6 +100,8 @@ func race_progress(car: CarState) -> float:
 		return 0.0
 	if car.finished:
 		return 1000000.0 - car.finish_time
+	if car.retired:
+		return -1000.0 + float(car.lap * track.sectors_per_lap + maxi(car.sector - 1, 0))
 	var sectors_done: int = car.lap * track.sectors_per_lap + maxi(car.sector - 1, 0)
 	return float(sectors_done) * track.total_length + car.s
 
@@ -138,7 +152,7 @@ func _all_finished() -> bool:
 	if cars.is_empty():
 		return false
 	for car in cars:
-		if not car.finished:
+		if not car.finished and not car.retired:
 			return false
 	return true
 
@@ -168,6 +182,12 @@ func _step_car(car: CarState, dt: float) -> void:
 		_place_on_track(car)
 		return
 
+	if car.retired:
+		car.speed = 0.0
+		car.coasting = false
+		_place_on_track(car)
+		return
+
 	if car.course_out:
 		_step_course_out(car, dt)
 		return
@@ -180,25 +200,30 @@ func _step_car(car: CarState, dt: float) -> void:
 	var smp: TrackSample = track.car_surface_sample(car.s, car.lane, car.lateral)
 	_sync_section_flags(car, smp)
 
-	_update_battery(car, dt)
+	_update_battery(car, smp, dt)
 	var output: float = _battery_output(car)
-	var vel_scale: float = (setup.vel / STOCK_STAT) * setup.layout_vel
-	var acc_scale: float = (setup.acc / STOCK_STAT) * setup.layout_acc
+	car.coasting = car.battery <= 0.0 and not car.finished and not car.retired
+	var speed_ref: float = maxf(PhysicsConfig.speed_ratio_ref_mps, 0.1)
+	var vel_scale: float = (setup.engine_speed / maxf(PhysicsConfig.stock_engine_speed(), 0.1)) * setup.layout_vel
+	var acc_scale: float = (setup.engine_acc / maxf(PhysicsConfig.stock_engine_acc(), 0.1)) * setup.layout_acc
 	var slope_mod: float = clampf(1.0 - smp.slope * 0.62, 0.70, 1.24)
 	var exit_boost: float = 1.0
 	if car.was_critical and not smp.on_curve:
 		exit_boost = setup.exit_traction
 
-	var target_speed: float = MAX_SPEED_BASE * vel_scale * output * slope_mod
-	var accel: float = BASE_ACCEL * acc_scale * output * exit_boost
-	accel *= rng.next_range(0.992, 1.008)
-
-	if car.speed < target_speed:
-		car.speed = minf(target_speed, car.speed + accel * dt)
+	var drag: float = (2.2 + (STOCK_STAT / maxf(setup.vel, 10.0)) * 0.35) * setup.drag_mult
+	if output <= 0.0 or car.coasting:
+		car.speed = maxf(0.0, car.speed - drag * dt)
 	else:
-		var drag: float = (2.2 + (STOCK_STAT / maxf(setup.vel, 10.0)) * 0.35) * setup.drag_mult
-		car.speed = maxf(target_speed, car.speed - drag * dt)
+		var target_speed: float = speed_ref * vel_scale * output * slope_mod
+		var accel: float = BASE_ACCEL * acc_scale * output * exit_boost
+		accel *= rng.next_range(0.992, 1.008)
+		if car.speed < target_speed:
+			car.speed = minf(target_speed, car.speed + accel * dt)
+		else:
+			car.speed = maxf(target_speed, car.speed - drag * dt)
 
+	_apply_track_losses(car, smp, dt)
 	car.peak_speed = maxf(car.peak_speed, car.speed)
 	_apply_lane_changer(car, smp, dt)
 	_apply_cornering_and_ramp(car, smp, dt)
@@ -215,25 +240,91 @@ func _step_car(car: CarState, dt: float) -> void:
 	_advance_sector_if_wrapped(car, prev_s, dt)
 	_place_on_track(car)
 	_update_stability_recovery(car, dt)
+	_update_coast_retire(car, dt)
 
 
-func _update_battery(car: CarState, dt: float) -> void:
+func _update_battery(car: CarState, smp: TrackSample, dt: float) -> void:
+	if car.battery <= 0.0 or car.finished or car.retired:
+		car.battery = maxf(car.battery, 0.0)
+		return
 	var setup: CarSetup = car.setup
-	var speed_ratio: float = 0.0
-	if MAX_SPEED_BASE > 0.0:
-		speed_ratio = clampf(car.speed / MAX_SPEED_BASE, 0.0, 1.6)
-	var demand: float = (setup.vel + setup.acc) / (STOCK_STAT * 2.0)
-	var drain: float = (0.0020 + 0.0031 * demand) * (0.62 + 0.42 * speed_ratio)
+	var speed_ratio: float = clampf(
+		car.speed / maxf(PhysicsConfig.speed_ratio_ref_mps, 0.1),
+		PhysicsConfig.speed_ratio_clamp.x,
+		PhysicsConfig.speed_ratio_clamp.y
+	)
+	var mix: float = clampf(PhysicsConfig.normalization_mix, 0.0, 1.0)
+	var pace: float = mix * 1.0 + (1.0 - mix) * speed_ratio
+	var eff: float = clampf(setup.efficiency, PhysicsConfig.efficiency_stat_clamp.x, PhysicsConfig.efficiency_stat_clamp.y)
+	var eff_mult: float = maxf(0.20, 1.0 - PhysicsConfig.efficiency_slope * (eff - 50.0))
+	var curvature_term: float = 0.0
+	if PhysicsConfig.corner_curvature_divisor > 0.0:
+		curvature_term = (car.speed * car.speed * absf(smp.curvature)) / PhysicsConfig.corner_curvature_divisor
+	var corner_load: float = clampf(
+		PhysicsConfig.corner_load_coeff * curvature_term,
+		PhysicsConfig.corner_load_clamp.x,
+		PhysicsConfig.corner_load_clamp.y
+	)
+	var slope_load: float = PhysicsConfig.slope_load_coeff * maxf(smp.slope, 0.0)
+	var roller_red: float = PhysicsConfig.roller_reduction(setup.roller_tier)
+	var capacity: float = PhysicsConfig.battery_capacity_mah(setup.battery_tier)
+	var power: float = clampf((setup.speed + setup.acceleration) * 0.5, PhysicsConfig.power_clamp.x, PhysicsConfig.power_clamp.y)
+	var ref_time: float = PhysicsConfig.default_ref_time_seconds
+	if track != null:
+		ref_time = PhysicsConfig.reference_time_seconds(track.total_length, track.laps)
+	var drain: float = (PhysicsConfig.energy_k / maxf(ref_time, PhysicsConfig.min_ref_time_seconds))
+	drain *= eff_mult * pace * (1.0 + corner_load) * (1.0 + slope_load) * (1.0 - roller_red)
+	drain *= (power / 50.0) * (PhysicsConfig.base_capacity_mah / maxf(capacity, 1.0))
+	drain *= clampf(setup.mass, PhysicsConfig.mass_clamp.x, PhysicsConfig.mass_clamp.y)
 	car.battery = maxf(0.0, car.battery - drain * dt)
 
 
 func _battery_output(car: CarState) -> float:
-	var quality: float = 0.78 + 0.22 * clampf(car.setup.acc / 90.0, 0.0, 1.0)
-	var level: float = car.battery
-	var sag: float = 0.38 + 0.62 * pow(level, 0.85)
-	if level <= 0.02:
-		sag = 0.22
-	return quality * sag
+	return PhysicsConfig.battery_output(car.battery)
+
+
+func _apply_track_losses(car: CarState, smp: TrackSample, dt: float) -> void:
+	if smp.on_curve:
+		var setup: CarSetup = car.setup
+		var grip_scale: float = (setup.engine_grip / maxf(PhysicsConfig.stock_engine_grip(), 0.1)) * setup.layout_grip
+		var stab_scale: float = (setup.engine_stab / maxf(PhysicsConfig.stock_engine_stab(), 0.1)) * setup.layout_stab
+		var capacity: float = 16.4 * grip_scale * (0.58 + 0.42 * stab_scale) * setup.corner_mult
+		var demand: float = car.speed * car.speed * absf(smp.curvature)
+		if demand > capacity:
+			var overload: float = demand / maxf(capacity, 0.1) - 1.0
+			car.speed = maxf(0.0, car.speed - PhysicsConfig.corner_scrub * overload * dt)
+	if smp.on_bump:
+		if not car.on_bump_latched:
+			car.speed = maxf(0.0, car.speed * (1.0 - PhysicsConfig.bump_loss))
+			car.on_bump_latched = true
+	else:
+		car.on_bump_latched = false
+
+
+func _update_coast_retire(car: CarState, dt: float) -> void:
+	if car.finished or car.retired:
+		return
+	if car.battery > 0.0:
+		car.coasting = false
+		car.coast_stall_time = 0.0
+		return
+	car.coasting = true
+	if PhysicsConfig.empty_mode != "coast_then_retire":
+		return
+	if car.speed < PhysicsConfig.retire_speed_threshold_mps:
+		car.coast_stall_time += dt
+		if car.coast_stall_time >= PhysicsConfig.retire_hold_seconds:
+			_retire_car(car, PhysicsConfig.dnf_reason)
+	else:
+		car.coast_stall_time = 0.0
+
+
+func _retire_car(car: CarState, reason: String) -> void:
+	car.retired = true
+	car.coasting = false
+	car.dnf_reason = reason
+	car.speed = 0.0
+	car.finished = false
 
 
 func _apply_lane_changer(car: CarState, smp: TrackSample, dt: float) -> void:
@@ -265,8 +356,8 @@ func _apply_lane_changer(car: CarState, smp: TrackSample, dt: float) -> void:
 
 func _apply_cornering_and_ramp(car: CarState, smp: TrackSample, dt: float) -> void:
 	var setup: CarSetup = car.setup
-	var grip_scale: float = (setup.grip / STOCK_STAT) * setup.layout_grip
-	var stab_scale: float = (setup.stab / STOCK_STAT) * setup.layout_stab
+	var grip_scale: float = (setup.engine_grip / maxf(PhysicsConfig.stock_engine_grip(), 0.1)) * setup.layout_grip
+	var stab_scale: float = (setup.engine_stab / maxf(PhysicsConfig.stock_engine_stab(), 0.1)) * setup.layout_stab
 	var risk_mult: float = maxf(0.12, 1.0 + setup.risk / 100.0)
 	var bank_help: float = 1.0 + absf(smp.bank) * 1.18
 	if smp.on_banked:
@@ -326,7 +417,7 @@ func _apply_cornering_and_ramp(car: CarState, smp: TrackSample, dt: float) -> vo
 	if absf(offset) > lane_half:
 		car.lateral = lane_c + signf(offset) * lane_half
 		car.stability = maxf(0.0, car.stability - 0.08 * dt * 6.0)
-		car.speed *= 0.985
+		car.speed *= PhysicsConfig.wall_loss_rate
 		var wall_risk: float = (0.08 + car.speed * 0.035) * risk_mult * (1.18 - 0.45 * stab_scale) * dt * 8.0
 		if car.speed > 3.4:
 			_resolve_probabilistic_course_out(car, smp, dt, wall_risk)
@@ -406,7 +497,8 @@ func _takeoff_slope(car: CarState, current_slope: float) -> float:
 
 
 func _step_flight(car: CarState, dt: float) -> void:
-	_update_battery(car, dt)
+	var flight_sample: TrackSample = track.sample(car.s)
+	_update_battery(car, flight_sample, dt)
 	car.flight_time += dt
 	car.hop_airtime += dt
 	var t: float = car.flight_time
@@ -483,7 +575,7 @@ func _resolve_landing(car: CarState, smp: TrackSample, lateral: float, dt: float
 
 
 func _landing_mitigation(setup: CarSetup) -> float:
-	var stab_scale: float = setup.stab / STOCK_STAT
+	var stab_scale: float = setup.engine_stab / maxf(PhysicsConfig.stock_engine_stab(), 0.1)
 	var telaio: float = float(setup.part_tier("telaio")) / 4.0
 	var aero: float = float(setup.part_tier("aero")) / 4.0
 	var rulli: float = float(setup.part_tier("rulli")) / 4.0
@@ -565,7 +657,11 @@ func _advance_sector_if_wrapped(car: CarState, prev_s: float, dt: float) -> void
 		car.sector = 1
 		car.lap += 1
 		if car.lap >= track.laps:
+			if car.battery <= 0.0 and not PhysicsConfig.finish_by_inertia_allowed:
+				_retire_car(car, PhysicsConfig.dnf_reason)
+				return
 			car.finished = true
+			car.coasting = false
 			car.finish_time = time + dt
 			car.lap = track.laps
 			car.sector = track.sectors_per_lap

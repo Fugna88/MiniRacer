@@ -4,95 +4,985 @@
     "acc": 50,
     "grip": 50,
     "stab": 50,
-    "risk": 0
+    "risk": 0,
+    "wgt": 50,
+    "eff": 50,
+    "speed": 50,
+    "acceleration": 50,
+    "weight": 50,
+    "stability": 50,
+    "efficiency": 50
   },
   "categorie": [
     {
       "id": "motore",
       "nome": "Motore",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Avvolgimento Ottimizzato", "vel": 6, "acc": 4, "grip": 0, "stab": 0, "risk": 2, "costo": 100 },
-        { "id": "v2", "tier": "V2", "nome": "Magneti al Neodimio", "vel": 11, "acc": 9, "grip": 0, "stab": 0, "risk": 5, "costo": 240 },
-        { "id": "v3", "tier": "V3", "nome": "Spazzole Argento & Bilanciato", "vel": 17, "acc": 12, "grip": 0, "stab": 0, "risk": 9, "costo": 460 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Brushless Coreless Sperimentale", "vel": 26, "acc": 18, "grip": 0, "stab": 0, "risk": 18, "costo": 950 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "Avvolgimento Ottimizzato",
+          "vel": 6,
+          "acc": 4,
+          "grip": 0,
+          "stab": 0,
+          "risk": 2,
+          "costo": 100,
+          "wgt": 2,
+          "eff": -3,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 6,
+          "acceleration": 4,
+          "weight": 2,
+          "stability": 0,
+          "efficiency": -3
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "Magneti al Neodimio",
+          "vel": 11,
+          "acc": 9,
+          "grip": 0,
+          "stab": 0,
+          "risk": 5,
+          "costo": 240,
+          "wgt": 3,
+          "eff": -6,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 11,
+          "acceleration": 9,
+          "weight": 3,
+          "stability": 0,
+          "efficiency": -6
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Spazzole Argento & Bilanciato",
+          "vel": 17,
+          "acc": 12,
+          "grip": 0,
+          "stab": 0,
+          "risk": 9,
+          "costo": 460,
+          "wgt": 4,
+          "eff": -10,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 17,
+          "acceleration": 12,
+          "weight": 4,
+          "stability": 0,
+          "efficiency": -10
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "Brushless Coreless Sperimentale",
+          "vel": 26,
+          "acc": 18,
+          "grip": 0,
+          "stab": 0,
+          "risk": 18,
+          "costo": 950,
+          "wgt": 5,
+          "eff": -16,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 26,
+          "acceleration": 18,
+          "weight": 5,
+          "stability": 0,
+          "efficiency": -16
+        }
       ]
     },
     {
       "id": "rapporti",
       "nome": "Rapporti",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Corti (Accelerazione)", "vel": -4, "acc": 10, "grip": 0, "stab": 0, "risk": 1, "costo": 90 },
-        { "id": "v2", "tier": "V2", "nome": "Bilanciati (Super Speed)", "vel": 6, "acc": 6, "grip": 0, "stab": 0, "risk": 2, "costo": 190 },
-        { "id": "v3", "tier": "V3", "nome": "Lunghi (Ultra Speed)", "vel": 15, "acc": -4, "grip": 0, "stab": 0, "risk": 4, "costo": 340 },
-        { "id": "estrema", "tier": "Estrema", "nome": "CVT a Carbonio", "vel": 16, "acc": 14, "grip": 0, "stab": 0, "risk": 7, "costo": 820 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "Corti (Accelerazione)",
+          "vel": -4,
+          "acc": 10,
+          "grip": 0,
+          "stab": 0,
+          "risk": 1,
+          "costo": 90,
+          "wgt": 1,
+          "eff": -2,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": -4,
+          "acceleration": 10,
+          "weight": 1,
+          "stability": 0,
+          "efficiency": -2
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "Bilanciati (Super Speed)",
+          "vel": 6,
+          "acc": 6,
+          "grip": 0,
+          "stab": 0,
+          "risk": 2,
+          "costo": 190,
+          "wgt": 1,
+          "eff": -1,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 6,
+          "acceleration": 6,
+          "weight": 1,
+          "stability": 0,
+          "efficiency": -1
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Lunghi (Ultra Speed)",
+          "vel": 15,
+          "acc": -4,
+          "grip": 0,
+          "stab": 0,
+          "risk": 4,
+          "costo": 340,
+          "wgt": 1,
+          "eff": -4,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 15,
+          "acceleration": -4,
+          "weight": 1,
+          "stability": 0,
+          "efficiency": -4
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "CVT a Carbonio",
+          "vel": 16,
+          "acc": 14,
+          "grip": 0,
+          "stab": 0,
+          "risk": 7,
+          "costo": 820,
+          "wgt": 0,
+          "eff": -3,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 16,
+          "acceleration": 14,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": -3
+        }
       ]
     },
     {
       "id": "trasmissione",
       "nome": "Trasmissione",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Boccole in Ottone", "vel": 3, "acc": 3, "grip": 0, "stab": 0, "risk": 0, "costo": 70 },
-        { "id": "v2", "tier": "V2", "nome": "Cuscinetti Schermati", "vel": 6, "acc": 6, "grip": 0, "stab": 0, "risk": 1, "costo": 180 },
-        { "id": "v3", "tier": "V3", "nome": "Cuscinetti Ceramici", "vel": 10, "acc": 10, "grip": 0, "stab": 0, "risk": 2, "costo": 390 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Alberi Titanio su Cuscinetti Magnetici", "vel": 15, "acc": 15, "grip": 0, "stab": 0, "risk": 4, "costo": 880 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "Boccole in Ottone",
+          "vel": 3,
+          "acc": 3,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 70,
+          "wgt": -1,
+          "eff": 4,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 3,
+          "acceleration": 3,
+          "weight": -1,
+          "stability": 0,
+          "efficiency": 4
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "Cuscinetti Schermati",
+          "vel": 6,
+          "acc": 6,
+          "grip": 0,
+          "stab": 0,
+          "risk": 1,
+          "costo": 180,
+          "wgt": -1,
+          "eff": 7,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 6,
+          "acceleration": 6,
+          "weight": -1,
+          "stability": 0,
+          "efficiency": 7
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Cuscinetti Ceramici",
+          "vel": 10,
+          "acc": 10,
+          "grip": 0,
+          "stab": 0,
+          "risk": 2,
+          "costo": 390,
+          "wgt": -2,
+          "eff": 11,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 10,
+          "acceleration": 10,
+          "weight": -2,
+          "stability": 0,
+          "efficiency": 11
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "Alberi Titanio su Cuscinetti Magnetici",
+          "vel": 15,
+          "acc": 15,
+          "grip": 0,
+          "stab": 0,
+          "risk": 4,
+          "costo": 880,
+          "wgt": -2,
+          "eff": 15,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 15,
+          "acceleration": 15,
+          "weight": -2,
+          "stability": 0,
+          "efficiency": 15
+        }
       ]
     },
     {
       "id": "gomme",
       "nome": "Gomme & Ruote",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Spugna Media", "vel": 1, "acc": 3, "grip": 6, "stab": 0, "risk": -1, "costo": 80 },
-        { "id": "v2", "tier": "V2", "nome": "Low-Profile", "vel": 5, "acc": 4, "grip": 9, "stab": 0, "risk": -2, "costo": 210 },
-        { "id": "v3", "tier": "V3", "nome": "Slick Termo-Adesive", "vel": 7, "acc": 7, "grip": 15, "stab": 0, "risk": 3, "costo": 420 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Diametro Variabile / Micro-Chiodate", "vel": 9, "acc": 11, "grip": 22, "stab": 0, "risk": -3, "costo": 900 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "Spugna Media",
+          "vel": 1,
+          "acc": 3,
+          "grip": 6,
+          "stab": 0,
+          "risk": -1,
+          "costo": 80,
+          "wgt": 1,
+          "eff": -1,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 1,
+          "acceleration": 3,
+          "weight": 1,
+          "stability": 0,
+          "efficiency": -1
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "Low-Profile",
+          "vel": 5,
+          "acc": 4,
+          "grip": 9,
+          "stab": 0,
+          "risk": -2,
+          "costo": 210,
+          "wgt": 1,
+          "eff": -2,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 5,
+          "acceleration": 4,
+          "weight": 1,
+          "stability": 0,
+          "efficiency": -2
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Slick Termo-Adesive",
+          "vel": 7,
+          "acc": 7,
+          "grip": 15,
+          "stab": 0,
+          "risk": 3,
+          "costo": 420,
+          "wgt": 2,
+          "eff": -4,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 7,
+          "acceleration": 7,
+          "weight": 2,
+          "stability": 0,
+          "efficiency": -4
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "Diametro Variabile / Micro-Chiodate",
+          "vel": 9,
+          "acc": 11,
+          "grip": 22,
+          "stab": 0,
+          "risk": -3,
+          "costo": 900,
+          "wgt": 2,
+          "eff": -3,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 9,
+          "acceleration": 11,
+          "weight": 2,
+          "stability": 0,
+          "efficiency": -3
+        }
       ]
     },
     {
       "id": "telaio",
       "nome": "Telaio & Rigidità",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Rinforzi Vetroresina", "vel": 1, "acc": 0, "grip": 0, "stab": 6, "risk": -2, "costo": 95 },
-        { "id": "v2", "tier": "V2", "nome": "Monoscocca Carbonio", "vel": 4, "acc": 4, "grip": 0, "stab": 8, "risk": -3, "costo": 260 },
-        { "id": "v3", "tier": "V3", "nome": "Bracci Semi-Flottanti", "vel": 2, "acc": 0, "grip": 5, "stab": 14, "risk": -6, "costo": 480 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Active Flex Lega Memoria", "vel": 6, "acc": 6, "grip": 0, "stab": 20, "risk": -9, "costo": 960 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "Rinforzi Vetroresina",
+          "vel": 1,
+          "acc": 0,
+          "grip": 0,
+          "stab": 6,
+          "risk": -2,
+          "costo": 95,
+          "wgt": 3,
+          "eff": 1,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 1,
+          "acceleration": 0,
+          "weight": 3,
+          "stability": 6,
+          "efficiency": 1
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "Monoscocca Carbonio",
+          "vel": 4,
+          "acc": 4,
+          "grip": 0,
+          "stab": 8,
+          "risk": -3,
+          "costo": 260,
+          "wgt": 2,
+          "eff": 2,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 4,
+          "acceleration": 4,
+          "weight": 2,
+          "stability": 8,
+          "efficiency": 2
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Bracci Semi-Flottanti",
+          "vel": 2,
+          "acc": 0,
+          "grip": 5,
+          "stab": 14,
+          "risk": -6,
+          "costo": 480,
+          "wgt": 4,
+          "eff": 1,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 2,
+          "acceleration": 0,
+          "weight": 4,
+          "stability": 14,
+          "efficiency": 1
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "Active Flex Lega Memoria",
+          "vel": 6,
+          "acc": 6,
+          "grip": 0,
+          "stab": 20,
+          "risk": -9,
+          "costo": 960,
+          "wgt": 3,
+          "eff": 2,
+          "slots": 2,
+          "chassisCompat": [
+            "RM"
+          ],
+          "speed": 6,
+          "acceleration": 6,
+          "weight": 3,
+          "stability": 20,
+          "efficiency": 2
+        }
       ]
     },
     {
       "id": "rulli",
       "nome": "Rulli & Guide",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Alluminio + O-Ring", "vel": 2, "acc": 0, "grip": 0, "stab": 5, "risk": -2, "costo": 85 },
-        { "id": "v2", "tier": "V2", "nome": "Doppio Cuscinetto", "vel": 5, "acc": 0, "grip": 0, "stab": 8, "risk": -4, "costo": 220 },
-        { "id": "v3", "tier": "V3", "nome": "Sliding Damper Basculanti", "vel": 4, "acc": 0, "grip": 4, "stab": 13, "risk": -7, "costo": 450 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Guide Cuscino Aria / Magnetico", "vel": 10, "acc": 0, "grip": 0, "stab": 18, "risk": -10, "costo": 920 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "Alluminio + O-Ring",
+          "vel": 2,
+          "acc": 0,
+          "grip": 0,
+          "stab": 5,
+          "risk": -2,
+          "costo": 85,
+          "wgt": 1,
+          "eff": 5,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 2,
+          "acceleration": 0,
+          "weight": 1,
+          "stability": 5,
+          "efficiency": 5
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "Doppio Cuscinetto",
+          "vel": 5,
+          "acc": 0,
+          "grip": 0,
+          "stab": 8,
+          "risk": -4,
+          "costo": 220,
+          "wgt": 1,
+          "eff": 8,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 5,
+          "acceleration": 0,
+          "weight": 1,
+          "stability": 8,
+          "efficiency": 8
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Sliding Damper Basculanti",
+          "vel": 4,
+          "acc": 0,
+          "grip": 4,
+          "stab": 13,
+          "risk": -7,
+          "costo": 450,
+          "wgt": 2,
+          "eff": 10,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 4,
+          "acceleration": 0,
+          "weight": 2,
+          "stability": 13,
+          "efficiency": 10
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "Guide Cuscino Aria / Magnetico",
+          "vel": 10,
+          "acc": 0,
+          "grip": 0,
+          "stab": 18,
+          "risk": -10,
+          "costo": 920,
+          "wgt": 2,
+          "eff": 13,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 10,
+          "acceleration": 0,
+          "weight": 2,
+          "stability": 18,
+          "efficiency": 13
+        }
       ]
     },
     {
       "id": "batteria",
       "nome": "Batteria",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "NiMH Selezionate", "vel": 3, "acc": 4, "grip": 0, "stab": 0, "risk": 1, "costo": 90 },
-        { "id": "v2", "tier": "V2", "nome": "High-Discharge", "vel": 7, "acc": 8, "grip": 0, "stab": 0, "risk": 3, "costo": 230 },
-        { "id": "v3", "tier": "V3", "nome": "Low-Resistance Race", "vel": 11, "acc": 13, "grip": 0, "stab": 0, "risk": 6, "costo": 440 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Supercondensatore + Li-Ion", "vel": 14, "acc": 22, "grip": 0, "stab": 0, "risk": 12, "costo": 940 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "NiMH Selezionate",
+          "vel": 3,
+          "acc": 4,
+          "grip": 0,
+          "stab": 0,
+          "risk": 1,
+          "costo": 90,
+          "wgt": 4,
+          "eff": 6,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 3,
+          "acceleration": 4,
+          "weight": 4,
+          "stability": 0,
+          "efficiency": 6
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "High-Discharge",
+          "vel": 7,
+          "acc": 8,
+          "grip": 0,
+          "stab": 0,
+          "risk": 3,
+          "costo": 230,
+          "wgt": 3,
+          "eff": 4,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 7,
+          "acceleration": 8,
+          "weight": 3,
+          "stability": 0,
+          "efficiency": 4
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Low-Resistance Race",
+          "vel": 11,
+          "acc": 13,
+          "grip": 0,
+          "stab": 0,
+          "risk": 6,
+          "costo": 440,
+          "wgt": 2,
+          "eff": 2,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 11,
+          "acceleration": 13,
+          "weight": 2,
+          "stability": 0,
+          "efficiency": 2
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "Supercondensatore + Li-Ion",
+          "vel": 14,
+          "acc": 22,
+          "grip": 0,
+          "stab": 0,
+          "risk": 12,
+          "costo": 940,
+          "wgt": 1,
+          "eff": -4,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 14,
+          "acceleration": 22,
+          "weight": 1,
+          "stability": 0,
+          "efficiency": -4
+        }
       ]
     },
     {
       "id": "aero",
       "nome": "Aero & Pesi",
       "pezzi": [
-        { "id": "stock", "tier": "Stock", "nome": "Stock", "vel": 0, "acc": 0, "grip": 0, "stab": 0, "risk": 0, "downforce": 0, "costo": 0 },
-        { "id": "v1", "tier": "V1", "nome": "Alettone Regolabile", "vel": -1, "acc": 0, "grip": 4, "stab": 6, "risk": -3, "downforce": 0.35, "costo": 75 },
-        { "id": "v2", "tier": "V2", "nome": "Polycarbonate + Splitter", "vel": 4, "acc": 3, "grip": 6, "stab": 7, "risk": -3, "downforce": 0.62, "costo": 200 },
-        { "id": "v3", "tier": "V3", "nome": "Mass Damper Flottanti", "vel": 0, "acc": 0, "grip": 6, "stab": 15, "risk": -8, "downforce": 0.95, "costo": 410 },
-        { "id": "estrema", "tier": "Estrema", "nome": "Effetto Suolo Attivo", "vel": 6, "acc": 0, "grip": 16, "stab": 19, "risk": -11, "downforce": 1.45, "costo": 910 }
+        {
+          "id": "stock",
+          "tier": "Stock",
+          "nome": "Stock",
+          "vel": 0,
+          "acc": 0,
+          "grip": 0,
+          "stab": 0,
+          "risk": 0,
+          "downforce": 0,
+          "costo": 0,
+          "wgt": 0,
+          "eff": 0,
+          "slots": 0,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 0,
+          "stability": 0,
+          "efficiency": 0
+        },
+        {
+          "id": "v1",
+          "tier": "V1",
+          "nome": "Alettone Regolabile",
+          "vel": -1,
+          "acc": 0,
+          "grip": 4,
+          "stab": 6,
+          "risk": -3,
+          "downforce": 0.35,
+          "costo": 75,
+          "wgt": 2,
+          "eff": -1,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": -1,
+          "acceleration": 0,
+          "weight": 2,
+          "stability": 6,
+          "efficiency": -1
+        },
+        {
+          "id": "v2",
+          "tier": "V2",
+          "nome": "Polycarbonate + Splitter",
+          "vel": 4,
+          "acc": 3,
+          "grip": 6,
+          "stab": 7,
+          "risk": -3,
+          "downforce": 0.62,
+          "costo": 200,
+          "wgt": 2,
+          "eff": -1,
+          "slots": 1,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 4,
+          "acceleration": 3,
+          "weight": 2,
+          "stability": 7,
+          "efficiency": -1
+        },
+        {
+          "id": "v3",
+          "tier": "V3",
+          "nome": "Mass Damper Flottanti",
+          "vel": 0,
+          "acc": 0,
+          "grip": 6,
+          "stab": 15,
+          "risk": -8,
+          "downforce": 0.95,
+          "costo": 410,
+          "wgt": 3,
+          "eff": 0,
+          "slots": 2,
+          "chassisCompat": [
+            "FM",
+            "RM"
+          ],
+          "speed": 0,
+          "acceleration": 0,
+          "weight": 3,
+          "stability": 15,
+          "efficiency": 0
+        },
+        {
+          "id": "estrema",
+          "tier": "Estrema",
+          "nome": "Effetto Suolo Attivo",
+          "vel": 6,
+          "acc": 0,
+          "grip": 16,
+          "stab": 19,
+          "risk": -11,
+          "downforce": 1.45,
+          "costo": 910,
+          "wgt": 3,
+          "eff": -2,
+          "slots": 2,
+          "chassisCompat": [
+            "FM"
+          ],
+          "speed": 6,
+          "acceleration": 0,
+          "weight": 3,
+          "stability": 19,
+          "efficiency": -2
+        }
       ]
     }
   ]

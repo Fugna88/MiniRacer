@@ -8,7 +8,16 @@
       "immagine": "res://assets/cars/menu/aero_formula_01.jpg",
       "motore": "posteriore",
       "categoria": "Motore Posteriore (VS)",
-      "layout_default": "posteriore_4wd"
+      "layout_default": "posteriore_4wd",
+      "slots": 5,
+      "chassis": "RM",
+      "base_stats": {
+        "speed": 52,
+        "acceleration": 50,
+        "weight": 48,
+        "stability": 50,
+        "efficiency": 52
+      }
     },
     {
       "id": "gt_coupe_02",
@@ -17,7 +26,16 @@
       "immagine": "res://assets/cars/menu/gt_coupe_02.jpg",
       "motore": "posteriore",
       "categoria": "Motore Posteriore (VS)",
-      "layout_default": "posteriore_rwd"
+      "layout_default": "posteriore_rwd",
+      "slots": 4,
+      "chassis": "RM",
+      "base_stats": {
+        "speed": 54,
+        "acceleration": 48,
+        "weight": 50,
+        "stability": 46,
+        "efficiency": 48
+      }
     },
     {
       "id": "buggy_rally_03",
@@ -26,7 +44,16 @@
       "immagine": "res://assets/cars/menu/buggy_rally_03.jpg",
       "motore": "posteriore",
       "categoria": "Motore Posteriore (VS)",
-      "layout_default": "posteriore_4wd"
+      "layout_default": "posteriore_4wd",
+      "slots": 6,
+      "chassis": "RM",
+      "base_stats": {
+        "speed": 46,
+        "acceleration": 52,
+        "weight": 56,
+        "stability": 58,
+        "efficiency": 50
+      }
     },
     {
       "id": "fm01_vipera_fm",
@@ -35,7 +62,16 @@
       "immagine": "res://assets/cars/menu/fm01_vipera_fm.png",
       "motore": "anteriore",
       "categoria": "Motore Anteriore (FM)",
-      "layout_default": "anteriore_4wd"
+      "layout_default": "anteriore_4wd",
+      "slots": 5,
+      "chassis": "FM",
+      "base_stats": {
+        "speed": 50,
+        "acceleration": 50,
+        "weight": 50,
+        "stability": 54,
+        "efficiency": 54
+      }
     },
     {
       "id": "fm02_sharknose_fm",
@@ -44,7 +80,16 @@
       "immagine": "res://assets/cars/menu/fm02_sharknose_fm.png",
       "motore": "anteriore",
       "categoria": "Motore Anteriore (FM)",
-      "layout_default": "anteriore_fwd"
+      "layout_default": "anteriore_fwd",
+      "slots": 4,
+      "chassis": "FM",
+      "base_stats": {
+        "speed": 48,
+        "acceleration": 54,
+        "weight": 46,
+        "stability": 56,
+        "efficiency": 52
+      }
     },
     {
       "id": "fm03_baja_truck_fm",
@@ -53,7 +98,16 @@
       "immagine": "res://assets/cars/menu/fm03_baja_truck_fm.png",
       "motore": "anteriore",
       "categoria": "Motore Anteriore (FM)",
-      "layout_default": "anteriore_4wd"
+      "layout_default": "anteriore_4wd",
+      "slots": 6,
+      "chassis": "FM",
+      "base_stats": {
+        "speed": 44,
+        "acceleration": 50,
+        "weight": 60,
+        "stability": 60,
+        "efficiency": 48
+      }
     },
     {
       "id": "re01_lemans_proto",
@@ -62,7 +116,16 @@
       "immagine": "res://assets/cars/menu/re01_lemans_proto.png",
       "motore": "posteriore",
       "categoria": "Motore Posteriore (VS)",
-      "layout_default": "posteriore_4wd"
+      "layout_default": "posteriore_4wd",
+      "slots": 7,
+      "chassis": "RM",
+      "base_stats": {
+        "speed": 56,
+        "acceleration": 50,
+        "weight": 47,
+        "stability": 48,
+        "efficiency": 50
+      }
     },
     {
       "id": "re02_cyber_wedge",
@@ -71,7 +134,16 @@
       "immagine": "res://assets/cars/menu/re02_cyber_wedge.png",
       "motore": "posteriore",
       "categoria": "Motore Posteriore (VS)",
-      "layout_default": "posteriore_rwd"
+      "layout_default": "posteriore_rwd",
+      "slots": 5,
+      "chassis": "RM",
+      "base_stats": {
+        "speed": 55,
+        "acceleration": 49,
+        "weight": 49,
+        "stability": 47,
+        "efficiency": 49
+      }
     },
     {
       "id": "re03_kturb_hatch",
@@ -80,7 +152,16 @@
       "immagine": "res://assets/cars/menu/re03_kturb_hatch.png",
       "motore": "posteriore",
       "categoria": "Motore Posteriore (VS)",
-      "layout_default": "posteriore_4wd"
+      "layout_default": "posteriore_4wd",
+      "slots": 6,
+      "chassis": "RM",
+      "base_stats": {
+        "speed": 50,
+        "acceleration": 53,
+        "weight": 52,
+        "stability": 51,
+        "efficiency": 51
+      }
     }
   ]
 }
