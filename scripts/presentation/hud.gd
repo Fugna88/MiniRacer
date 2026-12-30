@@ -246,6 +246,7 @@ func _build() -> void:
 	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(title_col)
 	_title = Label.new()
+	_title.name = "RaceTitle"
 	_title.text = "MiniRacer  ·  Block 7"
 	_title.add_theme_font_size_override("font_size", 20)
 	_title.add_theme_color_override("font_color", UiChrome.CREAM)
@@ -354,6 +355,7 @@ func _build() -> void:
 	var buttons: GridContainer = _buttons
 
 	_toggle = Button.new()
+	_toggle.name = "SetupButton"
 	_toggle.text = "Setup / Workshop"
 	_toggle.custom_minimum_size = Vector2(180, 44)
 	_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -361,6 +363,7 @@ func _build() -> void:
 	buttons.add_child(_toggle)
 
 	_restart = Button.new()
+	_restart.name = "RestartButton"
 	_restart.text = "Restart"
 	_restart.custom_minimum_size = Vector2(120, 44)
 	_restart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -769,3 +772,6 @@ func _on_resize() -> void:
 		if _officina.position.x + panel_w > size.x - pad.z:
 			_officina.position.x = maxf(pad.x, size.x - panel_w - pad.z)
 	_stats.custom_minimum_size = Vector2(_top.size.x - 24.0 * _ui_scale, 0.0)
+	UiChrome.apply_ui_layout("race_hud", self, _layout == LayoutMode.VERTICAL)
+	if _open:
+		UiChrome.apply_ui_layout("race_officina", self, _layout == LayoutMode.VERTICAL)

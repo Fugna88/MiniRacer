@@ -345,3 +345,4 @@ func _on_resize() -> void:
 	var car_side: float = minf(_showcase.size.x - arrow * 2.2, _showcase.size.y * 0.92)
 	_car_image.size = Vector2(car_side, car_side)
 	_car_image.position = Vector2((_showcase.size.x - car_side) * 0.5, (_showcase.size.y - car_side) * 0.58)
+	UiChrome.apply_ui_layout("car_select", self, _vertical)

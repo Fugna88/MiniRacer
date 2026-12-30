@@ -422,6 +422,8 @@ func _on_resize() -> void:
 	_map_clip.position = Vector2(0, top)
 	_map_clip.size = Vector2(size.x, size.y - top)
 	_place_world()
+	UiChrome.apply_ui_layout("career_map", self, _vertical)
+	UiChrome.apply_ui_layout("popup_reset", self, _vertical)
 
 
 func _place_world() -> void:

@@ -155,6 +155,19 @@ static func padded_margin(viewport: Viewport, ui_scale: float, base: float = 10.
 	return Vector4(m + insets.x, m + insets.y, m + insets.z, m + insets.w)
 
 
+static func ui_layout_node() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return null
+	return tree.root.get_node_or_null("UILayout")
+
+
+static func apply_ui_layout(screen_id: String, host: Node, vertical: bool) -> void:
+	var layout: Node = ui_layout_node()
+	if layout != null and layout.has_method("apply_screen"):
+		layout.call("apply_screen", screen_id, host, vertical)
+
+
 static func audio_node() -> Node:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:

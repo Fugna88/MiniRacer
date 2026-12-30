@@ -262,7 +262,8 @@ func _build() -> void:
 		var pin := TextureButton.new()
 		var track_ids: Array = location.get("track_ids", [])
 		var pin_key: String = str(track_ids[0]) if not track_ids.is_empty() else str(location.get("id", ""))
-		pin.name = "Pin_%s" % pin_key
+		var location_id_for_name: String = str(location.get("id", pin_key))
+		pin.name = "Pin_%s" % location_id_for_name
 		pin.texture_normal = UiChrome.load_menu_texture(Catalog.MENU_HUB_DIR + str(location.get("file", "")))
 		pin.ignore_texture_size = true
 		pin.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
@@ -401,6 +402,7 @@ func _on_resize() -> void:
 	_footer.size = Vector2(size.x - pad.x - pad.z, footer_h)
 	_footer.position = Vector2(pad.x, size.y - footer_h - pad.w)
 	_place_pins(size)
+	UiChrome.apply_ui_layout("city_map", self, _vertical)
 
 
 func _place_pins(view_size: Vector2) -> void:

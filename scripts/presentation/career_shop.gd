@@ -54,6 +54,7 @@ func _build() -> void:
 	_bg = UiChrome.make_cover_background(AssetsManifest.path_for("bg_shop_pc"))
 	_root.add_child(_bg)
 	_header = PanelContainer.new()
+	_header.name = "Header"
 	_header.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
 	_root.add_child(_header)
 	var header_row := HBoxContainer.new()
@@ -72,10 +73,12 @@ func _build() -> void:
 	UiChrome.apply_label(_subtitle, 14, UiChrome.ACCENT)
 	titles.add_child(_subtitle)
 	_layout_btn = Button.new()
+	_layout_btn.name = "LayoutToggle"
 	UiChrome.apply_button(_layout_btn, 15)
 	_layout_btn.pressed.connect(func() -> void: set_layout_vertical(not _vertical))
 	header_row.add_child(_layout_btn)
 	_audio_btn = Button.new()
+	_audio_btn.name = "AudioToggle"
 	UiChrome.apply_button(_audio_btn, 15)
 	_audio_btn.pressed.connect(func() -> void:
 		UiChrome.toggle_audio()
@@ -227,3 +230,4 @@ func _on_resize() -> void:
 	_scroll.size = Vector2(size.x - pad.x - pad.z, size.y - top - pad.w - 56.0 * _ui_scale)
 	_back.position = Vector2(pad.x, size.y - pad.w - 48.0 * _ui_scale)
 	_back.size = Vector2(160.0 * _ui_scale, 44.0 * _ui_scale)
+	UiChrome.apply_ui_layout("career_shop", self, _vertical)

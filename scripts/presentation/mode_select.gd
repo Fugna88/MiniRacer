@@ -249,3 +249,5 @@ func _on_resize() -> void:
 		var badge: Label = card.find_child("ComingSoon", true, false) as Label
 		if badge != null:
 			badge.add_theme_font_size_override("font_size", int(round(14.0 * _ui_scale)))
+	UiChrome.apply_ui_layout("mode_select", self, _vertical)
+	UiChrome.apply_ui_layout("popup_reset", self, _vertical)

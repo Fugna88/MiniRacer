@@ -104,3 +104,4 @@ func _on_resize() -> void:
 		var prompt_h: float = 56.0 * scale
 		_prompt.position = Vector2(insets.x, size.y - prompt_h - 28.0 * scale - insets.w)
 		_prompt.size = Vector2(size.x - insets.x - insets.z, prompt_h)
+	UiChrome.apply_ui_layout("splash", self, UiChrome.is_portrait(get_viewport()))
