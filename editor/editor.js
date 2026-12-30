@@ -25,6 +25,12 @@ const els = {
   numH: document.getElementById("numH"),
   numZ: document.getElementById("numZ"),
   numFont: document.getElementById("numFont"),
+  btnLayerUp: document.getElementById("btnLayerUp"),
+  btnLayerDown: document.getElementById("btnLayerDown"),
+  btnLayerFront: document.getElementById("btnLayerFront"),
+  btnLayerBack: document.getElementById("btnLayerBack"),
+  layersPanel: document.getElementById("layersPanel"),
+  layerList: document.getElementById("layerList"),
   btnUndo: document.getElementById("btnUndo"),
   btnReset: document.getElementById("btnReset"),
   btnDownload: document.getElementById("btnDownload"),
@@ -91,8 +97,12 @@ function renderStage() {
   els.layer.innerHTML = "";
   els.stage.classList.toggle("landscape", state.orientation === "landscape");
   els.stage.classList.toggle("portrait", state.orientation === "portrait");
-  if (!screen) return;
-  const items = [...(screen.elements || [])].sort((a, b) => (a.z || 0) - (b.z || 0));
+  if (!screen) {
+    fillFields();
+    renderLayers();
+    return;
+  }
+  const items = [...(screen.elements || [])].sort((a, b) => elementZ(a) - elementZ(b));
   for (const item of items) {
     const node = document.createElement("div");
     node.className = "item" + (item.id === state.selectedId ? " selected" : "");
@@ -101,7 +111,7 @@ function renderStage() {
     node.style.top = item.y + "%";
     node.style.width = item.w + "%";
     node.style.height = item.h + "%";
-    node.style.zIndex = item.id === state.selectedId ? "9999" : String(item.z || 0);
+    node.style.zIndex = String(Number(item.z) || 0);
     const url = assetUrl(item.asset);
     if (url) {
       const img = document.createElement("img");
@@ -129,6 +139,89 @@ function renderStage() {
     els.layer.appendChild(node);
   }
   fillFields();
+  renderLayers();
+}
+
+function elementZ(item) {
+  const value = Number(item && item.z);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function stackingOrder(elements) {
+  return (elements || [])
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => elementZ(a.item) - elementZ(b.item) || a.index - b.index)
+    .map((entry) => entry.item);
+}
+
+function assignUniqueZ(orderedBottomToTop) {
+  orderedBottomToTop.forEach((item, index) => {
+    item.z = index;
+  });
+}
+
+function currentStackIndex() {
+  const screen = currentScreen();
+  if (!screen || !state.selectedId) return -1;
+  return stackingOrder(screen.elements).findIndex((item) => item.id === state.selectedId);
+}
+
+function renderLayers() {
+  const screen = currentScreen();
+  const list = els.layerList;
+  list.innerHTML = "";
+  const selectedIndex = currentStackIndex();
+  const stack = screen ? stackingOrder(screen.elements) : [];
+  const topIndex = stack.length - 1;
+  const hasSelection = selectedIndex >= 0;
+  els.btnLayerUp.disabled = !hasSelection || selectedIndex >= topIndex;
+  els.btnLayerFront.disabled = !hasSelection || selectedIndex >= topIndex;
+  els.btnLayerDown.disabled = !hasSelection || selectedIndex <= 0;
+  els.btnLayerBack.disabled = !hasSelection || selectedIndex <= 0;
+  if (!screen) return;
+  for (let i = topIndex; i >= 0; i -= 1) {
+    const item = stack[i];
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.id = item.id;
+    if (item.id === state.selectedId) button.classList.add("selected");
+    const label = document.createElement("span");
+    label.textContent = item.label || item.id;
+    const zLabel = document.createElement("span");
+    zLabel.className = "layer-z";
+    zLabel.textContent = "Z " + elementZ(item);
+    button.appendChild(label);
+    button.appendChild(zLabel);
+    button.addEventListener("click", () => {
+      state.selectedId = item.id;
+      renderStage();
+    });
+    row.appendChild(button);
+    list.appendChild(row);
+  }
+  const selectedRow = list.querySelector("button.selected");
+  if (selectedRow) selectedRow.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function reorderSelected(mode) {
+  const screen = currentScreen();
+  const item = currentElement();
+  if (!screen || !item) return;
+  const ordered = stackingOrder(screen.elements);
+  const from = ordered.findIndex((entry) => entry.id === item.id);
+  if (from < 0) return;
+  let to = from;
+  if (mode === "up") to = Math.min(ordered.length - 1, from + 1);
+  else if (mode === "down") to = Math.max(0, from - 1);
+  else if (mode === "front") to = ordered.length - 1;
+  else if (mode === "back") to = 0;
+  if (to === from) return;
+  pushHistory();
+  ordered.splice(from, 1);
+  ordered.splice(to, 0, item);
+  assignUniqueZ(ordered);
+  renderStage();
 }
 
 function fillFields() {
@@ -139,6 +232,10 @@ function fillFields() {
   }
   if (!item) {
     els.selectedTitle.textContent = "Nessun elemento";
+    els.btnLayerUp.disabled = true;
+    els.btnLayerDown.disabled = true;
+    els.btnLayerFront.disabled = true;
+    els.btnLayerBack.disabled = true;
     return;
   }
   els.selectedTitle.textContent = item.label || item.id;
@@ -319,6 +416,10 @@ els.btnReset.addEventListener("click", () => {
   renderStage();
 });
 
+els.btnLayerUp.addEventListener("click", () => reorderSelected("up"));
+els.btnLayerDown.addEventListener("click", () => reorderSelected("down"));
+els.btnLayerFront.addEventListener("click", () => reorderSelected("front"));
+els.btnLayerBack.addEventListener("click", () => reorderSelected("back"));
 els.btnDownload.addEventListener("click", downloadLayout);
 els.layer.addEventListener("pointerdown", onPointerDown);
 window.addEventListener("pointermove", onPointerMove);
