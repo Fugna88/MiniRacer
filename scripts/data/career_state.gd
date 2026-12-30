@@ -157,7 +157,31 @@ func part_key(category_id: String, part_id: String) -> String:
 
 
 func is_location_unlocked(location_index: int) -> bool:
+	# Hobby Shop (index 4) stays open from the first visit.
+	if location_index >= 4:
+		return true
 	return location_index <= unlocked_locations
+
+
+func is_poi_accessible(location_id: String) -> bool:
+	if location_id == "shop" or location_id == "garage":
+		return true
+	var location: Dictionary = CareerData.location_by_id(location_id)
+	if location.is_empty():
+		return false
+	return is_location_unlocked(int(location.get("index", 1)))
+
+
+func lock_message_id(location_id: String) -> String:
+	if location_id == "school":
+		return "lock_school"
+	if location_id == "court":
+		return "lock_court"
+	return "lock_generic"
+
+
+func shop_race_unlocked() -> bool:
+	return is_boss_won("school") and is_boss_won("court")
 
 
 func is_tournament_won(location_id: String) -> bool:

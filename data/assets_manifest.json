@@ -22,6 +22,7 @@
   "bg_career_intro_02_mobile": "res://assets/bg/career_intro_02_mobile.jpg",
   "bg_map_tokyo": "res://assets/bg/map_tokyo_clean.jpg",
   "map_tokyo_clean": "res://assets/bg/map_tokyo_clean.jpg",
+  "map_tokyo_walkmask": "res://assets/map/map_tokyo_walkmask.png",
   "font_bold": "res://assets/ui/PixelifySans-Bold.ttf",
   "font_regular": "res://assets/ui/PixelifySans-Regular.ttf",
   "font_variable": "res://assets/ui/PixelifySans[wght].ttf",

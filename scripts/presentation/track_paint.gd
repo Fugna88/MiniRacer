@@ -141,6 +141,47 @@ static func wall_point(track: RaceTrack, smp: TrackSample, lateral_from_lane: fl
 	)
 
 
+static func ground_rail_laterals(track: RaceTrack) -> Array[Dictionary]:
+	## Fixed track-edge laterals. Lane centers shift in the changer; rails must not.
+	var walls: Array[Dictionary] = []
+	if track == null:
+		return walls
+	var half: float = track.lane_width * 0.5 + track.wall_thickness * 0.5
+	var inner_edge: float = track.lane_center(0) + half
+	var outer_edge: float = track.lane_center(track.lane_count - 1) - half
+	walls.append({"lateral": inner_edge, "outer": true, "lane": 0})
+	walls.append({"lateral": outer_edge, "outer": true, "lane": track.lane_count - 1})
+	for i in range(track.lane_count - 1):
+		var mid: float = (track.lane_center(i) + track.lane_center(i + 1)) * 0.5
+		walls.append({"lateral": mid, "outer": false, "lane": i})
+	return walls
+
+
+static func centerline_rail_point(track: RaceTrack, s: float, lateral: float, extra_z: float = 0.0, elevated: bool = false) -> Vector3:
+	## Place a rail on the centerline normal so ramps keep a straight edge.
+	var smp: TrackSample = track.sample(s)
+	var left: Vector2 = IsoMath.left_normal(smp.tangent)
+	var z: float = 0.0
+	if elevated:
+		var over_lat: float = track.lane_lateral_at(s, track.overpass_lane)
+		z = track.lane_height_at(s, track.overpass_lane, over_lat)
+	else:
+		# Ground / banked height only: never lift outer rails onto the overpass deck.
+		var ground: Vector3 = track.world_position(s, lateral)
+		z = ground.z
+	return Vector3(
+		smp.position.x + left.x * lateral,
+		smp.position.y + left.y * lateral,
+		z + extra_z
+	)
+
+
+static func overpass_rail_laterals(track: RaceTrack, s: float) -> Array[float]:
+	var half: float = track.lane_width * 0.5 + track.wall_thickness * 0.5
+	var mid: float = track.lane_lateral_at(s, track.overpass_lane)
+	return [mid + half, mid - half]
+
+
 static func draw_quad_tris(canvas: CanvasItem, pts: PackedVector2Array, color: Color) -> void:
 	_draw_quad_tris(canvas, pts, color)
 

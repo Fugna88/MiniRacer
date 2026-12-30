@@ -4,8 +4,6 @@ extends CanvasLayer
 signal cars_pressed
 signal tracks_pressed
 signal race_pressed
-signal auto_setup_changed(enabled: bool)
-signal apply_setup_pressed(loadout: Dictionary)
 signal layout_changed(vertical: bool)
 
 const BAND_SPECS: Array[Dictionary] = [
@@ -17,7 +15,6 @@ const BAND_SPECS: Array[Dictionary] = [
 var catalog: Catalog
 var selected_car_id: String = ""
 var selected_track_id: String = ""
-var auto_setup_enabled: bool = false
 var car_ready: bool = false
 var track_ready: bool = false
 var _root: Control
@@ -56,18 +53,16 @@ func bind_state(
 	p_catalog: Catalog,
 	car_id: String,
 	track_id: String,
-	auto_setup: bool,
+	_auto_setup_unused: bool = false,
 	p_car_ready: bool = false,
 	p_track_ready: bool = false
 ) -> void:
 	catalog = p_catalog
 	selected_car_id = car_id
 	selected_track_id = track_id
-	auto_setup_enabled = auto_setup
 	car_ready = p_car_ready
 	track_ready = p_track_ready
 	_refresh_status()
-	_refresh_auto_button()
 	_refresh_bands()
 	_on_resize()
 
@@ -101,9 +96,6 @@ func show_benchmark_report(report: Dictionary) -> void:
 	var best: Dictionary = report.get("optimal_setup", {})
 	if best.has("loadout") and typeof(best.get("loadout")) == TYPE_DICTIONARY:
 		_best_loadout = (best.get("loadout") as Dictionary).duplicate(true)
-	_result.text = AutoSetup.summary_text(report)
-	_result.visible = true
-	_apply_btn.visible = not _best_loadout.is_empty()
 	set_benchmark_running(false)
 	_on_resize()
 
@@ -170,27 +162,9 @@ func _build() -> void:
 
 	_footer = PanelContainer.new()
 	_footer.name = "HubFooter"
+	_footer.visible = false
 	_footer.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
 	_root.add_child(_footer)
-	var foot := VBoxContainer.new()
-	foot.add_theme_constant_override("separation", 8)
-	_footer.add_child(foot)
-	_auto_btn = _make_hub_button("Auto-Setup: Off", "AutoSetupToggle")
-	_auto_btn.pressed.connect(_toggle_auto_setup)
-	foot.add_child(_auto_btn)
-	_result = Label.new()
-	_result.name = "AutoSetupSummary"
-	_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_result.visible = false
-	UiChrome.apply_label(_result, 13)
-	foot.add_child(_result)
-	_apply_btn = _make_hub_button("Apply setup", "ApplySetupButton")
-	_apply_btn.visible = false
-	_apply_btn.pressed.connect(func() -> void:
-		if not _best_loadout.is_empty():
-			apply_setup_pressed.emit(_best_loadout.duplicate(true))
-	)
-	foot.add_child(_apply_btn)
 
 
 func _make_image_card(spec: Dictionary) -> Button:
@@ -333,17 +307,6 @@ func _make_hub_button(text: String, node_name: String) -> Button:
 	return button
 
 
-func _toggle_auto_setup() -> void:
-	auto_setup_enabled = not auto_setup_enabled
-	_refresh_auto_button()
-	auto_setup_changed.emit(auto_setup_enabled)
-
-
-func _refresh_auto_button() -> void:
-	if _auto_btn != null:
-		_auto_btn.text = "Auto-Setup: On" if auto_setup_enabled else "Auto-Setup: Off"
-
-
 func _refresh_status() -> void:
 	if _status == null:
 		return
@@ -431,23 +394,12 @@ func _on_resize() -> void:
 	_status.add_theme_font_size_override("font_size", int(round(13.0 * _ui_scale)))
 	_layout_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
 	_audio_btn.add_theme_font_size_override("font_size", int(round(15.0 * _ui_scale)))
-	_auto_btn.add_theme_font_size_override("font_size", int(round(17.0 * _ui_scale)))
-	_apply_btn.add_theme_font_size_override("font_size", int(round(17.0 * _ui_scale)))
-	_result.add_theme_font_size_override("font_size", int(round(13.0 * _ui_scale)))
 	_header.position = Vector2(pad.x, pad.y)
 	_header.size = Vector2(size.x - pad.x - pad.z, 0.0)
 	_header.reset_size()
 
-	_footer.size = Vector2(size.x - pad.x - pad.z, 0.0)
-	_footer.reset_size()
-	var footer_h: float = maxf(_footer.get_combined_minimum_size().y, 58.0 * _ui_scale)
-	if _result != null and _result.visible:
-		footer_h = maxf(footer_h, _footer.get_combined_minimum_size().y)
-	_footer.size = Vector2(size.x - pad.x - pad.z, footer_h)
-	_footer.position = Vector2(pad.x, size.y - footer_h - pad.w)
-
 	var top: float = _header.position.y + _header.size.y + 10.0 * _ui_scale
-	var bands_h: float = maxf(_footer.position.y - top - 10.0 * _ui_scale, 140.0 * _ui_scale)
+	var bands_h: float = maxf(size.y - top - pad.w, 140.0 * _ui_scale)
 	_bands.position = Vector2(pad.x, top)
 	_bands.size = Vector2(size.x - pad.x - pad.z, bands_h)
 	_bands.vertical = _vertical

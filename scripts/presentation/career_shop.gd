@@ -20,6 +20,7 @@ var _back: Button
 var _layout_locked: bool = false
 var _vertical: bool = false
 var _ui_scale: float = 1.0
+var shop_filter: String = "all"
 
 
 func _ready() -> void:
@@ -28,9 +29,10 @@ func _ready() -> void:
 	_on_resize()
 
 
-func bind_state(p_catalog: Catalog, p_career: CareerState) -> void:
+func bind_state(p_catalog: Catalog, p_career: CareerState, p_filter: String = "all") -> void:
 	catalog = p_catalog
 	career = p_career
+	shop_filter = p_filter
 	_rebuild()
 	_on_resize()
 
@@ -108,9 +110,12 @@ func _rebuild() -> void:
 	for child in _list.get_children():
 		child.queue_free()
 	_subtitle.text = "Credits %d  ·  unlocked locations %d/4" % [career.credits, career.unlocked_locations]
-	_add_heading("Cars")
-	for entry in CareerData.car_shop_entries():
-		_add_car_row(entry)
+	if shop_filter != "parts":
+		_add_heading("Cars")
+		for entry in CareerData.car_shop_entries():
+			_add_car_row(entry)
+	if shop_filter == "cars":
+		return
 	_add_heading("Parts")
 	for cat_id in Catalog.CATEGORY_ORDER:
 		var category: Dictionary = catalog.get_category(cat_id)

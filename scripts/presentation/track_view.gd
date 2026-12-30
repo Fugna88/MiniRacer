@@ -14,7 +14,8 @@ const Z_BRIDGE: int = 40
 const Z_BRIDGE_WALL_FAR: int = 44
 const Z_CAR_BRIDGE: int = 52
 const Z_BRIDGE_WALL_NEAR: int = 60
-const WALL_CHUNK_STEP: int = 8
+const WALL_CHUNK_STEP: float = 0.28
+const Z_YSORT_SPAN: int = 6
 
 var track: RaceTrack
 var ground: TrackGroundView
@@ -133,12 +134,33 @@ func update_occlusion(car_iso: Vector2, elevated: bool) -> void:
 	_sort_walls(_bridge_walls, car_depth, Z_BRIDGE_WALL_FAR, Z_BRIDGE_WALL_NEAR)
 
 
+func update_occlusion_cars(car_isos: Array, elevated_flags: Array) -> void:
+	## Sort every rail against every car so non-player cars are also occluded.
+	if car_isos.is_empty():
+		return
+	_sort_walls_multi(_ground_walls, car_isos, elevated_flags, false, Z_GROUND_WALL_FAR, Z_GROUND_WALL_NEAR, Z_CAR_GROUND)
+	_sort_walls_multi(_bridge_walls, car_isos, elevated_flags, true, Z_BRIDGE_WALL_FAR, Z_BRIDGE_WALL_NEAR, Z_CAR_BRIDGE)
+	if not car_isos.is_empty():
+		_last_car_depth = (car_isos[0] as Vector2).y
+		_last_elevated = bool(elevated_flags[0]) if not elevated_flags.is_empty() else false
+
+
 func car_draw_z(car_iso: Vector2, on_bridge: bool, under_bridge: bool) -> int:
-	if on_bridge:
-		return Z_CAR_BRIDGE
-	if under_bridge or point_under_bridge(car_iso):
-		return Z_CAR_GROUND
-	return Z_CAR_GROUND
+	var base: int = Z_CAR_BRIDGE if on_bridge else Z_CAR_GROUND
+	if under_bridge or (not on_bridge and point_under_bridge(car_iso)):
+		base = Z_CAR_GROUND
+	# Small y-sort bias so a closer car draws above a farther car in the same band.
+	var bias: int = clampi(int(round(car_iso.y * 0.02)), -Z_YSORT_SPAN, Z_YSORT_SPAN)
+	return base + bias
+
+
+func near_rail_depth_for_car(car_iso: Vector2, elevated: bool) -> float:
+	var chunks: Array[TrackWallChunk] = _bridge_walls if elevated else _ground_walls
+	var best: float = INF
+	for chunk in chunks:
+		if chunk.depth_iso_y > car_iso.y + 0.4:
+			best = minf(best, chunk.depth_iso_y)
+	return best
 
 
 func shadow_draw_z(car_iso: Vector2, on_bridge: bool, under_bridge: bool) -> int:
@@ -157,7 +179,32 @@ func wall_chunk_count() -> int:
 
 func _sort_walls(chunks: Array[TrackWallChunk], car_depth: float, z_far: int, z_near: int) -> void:
 	for chunk in chunks:
-		chunk.z_index = z_near if chunk.depth_iso_y > car_depth + 0.8 else z_far
+		chunk.z_index = z_near if chunk.depth_iso_y > car_depth + 0.35 else z_far
+
+
+func _sort_walls_multi(
+	chunks: Array[TrackWallChunk],
+	car_isos: Array,
+	elevated_flags: Array,
+	elevated_walls: bool,
+	z_far: int,
+	z_near: int,
+	z_car: int
+) -> void:
+	for chunk in chunks:
+		var near := false
+		for i in car_isos.size():
+			var car_iso: Vector2 = car_isos[i]
+			var car_elev: bool = bool(elevated_flags[i]) if i < elevated_flags.size() else false
+			if car_elev != elevated_walls:
+				continue
+			if chunk.depth_iso_y > car_iso.y + 0.35:
+				near = true
+				break
+		chunk.z_index = z_near if near else z_far
+		# Keep a closer rail above the car band even when several cars share the track.
+		if near:
+			chunk.z_index = maxi(chunk.z_index, z_car + 1)
 
 
 func _build_wall_chunks() -> void:
@@ -166,47 +213,70 @@ func _build_wall_chunks() -> void:
 	if track == null:
 		return
 	var thick: float = TrackPaint.wall_draw_thickness(track)
-	for lane in track.lane_count:
-		var lane_samples: Array[TrackSample] = track.sample_lane_polyline(lane, 0.10)
-		_add_lane_walls(lane_samples, lane, thick)
+	_add_ground_rails(thick)
 	_add_overpass_walls(thick)
 
 
-func _add_lane_walls(lane_samples: Array[TrackSample], lane: int, thick: float) -> void:
-	if lane_samples.size() < 2:
-		return
-	var i: int = 0
-	while i < lane_samples.size() - 1:
-		var j: int = mini(i + WALL_CHUNK_STEP, lane_samples.size() - 1)
-		var a: TrackSample = lane_samples[i]
-		var b: TrackSample = lane_samples[j]
-		if a.on_bridge or b.on_bridge:
-			i = j
-			continue
-		var half: float = track.lane_width * 0.5 + track.wall_thickness * 0.5
-		if lane == 0:
-			_spawn_wall(a, b, half, thick, true, false)
-		if lane == track.lane_count - 1:
-			_spawn_wall(a, b, -half, thick, true, false)
-		if lane < track.lane_count - 1:
-			_spawn_wall(a, b, -half, thick, false, false)
-		i = j
+func _add_ground_rails(thick: float) -> void:
+	var rails: Array[Dictionary] = TrackPaint.ground_rail_laterals(track)
+	var s: float = 0.0
+	while s < track.total_length - 0.001:
+		var s1: float = minf(s + WALL_CHUNK_STEP, track.total_length)
+		var a: TrackSample = track.sample(s)
+		var b: TrackSample = track.sample(s1 if s1 < track.total_length else 0.0)
+		for rail in rails:
+			var lateral: float = float(rail.get("lateral", 0.0))
+			var outer: bool = bool(rail.get("outer", false))
+			_spawn_centerline_wall(s, s1 if s1 < track.total_length else 0.0, lateral, thick, outer, false, a)
+		s = s1
 
 
 func _add_overpass_walls(thick: float) -> void:
-	var lane_samples: Array[TrackSample] = track.sample_lane_polyline(track.overpass_lane, 0.10)
-	var i: int = 0
-	while i < lane_samples.size() - 1:
-		var j: int = mini(i + WALL_CHUNK_STEP, lane_samples.size() - 1)
-		var a: TrackSample = lane_samples[i]
-		var b: TrackSample = lane_samples[j]
+	if track.lane_changer_s1 <= track.lane_changer_s0:
+		return
+	var s: float = track.lane_changer_s0
+	while s < track.lane_changer_s1 - 0.001:
+		var s1: float = minf(s + WALL_CHUNK_STEP, track.lane_changer_s1)
+		var a: TrackSample = track.sample_lane(s, track.overpass_lane)
+		var b: TrackSample = track.sample_lane(s1, track.overpass_lane)
 		if a.position.z < 0.06 and b.position.z < 0.06:
-			i = j
+			s = s1
 			continue
-		var half: float = track.lane_width * 0.5 + track.wall_thickness * 0.5
-		_spawn_wall(a, b, half, thick, true, true)
-		_spawn_wall(a, b, -half, thick, true, true)
-		i = j
+		var lats_a: Array[float] = TrackPaint.overpass_rail_laterals(track, s)
+		var lats_b: Array[float] = TrackPaint.overpass_rail_laterals(track, s1)
+		for i in lats_a.size():
+			_spawn_overpass_wall(s, s1, lats_a[i], lats_b[i], thick, a)
+		s = s1
+
+
+func _spawn_centerline_wall(s0: float, s1: float, lateral: float, thick: float, outer: bool, elevated: bool, color_smp: TrackSample) -> void:
+	var a_mid: Vector3 = TrackPaint.centerline_rail_point(track, s0, lateral, 0.0, elevated)
+	var b_mid: Vector3 = TrackPaint.centerline_rail_point(track, s1, lateral, 0.0, elevated)
+	var ta: Vector2 = track.sample(s0).tangent
+	var tb: Vector2 = track.sample(s1).tangent
+	var chunk := TrackWallChunk.new()
+	var height: float = TrackPaint.banked_wall_height(track, color_smp, outer)
+	chunk.setup_world(a_mid, b_mid, ta, tb, thick, height, TrackPaint.wall_color(color_smp, outer), outer, elevated)
+	chunk.z_index = Z_BRIDGE_WALL_FAR if elevated else Z_GROUND_WALL_FAR
+	if elevated:
+		_bridge_walls.append(chunk)
+	else:
+		_ground_walls.append(chunk)
+	add_child(chunk)
+
+
+func _spawn_overpass_wall(s0: float, s1: float, lat0: float, lat1: float, thick: float, color_smp: TrackSample) -> void:
+	var a_mid: Vector3 = TrackPaint.centerline_rail_point(track, s0, lat0, 0.0, true)
+	var b_mid: Vector3 = TrackPaint.centerline_rail_point(track, s1, lat1, 0.0, true)
+	# Follow the deck edge direction, which may shift across the changer.
+	var delta := Vector2(b_mid.x - a_mid.x, b_mid.y - a_mid.y)
+	var tangent: Vector2 = delta.normalized() if delta.length_squared() > 0.000001 else track.sample(s0).tangent
+	var chunk := TrackWallChunk.new()
+	var height: float = TrackPaint.banked_wall_height(track, color_smp, true)
+	chunk.setup_world(a_mid, b_mid, tangent, tangent, thick, height, TrackPaint.wall_color(color_smp, true), true, true)
+	chunk.z_index = Z_BRIDGE_WALL_FAR
+	_bridge_walls.append(chunk)
+	add_child(chunk)
 
 
 func _spawn_wall(a: TrackSample, b: TrackSample, lateral: float, thick: float, outer: bool, elevated: bool) -> void:

@@ -43,6 +43,7 @@ func _run_all() -> void:
 	_check_block13_physics_and_balancing()
 	_check_block14_career_mode()
 	_check_block15_ui_layout()
+	_check_block16_ui_race_map()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -1419,11 +1420,15 @@ func _check_block8_hub_and_assets() -> void:
 	var hub := MenuHub.new()
 	root.add_child(hub)
 	hub.bind_state(catalog, "", "", false, false, false)
-	for button_name in ["CarsButton", "TracksButton", "RaceButton", "AutoSetupToggle"]:
+	for button_name in ["CarsButton", "TracksButton", "RaceButton"]:
 		if hub.find_child(button_name, true, false) == null:
 			_fail("menu hub missing %s" % button_name)
 			hub.queue_free()
 			return
+	if hub.find_child("AutoSetupToggle", true, false) != null:
+		_fail("arcade hub should not expose the Auto-Setup toggle")
+		hub.queue_free()
+		return
 	var race_btn: Button = hub.find_child("RaceButton", true, false) as Button
 	var cars_btn: Button = hub.find_child("CarsButton", true, false) as Button
 	var tracks_btn: Button = hub.find_child("TracksButton", true, false) as Button
@@ -2042,7 +2047,8 @@ func _check_block15_ui_layout() -> void:
 	var required: Array[String] = [
 		"splash", "mode_select", "menu_hub", "car_select", "workshop", "track_select",
 		"career_map", "career_location_garage", "career_location_school", "career_location_court",
-		"career_location_shop", "career_shop", "race_hud", "race_results", "dialogue", "popup_reset",
+		"career_location_shop", "career_shop", "race_hud", "race_results", "race_results_overlay",
+		"career_shop_hub", "popup_career_lock", "popup_enter_confirm", "poi_fade", "dialogue", "popup_reset",
 	]
 	for screen_id in required:
 		if not by_id.has(screen_id):
@@ -2228,4 +2234,195 @@ func _check_ui_layout_z_order() -> void:
 	mode.queue_free()
 	layout.call("reload")
 	_ok("UILayout applies ui_layout.json z values to draw order")
+
+
+func _check_block16_ui_race_map() -> void:
+	CareerData.reload()
+	UiTexts.reload()
+
+	var flow_script: Script = load("res://scripts/game/game_flow.gd")
+	var flow: Node = flow_script.new()
+	root.add_child(flow)
+	if int(flow.get("screen")) != 0:
+		_fail("game should start on the title splash")
+		flow.queue_free()
+		return
+	if not bool(flow.call("starts_with_mode_select")):
+		_fail("Career/Arcade mode select must appear after the splash on every start")
+		flow.queue_free()
+		return
+	flow.call("_show_mode_select")
+	var mode_select: CanvasLayer = flow.get("mode_select") as CanvasLayer
+	if int(flow.get("screen")) != 1 or mode_select == null or not mode_select.visible:
+		_fail("mode select should be visible after the title splash regardless of career save")
+		flow.queue_free()
+		return
+	flow.queue_free()
+	_ok("mode select appears after splash even when a career save exists")
+
+	if UiTexts.t("lock_school") != "today the school is closed, you can't go inside":
+		_fail("ui_texts should load the school lock message")
+		return
+	if UiTexts.t("missing_block16_id", "fallback-ok") != "fallback-ok":
+		_fail("ui_texts missing id should use the provided fallback")
+		return
+	if UiTexts.t("lock_court").is_empty():
+		_fail("ui_texts missing file/id path should still return a built-in default")
+		return
+	_ok("ui_texts loads English strings and falls back safely")
+
+	var laps := RaceLapTimes.new()
+	laps.reset(2, 3, 4, ["Player", "Blu"])
+	laps.observe({"time": 0.0, "laps": 3, "sectors_per_lap": 4, "cars": [
+		{"name": "Player", "lap": 0, "sector": 1, "finished": false},
+		{"name": "Blu", "lap": 0, "sector": 1, "finished": false},
+	]})
+	laps.observe({"time": 10.0, "laps": 3, "sectors_per_lap": 4, "cars": [
+		{"name": "Player", "lap": 1, "sector": 1, "finished": false},
+		{"name": "Blu", "lap": 1, "sector": 1, "finished": false},
+	]})
+	laps.observe({"time": 19.5, "laps": 3, "sectors_per_lap": 4, "cars": [
+		{"name": "Player", "lap": 2, "sector": 1, "finished": false},
+		{"name": "Blu", "lap": 2, "sector": 1, "finished": false},
+	]})
+	laps.observe({"time": 30.0, "laps": 3, "sectors_per_lap": 4, "cars": [
+		{"name": "Player", "lap": 3, "sector": 4, "finished": true, "finish_time": 29.4},
+		{"name": "Blu", "lap": 3, "sector": 4, "finished": true, "finish_time": 30.0},
+	]})
+	var table: Array = laps.lap_times()
+	if table.size() != 2 or (table[0] as Array).size() != 3 or (table[1] as Array).size() != 3:
+		_fail("lap table should store every lap for every car, got %s" % str(table))
+		return
+	var fastest: Dictionary = laps.fastest_lap()
+	if int(fastest.get("car", -1)) != 0 or absf(float(fastest.get("time", 0.0)) - 9.5) > 0.01:
+		_fail("fastest lap should be the single best lap of the race, got %s" % str(fastest))
+		return
+	var overlay := RaceResultsOverlay.new()
+	root.add_child(overlay)
+	var catalog := _catalog()
+	overlay.bind_result(true, 1, catalog.default_car_id, catalog, table, laps.car_names(), fastest, true, false)
+	if overlay.find_child("ResultCarHd", true, false) == null or overlay.find_child("ResultPosition", true, false) == null:
+		_fail("results overlay should show the player HD car and finishing position")
+		overlay.queue_free()
+		return
+	if overlay.find_child("ResultLapTable", true, false) == null:
+		_fail("results overlay should include the lap-time table")
+		overlay.queue_free()
+		return
+	overlay.queue_free()
+	_ok("results overlay lap table records every car and highlights the fastest lap")
+
+	var school: Dictionary = CareerData.location_by_id("school")
+	var court: Dictionary = CareerData.location_by_id("court")
+	var shop: Dictionary = CareerData.location_by_id("shop")
+	if str(school.get("icon", "")) != "icon_school" or float(school.get("x", 0.0)) > 0.30:
+		_fail("School marker should use the school icon on the school campus")
+		return
+	if str(court.get("icon", "")) != "icon_court" or float(court.get("x", 0.0)) < 0.50:
+		_fail("Sports Field marker should use the court icon on the sports field")
+		return
+	if CareerData.location_by_id("station").is_empty() == false:
+		_fail("Station should not have a career marker yet")
+		return
+	_ok("career markers map School and Sports Field correctly; Station has none")
+
+	var state: CareerState = CareerState.fresh("user://career_block16_test.json")
+	if state.is_poi_accessible("school") or state.is_poi_accessible("court"):
+		_fail("School and Sports Field should start locked")
+		return
+	if not state.is_poi_accessible("shop") or not state.is_poi_accessible("garage"):
+		_fail("Garage and Hobby Shop should stay accessible")
+		return
+	if state.lock_message_id("school") != "lock_school" or UiTexts.t(state.lock_message_id("school")).find("school is closed") < 0:
+		_fail("locked School should use the closed-school message")
+		return
+	if UiTexts.t(state.lock_message_id("court")).find("no place for noobs") < 0:
+		_fail("locked Sports Field should use the noobs message")
+		return
+	if state.shop_race_unlocked():
+		_fail("Hobby Shop Race should stay locked before both bosses")
+		return
+	state.record_boss_win("school", 2)
+	if state.shop_race_unlocked():
+		_fail("Hobby Shop Race should stay locked after only the School boss")
+		return
+	state.record_boss_win("court", 3)
+	if not state.shop_race_unlocked():
+		_fail("Hobby Shop Race should unlock after School and Sports Field bosses")
+		return
+	_ok("lock messages and Hobby Shop Race unlock after both bosses")
+
+	var mask := CareerWalkMask.new()
+	if not mask.load_mask():
+		_fail("map_tokyo_walkmask.png should load from the asset manifest")
+		return
+	if mask.is_walkable(Vector2(0.50, 0.50)):
+		_fail("walk mask should block off-road park pixels")
+		return
+	if not mask.is_walkable(Vector2(0.18, 0.30)):
+		_fail("walk mask should allow the starting road")
+		return
+	var blocked: Vector2 = mask.slide_move(Vector2(0.18, 0.30), Vector2(0.50, 0.50))
+	if blocked.distance_to(Vector2(0.18, 0.30)) > 0.001:
+		_fail("walk mask should keep the player on the road when the next step is blocked")
+		return
+	_ok("walk mask blocks off-road movement and allows roads")
+
+	var map := CareerMap.new()
+	root.add_child(map)
+	map.bind_state(catalog, state)
+	map.set_layout_vertical(false)
+	for poi in ["garage", "school", "court", "shop"]:
+		var loc: Dictionary = CareerData.location_by_id(poi)
+		var entrance := Vector2(float(loc.get("enter_x", loc.get("x", 0.0))), float(loc.get("enter_y", loc.get("y", 0.0))))
+		if not mask.is_walkable(entrance):
+			_fail("%s entrance should sit on a walkable road pixel" % poi)
+			map.queue_free()
+			return
+		map.debug_set_player_pos(entrance)
+		if not map.prompt_visible_for(poi):
+			_fail("enter prompt should appear at the %s entrance" % poi)
+			map.queue_free()
+			return
+	if map.find_child("Marker_school", true, false) == null or map.find_child("Marker_court", true, false) == null:
+		_fail("School and Sports Field markers should both exist")
+		map.queue_free()
+		return
+	var school_marker: Control = map.find_child("Marker_school", true, false) as Control
+	if school_marker != null and school_marker.modulate.a < 0.99:
+		_fail("locked markers must stay fully opaque")
+		map.queue_free()
+		return
+	map.queue_free()
+	_ok("every POI enter prompt is reachable on the walk mask")
+
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui_layout.json"))
+	var baked: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui_layout.baked.json"))
+	for screen_id in ["race_results_overlay", "career_shop_hub", "popup_career_lock", "popup_enter_confirm", "poi_fade"]:
+		for source in [parsed, baked]:
+			var found_land := false
+			var found_port := false
+			for raw in (source as Dictionary).get("screens", []):
+				var entry: Dictionary = raw
+				if str(entry.get("id", "")) != screen_id:
+					continue
+				if str(entry.get("orientation", "")) == "landscape":
+					found_land = true
+				if str(entry.get("orientation", "")) == "portrait":
+					found_port = true
+			if not found_land or not found_port:
+				_fail("ui_layout should register %s in both orientations" % screen_id)
+				return
+	_ok("new ui_layout screens exist in landscape and portrait, including baked defaults")
+
+	var catalog_track: RaceTrack = catalog.build_track(Catalog.DEFAULT_TRACK_ID)
+	var view := TrackView.new()
+	view.setup(catalog_track)
+	root.add_child(view)
+	if view.wall_chunk_count() < 20:
+		_fail("fixed-edge rails should still spawn wall chunks")
+		view.queue_free()
+		return
+	view.queue_free()
+	_ok("elevated rail geometry uses fixed track-edge laterals")
 

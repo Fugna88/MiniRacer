@@ -1789,6 +1789,38 @@
 					"h": 3.33,
 					"z": 0,
 					"font_size": 16
+				},
+				{
+					"id": "ResultCarHd",
+					"label": "Immagine auto HD",
+					"type": "image",
+					"x": 30,
+					"y": 15,
+					"w": 40,
+					"h": 22,
+					"z": 0,
+					"asset": "car_01_hd"
+				},
+				{
+					"id": "ResultPosition",
+					"label": "Posizione finale",
+					"type": "text",
+					"x": 20,
+					"y": 38,
+					"w": 60,
+					"h": 8,
+					"z": 0,
+					"font_size": 36
+				},
+				{
+					"id": "ResultLapTable",
+					"label": "Tabella tempi sul giro",
+					"type": "panel",
+					"x": 10,
+					"y": 52,
+					"w": 80,
+					"h": 28,
+					"z": 0
 				}
 			]
 		},
@@ -3632,6 +3664,38 @@
 					"h": 1.05,
 					"z": 0,
 					"font_size": 16
+				},
+				{
+					"id": "ResultCarHd",
+					"label": "Immagine auto HD",
+					"type": "image",
+					"x": 30,
+					"y": 15,
+					"w": 40,
+					"h": 22,
+					"z": 0,
+					"asset": "car_01_hd"
+				},
+				{
+					"id": "ResultPosition",
+					"label": "Posizione finale",
+					"type": "text",
+					"x": 20,
+					"y": 38,
+					"w": 60,
+					"h": 8,
+					"z": 0,
+					"font_size": 36
+				},
+				{
+					"id": "ResultLapTable",
+					"label": "Tabella tempi sul giro",
+					"type": "panel",
+					"x": 10,
+					"y": 52,
+					"w": 80,
+					"h": 28,
+					"z": 0
 				}
 			]
 		},
@@ -3683,6 +3747,678 @@
 					"h": 0.94,
 					"z": 0,
 					"asset": "ui_dialogue_next"
+				}
+			]
+		},
+		{
+			"id": "race_results_overlay",
+			"orientation": "landscape",
+			"name": "Overlay risultati gara - orizzontale",
+			"elements": [
+				{
+					"id": "ResultPanel",
+					"label": "Pannello overlay risultati",
+					"type": "panel",
+					"x": 8,
+					"y": 6,
+					"w": 84,
+					"h": 88,
+					"z": 0
+				},
+				{
+					"id": "ResultTitle",
+					"label": "Titolo overlay",
+					"type": "text",
+					"x": 10,
+					"y": 8,
+					"w": 80,
+					"h": 6,
+					"z": 0,
+					"font_size": 22
+				},
+				{
+					"id": "ResultCarHd",
+					"label": "Auto HD del giocatore",
+					"type": "image",
+					"x": 30,
+					"y": 15,
+					"w": 40,
+					"h": 22,
+					"z": 0,
+					"asset": "car_01_hd"
+				},
+				{
+					"id": "ResultPosition",
+					"label": "Posizione grande",
+					"type": "text",
+					"x": 20,
+					"y": 38,
+					"w": 60,
+					"h": 8,
+					"z": 0,
+					"font_size": 36
+				},
+				{
+					"id": "ResultLapCaption",
+					"label": "Titolo tempi sul giro",
+					"type": "text",
+					"x": 10,
+					"y": 47,
+					"w": 80,
+					"h": 4,
+					"z": 0,
+					"font_size": 14
+				},
+				{
+					"id": "ResultLapTable",
+					"label": "Tabella giri di tutti",
+					"type": "panel",
+					"x": 10,
+					"y": 52,
+					"w": 80,
+					"h": 28,
+					"z": 0
+				},
+				{
+					"id": "ResultFastest",
+					"label": "Giro più veloce",
+					"type": "text",
+					"x": 10,
+					"y": 81,
+					"w": 80,
+					"h": 4,
+					"z": 0,
+					"font_size": 13
+				},
+				{
+					"id": "CareerContinue",
+					"label": "Continua",
+					"type": "button",
+					"x": 35,
+					"y": 86,
+					"w": 30,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "RaceRestart",
+					"label": "Riavvia gara",
+					"type": "button",
+					"x": 20,
+					"y": 86,
+					"w": 28,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "RaceMenu",
+					"label": "Menu",
+					"type": "button",
+					"x": 52,
+					"y": 86,
+					"w": 28,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				}
+			]
+		},
+		{
+			"id": "career_shop_hub",
+			"orientation": "landscape",
+			"name": "Hobby Shop scelte - orizzontale",
+			"elements": [
+				{
+					"id": "CoverBackground",
+					"label": "Sfondo negozio",
+					"type": "image",
+					"x": 0,
+					"y": 0,
+					"w": 100,
+					"h": 100,
+					"z": 0,
+					"asset": "bg_shop_pc"
+				},
+				{
+					"id": "Header",
+					"label": "Intestazione",
+					"type": "panel",
+					"x": 1,
+					"y": 1,
+					"w": 98,
+					"h": 10,
+					"z": 0
+				},
+				{
+					"id": "Title",
+					"label": "Titolo Hobby Shop",
+					"type": "text",
+					"x": 2,
+					"y": 2,
+					"w": 40,
+					"h": 4,
+					"z": 0,
+					"font_size": 24
+				},
+				{
+					"id": "LayoutToggle",
+					"label": "Cambio orientamento",
+					"type": "button",
+					"x": 70,
+					"y": 2,
+					"w": 14,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "AudioToggle",
+					"label": "Audio",
+					"type": "button",
+					"x": 85,
+					"y": 2,
+					"w": 12,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "LocationBody",
+					"label": "Scelte negozio",
+					"type": "panel",
+					"x": 8,
+					"y": 16,
+					"w": 84,
+					"h": 68,
+					"z": 0
+				},
+				{
+					"id": "BuyCar",
+					"label": "Compra vettura",
+					"type": "button",
+					"x": 20,
+					"y": 22,
+					"w": 60,
+					"h": 10,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "BuyUpgrades",
+					"label": "Compra potenziamenti",
+					"type": "button",
+					"x": 20,
+					"y": 36,
+					"w": 60,
+					"h": 10,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "ShopRace",
+					"label": "Gareggia",
+					"type": "button",
+					"x": 20,
+					"y": 50,
+					"w": 60,
+					"h": 10,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "BackToMap",
+					"label": "Torna alla mappa",
+					"type": "button",
+					"x": 2,
+					"y": 90,
+					"w": 24,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				}
+			]
+		},
+		{
+			"id": "popup_career_lock",
+			"orientation": "landscape",
+			"name": "Popup luogo chiuso - orizzontale",
+			"elements": [
+				{
+					"id": "LockPanel",
+					"label": "Pannello blocco",
+					"type": "panel",
+					"x": 25,
+					"y": 38,
+					"w": 50,
+					"h": 22,
+					"z": 0
+				},
+				{
+					"id": "LockMessage",
+					"label": "Messaggio di blocco",
+					"type": "text",
+					"x": 27,
+					"y": 40,
+					"w": 46,
+					"h": 10,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "LockOk",
+					"label": "Conferma blocco",
+					"type": "button",
+					"x": 40,
+					"y": 52,
+					"w": 20,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				}
+			]
+		},
+		{
+			"id": "popup_enter_confirm",
+			"orientation": "landscape",
+			"name": "Conferma ingresso - orizzontale",
+			"elements": [
+				{
+					"id": "EnterPanel",
+					"label": "Pannello conferma",
+					"type": "panel",
+					"x": 28,
+					"y": 38,
+					"w": 44,
+					"h": 22,
+					"z": 0
+				},
+				{
+					"id": "EnterTitle",
+					"label": "Vuoi entrare",
+					"type": "text",
+					"x": 30,
+					"y": 40,
+					"w": 40,
+					"h": 6,
+					"z": 0,
+					"font_size": 18
+				},
+				{
+					"id": "EnterYes",
+					"label": "Sì",
+					"type": "button",
+					"x": 32,
+					"y": 50,
+					"w": 16,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "EnterNo",
+					"label": "No",
+					"type": "button",
+					"x": 52,
+					"y": 50,
+					"w": 16,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				}
+			]
+		},
+		{
+			"id": "poi_fade",
+			"orientation": "landscape",
+			"name": "Dissolvenza ingresso - orizzontale",
+			"elements": [
+				{
+					"id": "FadeRect",
+					"label": "Dissolvenza nera",
+					"type": "panel",
+					"x": 0,
+					"y": 0,
+					"w": 100,
+					"h": 100,
+					"z": 0
+				}
+			]
+		},
+		{
+			"id": "race_results_overlay",
+			"orientation": "portrait",
+			"name": "Overlay risultati gara - verticale",
+			"elements": [
+				{
+					"id": "ResultPanel",
+					"label": "Pannello overlay risultati",
+					"type": "panel",
+					"x": 4,
+					"y": 4,
+					"w": 92,
+					"h": 92,
+					"z": 0
+				},
+				{
+					"id": "ResultTitle",
+					"label": "Titolo overlay",
+					"type": "text",
+					"x": 6,
+					"y": 6,
+					"w": 88,
+					"h": 6,
+					"z": 0,
+					"font_size": 22
+				},
+				{
+					"id": "ResultCarHd",
+					"label": "Auto HD del giocatore",
+					"type": "image",
+					"x": 15,
+					"y": 13,
+					"w": 70,
+					"h": 18,
+					"z": 0,
+					"asset": "car_01_hd"
+				},
+				{
+					"id": "ResultPosition",
+					"label": "Posizione grande",
+					"type": "text",
+					"x": 8,
+					"y": 32,
+					"w": 84,
+					"h": 8,
+					"z": 0,
+					"font_size": 36
+				},
+				{
+					"id": "ResultLapCaption",
+					"label": "Titolo tempi sul giro",
+					"type": "text",
+					"x": 6,
+					"y": 41,
+					"w": 88,
+					"h": 4,
+					"z": 0,
+					"font_size": 14
+				},
+				{
+					"id": "ResultLapTable",
+					"label": "Tabella giri di tutti",
+					"type": "panel",
+					"x": 6,
+					"y": 46,
+					"w": 88,
+					"h": 32,
+					"z": 0
+				},
+				{
+					"id": "ResultFastest",
+					"label": "Giro più veloce",
+					"type": "text",
+					"x": 6,
+					"y": 79,
+					"w": 88,
+					"h": 4,
+					"z": 0,
+					"font_size": 13
+				},
+				{
+					"id": "CareerContinue",
+					"label": "Continua",
+					"type": "button",
+					"x": 20,
+					"y": 85,
+					"w": 60,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "RaceRestart",
+					"label": "Riavvia gara",
+					"type": "button",
+					"x": 10,
+					"y": 85,
+					"w": 38,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "RaceMenu",
+					"label": "Menu",
+					"type": "button",
+					"x": 52,
+					"y": 85,
+					"w": 38,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				}
+			]
+		},
+		{
+			"id": "career_shop_hub",
+			"orientation": "portrait",
+			"name": "Hobby Shop scelte - verticale",
+			"elements": [
+				{
+					"id": "CoverBackground",
+					"label": "Sfondo negozio",
+					"type": "image",
+					"x": 0,
+					"y": 0,
+					"w": 100,
+					"h": 100,
+					"z": 0,
+					"asset": "bg_shop_pc"
+				},
+				{
+					"id": "Header",
+					"label": "Intestazione",
+					"type": "panel",
+					"x": 1,
+					"y": 1,
+					"w": 98,
+					"h": 10,
+					"z": 0
+				},
+				{
+					"id": "Title",
+					"label": "Titolo Hobby Shop",
+					"type": "text",
+					"x": 2,
+					"y": 2,
+					"w": 40,
+					"h": 4,
+					"z": 0,
+					"font_size": 24
+				},
+				{
+					"id": "LayoutToggle",
+					"label": "Cambio orientamento",
+					"type": "button",
+					"x": 40,
+					"y": 2,
+					"w": 28,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "AudioToggle",
+					"label": "Audio",
+					"type": "button",
+					"x": 70,
+					"y": 2,
+					"w": 26,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "LocationBody",
+					"label": "Scelte negozio",
+					"type": "panel",
+					"x": 6,
+					"y": 16,
+					"w": 88,
+					"h": 68,
+					"z": 0
+				},
+				{
+					"id": "BuyCar",
+					"label": "Compra vettura",
+					"type": "button",
+					"x": 10,
+					"y": 22,
+					"w": 80,
+					"h": 10,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "BuyUpgrades",
+					"label": "Compra potenziamenti",
+					"type": "button",
+					"x": 10,
+					"y": 36,
+					"w": 80,
+					"h": 10,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "ShopRace",
+					"label": "Gareggia",
+					"type": "button",
+					"x": 10,
+					"y": 50,
+					"w": 80,
+					"h": 10,
+					"z": 0,
+					"font_size": 15
+				},
+				{
+					"id": "BackToMap",
+					"label": "Torna alla mappa",
+					"type": "button",
+					"x": 2,
+					"y": 90,
+					"w": 50,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				}
+			]
+		},
+		{
+			"id": "popup_career_lock",
+			"orientation": "portrait",
+			"name": "Popup luogo chiuso - verticale",
+			"elements": [
+				{
+					"id": "LockPanel",
+					"label": "Pannello blocco",
+					"type": "panel",
+					"x": 8,
+					"y": 38,
+					"w": 84,
+					"h": 22,
+					"z": 0
+				},
+				{
+					"id": "LockMessage",
+					"label": "Messaggio di blocco",
+					"type": "text",
+					"x": 10,
+					"y": 40,
+					"w": 80,
+					"h": 10,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "LockOk",
+					"label": "Conferma blocco",
+					"type": "button",
+					"x": 30,
+					"y": 52,
+					"w": 40,
+					"h": 6,
+					"z": 0,
+					"font_size": 15
+				}
+			]
+		},
+		{
+			"id": "popup_enter_confirm",
+			"orientation": "portrait",
+			"name": "Conferma ingresso - verticale",
+			"elements": [
+				{
+					"id": "EnterPanel",
+					"label": "Pannello conferma",
+					"type": "panel",
+					"x": 8,
+					"y": 38,
+					"w": 84,
+					"h": 22,
+					"z": 0
+				},
+				{
+					"id": "EnterTitle",
+					"label": "Vuoi entrare",
+					"type": "text",
+					"x": 10,
+					"y": 40,
+					"w": 80,
+					"h": 6,
+					"z": 0,
+					"font_size": 18
+				},
+				{
+					"id": "EnterYes",
+					"label": "Sì",
+					"type": "button",
+					"x": 14,
+					"y": 50,
+					"w": 32,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				},
+				{
+					"id": "EnterNo",
+					"label": "No",
+					"type": "button",
+					"x": 54,
+					"y": 50,
+					"w": 32,
+					"h": 6,
+					"z": 0,
+					"font_size": 16
+				}
+			]
+		},
+		{
+			"id": "poi_fade",
+			"orientation": "portrait",
+			"name": "Dissolvenza ingresso - verticale",
+			"elements": [
+				{
+					"id": "FadeRect",
+					"label": "Dissolvenza nera",
+					"type": "panel",
+					"x": 0,
+					"y": 0,
+					"w": 100,
+					"h": 100,
+					"z": 0
 				}
 			]
 		}
