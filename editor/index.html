@@ -49,6 +49,17 @@
         <label>Layer Z <input id="numZ" type="number" step="1"></label>
         <label>Dimensione font <input id="numFont" type="number" step="1"></label>
       </div>
+      <div class="layer-actions" role="group" aria-label="Ordine dei livelli">
+        <button type="button" id="btnLayerUp">Su di uno</button>
+        <button type="button" id="btnLayerDown">Giù di uno</button>
+        <button type="button" id="btnLayerFront">In primo piano</button>
+        <button type="button" id="btnLayerBack">In fondo</button>
+      </div>
+      <details class="layers-panel" id="layersPanel" open>
+        <summary>Livelli</summary>
+        <p class="layers-hint">Dall’alto (primo piano) verso il basso. Tocca una riga per selezionare anche gli elementi coperti.</p>
+        <ol id="layerList" class="layer-list"></ol>
+      </details>
       <div class="actions">
         <button type="button" id="btnUndo">Annulla</button>
         <button type="button" id="btnReset">Ripristina tutto</button>

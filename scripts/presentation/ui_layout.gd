@@ -71,6 +71,7 @@ func apply_screen(screen_id: String, host: Node, vertical: bool) -> void:
 		return
 	var root: Control = _layout_root(host)
 	var elements: Array = live_screen.get("elements", [])
+	var z_customized: bool = _screen_z_differs(elements, baked_by_id)
 	for raw in elements:
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
@@ -82,7 +83,11 @@ func apply_screen(screen_id: String, host: Node, vertical: bool) -> void:
 		if node == null:
 			continue
 		var baked_spec: Dictionary = baked_by_id.get(element_id, {})
-		if not baked_spec.is_empty() and _specs_equal(spec, baked_spec):
+		var specs_match: bool = not baked_spec.is_empty() and _specs_equal(spec, baked_spec)
+		if specs_match and not z_customized:
+			continue
+		if specs_match and z_customized:
+			_apply_draw_order(node, spec, root)
 			continue
 		_apply_element(node, spec, screen_size, root)
 	_applying = false
@@ -155,9 +160,32 @@ func _apply_element(node: Control, spec: Dictionary, screen_size: Vector2, root:
 	node.size = target.size
 	node.custom_minimum_size = target.size
 	if spec.has("z"):
-		node.z_index = int(spec.get("z", 0))
+		_apply_draw_order(node, spec, root)
 	if spec.has("font_size"):
 		_write_font_size(node, int(spec.get("font_size", 0)))
+
+
+func _screen_z_differs(elements: Array, baked_by_id: Dictionary) -> bool:
+	for raw in elements:
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var spec: Dictionary = raw
+		var element_id: String = str(spec.get("id", ""))
+		if element_id.is_empty() or not spec.has("z"):
+			continue
+		var baked_spec: Dictionary = baked_by_id.get(element_id, {})
+		if baked_spec.is_empty():
+			return true
+		if int(spec.get("z", 0)) != int(baked_spec.get("z", 0)):
+			return true
+	return false
+
+
+func _apply_draw_order(node: Control, spec: Dictionary, root: Control) -> void:
+	_ensure_absolute(node, root)
+	# Absolute z so nested controls follow ui_layout.json instead of the parent panel.
+	node.z_as_relative = false
+	node.z_index = clampi(int(spec.get("z", 0)), RenderingServer.CANVAS_ITEM_Z_MIN, RenderingServer.CANVAS_ITEM_Z_MAX)
 
 
 func _ensure_absolute(node: Control, root: Control) -> void:

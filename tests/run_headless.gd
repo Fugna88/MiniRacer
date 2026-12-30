@@ -2127,4 +2127,105 @@ func _check_block15_ui_layout() -> void:
 		return
 	hud.queue_free()
 	_ok("applying ui_layout.json reproduces the current default rects")
+	_check_ui_layout_z_order()
+
+
+func _check_ui_layout_z_order() -> void:
+	var layout: Node = root.get_node_or_null("UILayout")
+	if layout == null:
+		_fail("UILayout autoload missing for z-order check")
+		return
+
+	var mode := ModeSelect.new()
+	root.add_child(mode)
+	mode.set_layout_vertical(false)
+	var title: Control = mode.find_child("Title", true, false) as Control
+	var header: Control = mode.find_child("Header", true, false) as Control
+	var cover: Control = mode.find_child("CoverBackground", true, false) as Control
+	if title == null or header == null or cover == null:
+		_fail("mode select nodes missing for z-order check")
+		mode.queue_free()
+		return
+	var title_parent_before: Node = title.get_parent()
+	var title_z_before: int = title.z_index
+	var header_z_before: int = header.z_index
+	var cover_z_before: int = cover.z_index
+	var title_rel_before: bool = title.z_as_relative
+	layout.call("apply_screen", "mode_select", mode, false)
+	if title.get_parent() != title_parent_before:
+		_fail("default ui_layout should keep Title nested in the header")
+		mode.queue_free()
+		layout.call("reload")
+		return
+	if title.z_index != title_z_before or header.z_index != header_z_before or cover.z_index != cover_z_before:
+		_fail("default ui_layout should keep current z_index values")
+		mode.queue_free()
+		layout.call("reload")
+		return
+	if title.z_as_relative != title_rel_before:
+		_fail("default ui_layout should keep Title z_as_relative")
+		mode.queue_free()
+		layout.call("reload")
+		return
+
+	var live: Dictionary = layout.get("_live")
+	var mutated: bool = false
+	for raw_screen in live.get("screens", []):
+		if typeof(raw_screen) != TYPE_DICTIONARY:
+			continue
+		var screen: Dictionary = raw_screen
+		if str(screen.get("id", "")) != "mode_select" or str(screen.get("orientation", "")) != "landscape":
+			continue
+		var next_z: int = 1
+		for raw_el in screen.get("elements", []):
+			if typeof(raw_el) != TYPE_DICTIONARY:
+				continue
+			var spec: Dictionary = raw_el
+			var element_id: String = str(spec.get("id", ""))
+			if element_id == "CoverBackground":
+				spec["z"] = 0
+			elif element_id == "Title":
+				spec["z"] = 40
+			elif element_id == "Header":
+				spec["z"] = 2
+			else:
+				spec["z"] = next_z
+				next_z += 1
+				if next_z == 2:
+					next_z = 3
+		mutated = true
+		break
+	if not mutated:
+		_fail("could not mutate live mode_select z values")
+		mode.queue_free()
+		layout.call("reload")
+		return
+
+	layout.call("apply_screen", "mode_select", mode, false)
+	title = mode.find_child("Title", true, false) as Control
+	header = mode.find_child("Header", true, false) as Control
+	cover = mode.find_child("CoverBackground", true, false) as Control
+	if title == null or header == null or cover == null:
+		_fail("mode select nodes missing after z-order apply")
+		mode.queue_free()
+		layout.call("reload")
+		return
+	if cover.z_index != 0 or header.z_index != 2 or title.z_index != 40:
+		_fail("UILayout should apply ui_layout.json z values to node z_index")
+		mode.queue_free()
+		layout.call("reload")
+		return
+	if title.z_as_relative or header.z_as_relative or cover.z_as_relative:
+		_fail("custom z order should use absolute z_index so nested nodes stack independently")
+		mode.queue_free()
+		layout.call("reload")
+		return
+	if title.z_index <= header.z_index or title.z_index <= cover.z_index:
+		_fail("higher ui_layout z should place Title above Header and CoverBackground")
+		mode.queue_free()
+		layout.call("reload")
+		return
+	mode.queue_free()
+	layout.call("reload")
+	_ok("UILayout applies ui_layout.json z values to draw order")
 
