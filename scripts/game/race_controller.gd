@@ -512,19 +512,23 @@ func _show_career_result(won: bool, player: Dictionary) -> void:
 	_result_layer.layer = 12
 	add_child(_result_layer)
 	var root := Control.new()
+	root.name = "ResultRoot"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_result_layer.add_child(root)
 	var panel := PanelContainer.new()
+	panel.name = "ResultPanel"
 	panel.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
 	root.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)
 	var title := Label.new()
+	title.name = "ResultTitle"
 	title.text = "VICTORY" if won else "RACE OVER"
 	UiChrome.apply_label(title, 24, UiChrome.ACCENT if won else UiChrome.CREAM, true)
 	box.add_child(title)
 	var detail := Label.new()
+	detail.name = "ResultDetail"
 	detail.text = "Pos %d   Time %.2fs" % [int(player.get("race_pos", 0)), float(player.get("finish_time", 0.0))]
 	UiChrome.apply_label(detail, 16)
 	box.add_child(detail)
@@ -546,3 +550,4 @@ func _show_career_result(won: bool, player: Dictionary) -> void:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	panel.position = Vector2(view.x * 0.5 - 180.0, view.y * 0.5 - 90.0)
 	panel.size = Vector2(360, 180)
+	UiChrome.apply_ui_layout("race_results", _result_layer, UiChrome.is_portrait(get_viewport()))

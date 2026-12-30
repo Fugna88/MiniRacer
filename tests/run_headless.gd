@@ -42,6 +42,7 @@ func _run_all() -> void:
 	_check_block12_ui_assets_and_tracks()
 	_check_block13_physics_and_balancing()
 	_check_block14_career_mode()
+	_check_block15_ui_layout()
 	if _failures == 0:
 		print("ALL CHECKS PASSED")
 		quit(0)
@@ -1994,4 +1995,136 @@ func _check_block14_career_mode() -> void:
 		return
 	map.queue_free()
 	_ok("Career Map builds Tokyo markers and HUD")
+
+
+func _check_block15_ui_layout() -> void:
+	if not FileAccess.file_exists("res://data/ui_layout.json"):
+		_fail("data/ui_layout.json should exist")
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui_layout.json"))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		_fail("ui_layout.json should parse as an object")
+		return
+	var screens: Variant = (parsed as Dictionary).get("screens", [])
+	if typeof(screens) != TYPE_ARRAY or (screens as Array).is_empty():
+		_fail("ui_layout.json should list screens")
+		return
+	var by_id: Dictionary = {}
+	for raw in screens:
+		if typeof(raw) != TYPE_DICTIONARY:
+			_fail("each ui_layout screen should be an object")
+			return
+		var entry: Dictionary = raw
+		var screen_id: String = str(entry.get("id", ""))
+		var orientation: String = str(entry.get("orientation", ""))
+		var screen_name: String = str(entry.get("name", ""))
+		if screen_id.is_empty() or orientation.is_empty() or screen_name.is_empty():
+			_fail("ui_layout screen needs id, orientation and Italian name")
+			return
+		if orientation != "landscape" and orientation != "portrait":
+			_fail("ui_layout orientation should be landscape or portrait")
+			return
+		if typeof(entry.get("elements", null)) != TYPE_ARRAY or (entry.get("elements") as Array).is_empty():
+			_fail("ui_layout screen %s/%s should list elements" % [screen_id, orientation])
+			return
+		if not by_id.has(screen_id):
+			by_id[screen_id] = {}
+		by_id[screen_id][orientation] = true
+		for raw_el in entry.get("elements"):
+			if typeof(raw_el) != TYPE_DICTIONARY:
+				_fail("ui_layout element should be an object")
+				return
+			var element: Dictionary = raw_el
+			for key in ["id", "label", "type", "x", "y", "w", "h", "z"]:
+				if not element.has(key):
+					_fail("ui_layout element missing %s on %s" % [key, screen_id])
+					return
+	var required: Array[String] = [
+		"splash", "mode_select", "menu_hub", "car_select", "workshop", "track_select",
+		"career_map", "career_location_garage", "career_location_school", "career_location_court",
+		"career_location_shop", "career_shop", "race_hud", "race_results", "dialogue", "popup_reset",
+	]
+	for screen_id in required:
+		if not by_id.has(screen_id):
+			_fail("ui_layout missing screen %s" % screen_id)
+			return
+		var orients: Dictionary = by_id[screen_id]
+		if not orients.has("landscape") or not orients.has("portrait"):
+			_fail("ui_layout screen %s should have landscape and portrait" % screen_id)
+			return
+	for screen_id in by_id.keys():
+		var orients: Dictionary = by_id[screen_id]
+		if not orients.has("landscape") or not orients.has("portrait"):
+			_fail("ui_layout screen %s should have both orientations" % screen_id)
+			return
+	_ok("ui_layout.json parses and every screen has both orientations")
+
+	var layout: Node = root.get_node_or_null("UILayout")
+	if layout == null:
+		_fail("UILayout autoload missing")
+		return
+	layout.call("apply_screen", "missing_screen", root, false)
+	layout.call("apply_screen", "splash", root, false)
+	_ok("missing layout screen or element falls back without errors")
+
+	var splash := TitleSplash.new()
+	root.add_child(splash)
+	if splash.has_method("_on_resize"):
+		splash.call("_on_resize")
+	var prompt: Control = splash.find_child("TapToStart", true, false) as Control
+	if prompt == null:
+		_fail("splash prompt missing")
+		splash.queue_free()
+		return
+	var before: Rect2 = prompt.get_global_rect()
+	layout.call("apply_screen", "splash", splash, false)
+	var after: Rect2 = prompt.get_global_rect()
+	if before.position.distance_to(after.position) > 1.5 or before.size.distance_to(after.size) > 1.5:
+		_fail("applying default splash layout should keep TapToStart rect")
+		splash.queue_free()
+		return
+	splash.queue_free()
+
+	var mode := ModeSelect.new()
+	root.add_child(mode)
+	mode.set_layout_vertical(false)
+	var header: Control = mode.find_child("Header", true, false) as Control
+	var reset_btn: Control = mode.find_child("ResetCareer", true, false) as Control
+	if header == null or reset_btn == null:
+		_fail("mode select layout nodes missing")
+		mode.queue_free()
+		return
+	var header_before: Rect2 = header.get_global_rect()
+	var reset_before: Rect2 = reset_btn.get_global_rect()
+	layout.call("apply_screen", "mode_select", mode, false)
+	if header_before.position.distance_to(header.get_global_rect().position) > 1.5:
+		_fail("applying default mode_select layout should keep Header rect")
+		mode.queue_free()
+		return
+	if reset_before.position.distance_to(reset_btn.get_global_rect().position) > 1.5:
+		_fail("applying default mode_select layout should keep ResetCareer rect")
+		mode.queue_free()
+		return
+	mode.queue_free()
+
+	var hud := RaceHud.new()
+	root.add_child(hud)
+	var catalog := _catalog()
+	hud.bind_catalog(catalog, catalog.stock_loadout())
+	hud.set_layout_vertical(false)
+	var top: Control = hud.find_child("TopBar", true, false) as Control
+	var minimap: Control = hud.find_child("Minimap", true, false) as Control
+	if top == null or minimap == null:
+		_fail("race HUD layout nodes missing")
+		hud.queue_free()
+		return
+	var top_before: Rect2 = top.get_global_rect()
+	var map_before: Rect2 = minimap.get_global_rect()
+	layout.call("apply_screen", "race_hud", hud, false)
+	if top_before.position.distance_to(top.get_global_rect().position) > 1.5 or map_before.position.distance_to(minimap.get_global_rect().position) > 1.5:
+		_fail("applying default race HUD layout should keep TopBar and Minimap rects")
+		hud.queue_free()
+		return
+	hud.queue_free()
+	_ok("applying ui_layout.json reproduces the current default rects")
 

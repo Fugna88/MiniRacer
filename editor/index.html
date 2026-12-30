@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Editor layout UI — MiniRacer</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Editor layout UI</h1>
+    <p class="hint">Trascina e ridimensiona gli elementi. Le coordinate sono percentuali dello schermo intero.</p>
+  </header>
+
+  <section class="toolbar">
+    <label class="field">
+      Schermata
+      <select id="screenSelect"></select>
+    </label>
+    <div class="toggle" role="group" aria-label="Orientamento">
+      <button type="button" id="btnLandscape" class="active">Orizzontale 16:9</button>
+      <button type="button" id="btnPortrait">Verticale 9:16</button>
+    </div>
+    <label class="field file">
+      Screenshot di riferimento
+      <input id="shotInput" type="file" accept="image/*">
+    </label>
+    <label class="field">
+      Opacità screenshot
+      <input id="shotOpacity" type="range" min="0" max="100" value="45">
+    </label>
+  </section>
+
+  <main class="workspace">
+    <div class="stage-wrap">
+      <div id="stage" class="stage landscape">
+        <img id="shotBg" alt="" hidden>
+        <div id="layer"></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <h2 id="selectedTitle">Nessun elemento</h2>
+      <div class="nums">
+        <label>X % <input id="numX" type="number" step="0.01"></label>
+        <label>Y % <input id="numY" type="number" step="0.01"></label>
+        <label>Larghezza % <input id="numW" type="number" step="0.01"></label>
+        <label>Altezza % <input id="numH" type="number" step="0.01"></label>
+        <label>Layer Z <input id="numZ" type="number" step="1"></label>
+        <label>Dimensione font <input id="numFont" type="number" step="1"></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnUndo">Annulla</button>
+        <button type="button" id="btnReset">Ripristina tutto</button>
+        <button type="button" id="btnDownload" class="primary">Scarica ui_layout.json</button>
+      </div>
+      <p id="status" class="status">Caricamento…</p>
+    </aside>
+  </main>
+
+  <script src="editor.js"></script>
+</body>
+</html>

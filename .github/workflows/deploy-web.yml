@@ -72,6 +72,14 @@ jobs:
           test -f build/web/index.wasm
           test -f build/web/index.pck
           touch build/web/.nojekyll
+          mkdir -p build/web/data build/web/editor build/web/assets
+          cp data/ui_layout.json data/assets_manifest.json build/web/data/
+          cp -R editor/. build/web/editor/
+          cp -R assets/. build/web/assets/
+          find build/web/assets -name '*.import' -delete
+          test -f build/web/data/ui_layout.json
+          test -f build/web/data/assets_manifest.json
+          test -f build/web/editor/index.html
 
       - name: Upload Web build artifact
         uses: actions/upload-artifact@v7

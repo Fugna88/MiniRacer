@@ -406,3 +406,4 @@ func _on_resize() -> void:
 	for card in _cards.values():
 		if card != null:
 			(card as Control).custom_minimum_size = Vector2(_side.size.x - 28.0, 84.0 * _ui_scale)
+	UiChrome.apply_ui_layout("track_select", self, _vertical)

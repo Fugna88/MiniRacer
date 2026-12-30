@@ -493,3 +493,4 @@ func _on_resize() -> void:
 	_back.custom_minimum_size = Vector2(180.0 * _ui_scale, 44.0 * _ui_scale)
 	_confirm.custom_minimum_size = Vector2(220.0 * _ui_scale, 48.0 * _ui_scale)
 	_refresh_visuals()
+	UiChrome.apply_ui_layout("workshop", self, _vertical)

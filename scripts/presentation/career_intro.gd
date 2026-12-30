@@ -157,3 +157,4 @@ func _on_resize() -> void:
 	_skip.size = Vector2(120.0 * _ui_scale, 44.0 * _ui_scale)
 	_hint.position = Vector2(pad.x, size.y - pad.w - 36.0 * _ui_scale)
 	_hint.size = Vector2(size.x - pad.x - pad.z, 28.0 * _ui_scale)
+	UiChrome.apply_ui_layout("career_intro", self, _vertical)

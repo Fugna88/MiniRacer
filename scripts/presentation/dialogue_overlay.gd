@@ -155,3 +155,4 @@ func _on_resize() -> void:
 	var next_side: float = 32.0 * _ui_scale
 	_next.position = Vector2(_box.size.x - next_side - 16.0 * _ui_scale, _box.size.y - next_side - 12.0 * _ui_scale)
 	_next.size = Vector2(next_side, next_side)
+	UiChrome.apply_ui_layout("dialogue", self, UiChrome.is_portrait(get_viewport()))

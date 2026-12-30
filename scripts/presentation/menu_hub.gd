@@ -466,3 +466,4 @@ func _on_resize() -> void:
 		var bar: ColorRect = (card as Node).find_child("CardBar", true, false) as ColorRect
 		if bar != null:
 			bar.offset_top = -maxf(32.0 * _ui_scale, 28.0)
+	UiChrome.apply_ui_layout("menu_hub", self, _vertical)
