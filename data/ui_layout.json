@@ -1,3690 +1,3690 @@
 {
-	"screens": [
-		{
-			"id": "splash",
-			"orientation": "landscape",
-			"name": "Splash - orizzontale",
-			"elements": [
-				{
-					"id": "TitleSplash",
-					"label": "Immagine splash",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "title_splash"
-				},
-				{
-					"id": "TapToStart",
-					"label": "Tocca per iniziare",
-					"type": "text",
-					"x": 0.0,
-					"y": 92.22,
-					"w": 100.0,
-					"h": 5.19,
-					"z": 0,
-					"font_size": 28
-				}
-			]
-		},
-		{
-			"id": "mode_select",
-			"orientation": "landscape",
-			"name": "Selezione modalità - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo menu",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_main_menu_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 20.26,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo MiniRacer",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 6.09,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 7.76,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 15.57,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "ModeRow",
-					"label": "Riga modalità",
-					"type": "panel",
-					"x": 0.52,
-					"y": 8.24,
-					"w": 98.96,
-					"h": 85.65,
-					"z": 0
-				},
-				{
-					"id": "CareerButton",
-					"label": "Career",
-					"type": "button",
-					"x": 0.52,
-					"y": 8.24,
-					"w": 49.17,
-					"h": 85.65,
-					"z": 0,
-					"asset": "card_officina",
-					"font_size": 16
-				},
-				{
-					"id": "ArcadeButton",
-					"label": "Arcade",
-					"type": "button",
-					"x": 50.31,
-					"y": 8.24,
-					"w": 49.17,
-					"h": 85.65,
-					"z": 0,
-					"asset": "card_gara",
-					"font_size": 16
-				},
-				{
-					"id": "ResetCareer",
-					"label": "Reset carriera",
-					"type": "button",
-					"x": 0.52,
-					"y": 94.63,
-					"w": 9.38,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 14
-				},
-				{
-					"id": "ResetCareerConfirm",
-					"label": "Conferma reset",
-					"type": "button",
-					"x": 10.42,
-					"y": 94.63,
-					"w": 9.38,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 14
-				}
-			]
-		},
-		{
-			"id": "popup_reset",
-			"orientation": "landscape",
-			"name": "Popup reset - orizzontale",
-			"elements": [
-				{
-					"id": "ResetCareer",
-					"label": "Reset carriera",
-					"type": "button",
-					"x": 0.52,
-					"y": 94.63,
-					"w": 9.38,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 14
-				},
-				{
-					"id": "ResetCareerConfirm",
-					"label": "Conferma reset",
-					"type": "button",
-					"x": 10.42,
-					"y": 94.63,
-					"w": 9.38,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 14
-				}
-			]
-		},
-		{
-			"id": "menu_hub",
-			"orientation": "landscape",
-			"name": "Hub Arcade - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo hub",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_main_menu_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 26.82,
-					"h": 8.06,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo hub",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 12.66,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "HubStatus",
-					"label": "Stato hub",
-					"type": "text",
-					"x": 1.15,
-					"y": 6.76,
-					"w": 12.66,
-					"h": 1.48,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 14.32,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 6.57,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 22.14,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 6.57,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "ArcadeBands",
-					"label": "Bande arcade",
-					"type": "panel",
-					"x": 0.52,
-					"y": 9.91,
-					"w": 99.01,
-					"h": 82.5,
-					"z": 0
-				},
-				{
-					"id": "CarsButton",
-					"label": "Seleziona auto",
-					"type": "button",
-					"x": 0.52,
-					"y": 9.91,
-					"w": 32.66,
-					"h": 82.5,
-					"z": 0,
-					"asset": "card_selezione_auto",
-					"font_size": 16
-				},
-				{
-					"id": "TracksButton",
-					"label": "Seleziona pista",
-					"type": "button",
-					"x": 33.7,
-					"y": 9.91,
-					"w": 32.66,
-					"h": 82.5,
-					"z": 0,
-					"asset": "card_seleziona_pista",
-					"font_size": 16
-				},
-				{
-					"id": "RaceButton",
-					"label": "Avvia gara",
-					"type": "button",
-					"x": 66.88,
-					"y": 9.91,
-					"w": 32.66,
-					"h": 82.5,
-					"z": 0,
-					"asset": "card_gara",
-					"font_size": 16
-				},
-				{
-					"id": "HubFooter",
-					"label": "Piè di pagina",
-					"type": "panel",
-					"x": 0.52,
-					"y": 93.33,
-					"w": 98.96,
-					"h": 5.74,
-					"z": 0
-				},
-				{
-					"id": "AutoSetupToggle",
-					"label": "Auto-Setup",
-					"type": "button",
-					"x": 1.15,
-					"y": 94.07,
-					"w": 97.71,
-					"h": 4.26,
-					"z": 0,
-					"font_size": 17
-				}
-			]
-		},
-		{
-			"id": "car_select",
-			"orientation": "landscape",
-			"name": "Selezione auto - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo selezione auto",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_shop_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 24.27,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 8.02,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 9.69,
-					"y": 1.67,
-					"w": 7.71,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 17.92,
-					"y": 1.67,
-					"w": 6.25,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "CarShowcase",
-					"label": "Vetrina auto",
-					"type": "panel",
-					"x": 0.52,
-					"y": 7.87,
-					"w": 74.22,
-					"h": 91.2,
-					"z": 0
-				},
-				{
-					"id": "CarHd",
-					"label": "Immagine auto",
-					"type": "image",
-					"x": 14.03,
-					"y": 12.1,
-					"w": 47.2,
-					"h": 83.91,
-					"z": 0,
-					"asset": "car_01_cutout"
-				},
-				{
-					"id": "ArrowLeft",
-					"label": "Freccia sinistra",
-					"type": "image",
-					"x": 0.94,
-					"y": 50.88,
-					"w": 3.33,
-					"h": 5.93,
-					"z": 0,
-					"asset": "ui_arrow_left",
-					"font_size": 16
-				},
-				{
-					"id": "ArrowRight",
-					"label": "Freccia destra",
-					"type": "image",
-					"x": 71.41,
-					"y": 50.88,
-					"w": 3.33,
-					"h": 5.93,
-					"z": 0,
-					"asset": "ui_arrow_right",
-					"font_size": 16
-				},
-				{
-					"id": "StatPanel",
-					"label": "Pannello statistiche",
-					"type": "panel",
-					"x": 75.16,
-					"y": 7.87,
-					"w": 9.01,
-					"h": 40.93,
-					"z": 0
-				},
-				{
-					"id": "CarName",
-					"label": "Nome auto",
-					"type": "text",
-					"x": 75.78,
-					"y": 8.61,
-					"w": 7.76,
-					"h": 4.91,
-					"z": 0,
-					"font_size": 20
-				},
-				{
-					"id": "StatBars",
-					"label": "Barre statistiche",
-					"type": "panel",
-					"x": 75.78,
-					"y": 16.57,
-					"w": 7.76,
-					"h": 21.48,
-					"z": 0,
-					"asset": "ui_statbar_bg"
-				},
-				{
-					"id": "ConfirmCar",
-					"label": "Conferma auto",
-					"type": "button",
-					"x": 75.78,
-					"y": 38.8,
-					"w": 7.76,
-					"h": 4.44,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToHub",
-					"label": "Indietro",
-					"type": "button",
-					"x": 75.78,
-					"y": 43.98,
-					"w": 7.76,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "workshop",
-			"orientation": "landscape",
-			"name": "Officina - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo officina",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 25.31,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo officina",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 11.15,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 12.81,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 20.63,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "Workbench",
-					"label": "Banco da lavoro",
-					"type": "panel",
-					"x": 25.06,
-					"y": 40.1,
-					"w": 21.88,
-					"h": 38.89,
-					"z": 0
-				},
-				{
-					"id": "ChassisBase",
-					"label": "Telaio",
-					"type": "image",
-					"x": 25.06,
-					"y": 40.1,
-					"w": 21.88,
-					"h": 38.89,
-					"z": 0,
-					"asset": "chassis_re_4wd"
-				},
-				{
-					"id": "BodyShell",
-					"label": "Carrozzeria",
-					"type": "image",
-					"x": 25.06,
-					"y": 40.1,
-					"w": 21.88,
-					"h": 38.89,
-					"z": 0,
-					"asset": "car_01_cutout"
-				},
-				{
-					"id": "BodyToggle",
-					"label": "Mostra carrozzeria",
-					"type": "button",
-					"x": 25.06,
-					"y": 79.73,
-					"w": 12.03,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "WorkshopPanel",
-					"label": "Pannello officina",
-					"type": "panel",
-					"x": 52.0,
-					"y": 8.06,
-					"w": 47.48,
-					"h": 91.02,
-					"z": 0
-				},
-				{
-					"id": "WorkshopStats",
-					"label": "Statistiche",
-					"type": "panel",
-					"x": 52.63,
-					"y": 8.8,
-					"w": 46.2,
-					"h": 21.48,
-					"z": 0,
-					"asset": "ui_statbar_bg"
-				},
-				{
-					"id": "ConfirmSetup",
-					"label": "Conferma setup",
-					"type": "button",
-					"x": 52.63,
-					"y": 89.07,
-					"w": 46.2,
-					"h": 4.44,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToCars",
-					"label": "Indietro",
-					"type": "button",
-					"x": 52.63,
-					"y": 94.26,
-					"w": 46.2,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "track_select",
-			"orientation": "landscape",
-			"name": "Selezione tracciato - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo mappa",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_map_tokyo"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 25.57,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 11.41,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 13.07,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 20.89,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationShowcase",
-					"label": "Anteprima luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 7.87,
-					"w": 74.22,
-					"h": 91.2,
-					"z": 0
-				},
-				{
-					"id": "LocationTabs",
-					"label": "Schede luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 7.87,
-					"w": 74.22,
-					"h": 4.44,
-					"z": 0
-				},
-				{
-					"id": "TrackPreview",
-					"label": "Anteprima pista",
-					"type": "panel",
-					"x": 0.52,
-					"y": 17.13,
-					"w": 74.22,
-					"h": 81.94,
-					"z": 0
-				},
-				{
-					"id": "TrackListPanel",
-					"label": "Elenco piste",
-					"type": "panel",
-					"x": 75.16,
-					"y": 7.87,
-					"w": 24.74,
-					"h": 91.2,
-					"z": 0
-				},
-				{
-					"id": "ConfirmTrack",
-					"label": "Conferma pista",
-					"type": "button",
-					"x": 75.78,
-					"y": 89.81,
-					"w": 23.49,
-					"h": 4.44,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToHub",
-					"label": "Indietro",
-					"type": "button",
-					"x": 75.78,
-					"y": 95.0,
-					"w": 23.49,
-					"h": 3.33,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "city_map",
-			"orientation": "landscape",
-			"name": "Mappa città - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo mappa città",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "map_city"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 21.82,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Footer",
-					"label": "Piè di pagina",
-					"type": "panel",
-					"x": 0.52,
-					"y": 84.91,
-					"w": 98.96,
-					"h": 14.17,
-					"z": 0
-				},
-				{
-					"id": "Pin_garage",
-					"label": "Pin Garage",
-					"type": "image",
-					"x": 16.75,
-					"y": 50.67,
-					"w": 7.5,
-					"h": 13.33,
-					"z": 0,
-					"asset": "pin_garage"
-				},
-				{
-					"id": "Pin_soggiorno",
-					"label": "Pin Soggiorno",
-					"type": "image",
-					"x": 14.25,
-					"y": 6.67,
-					"w": 7.5,
-					"h": 13.33,
-					"z": 0,
-					"asset": "pin_soggiorno"
-				},
-				{
-					"id": "Pin_basket",
-					"label": "Pin Basket",
-					"type": "image",
-					"x": 70.75,
-					"y": 60.67,
-					"w": 7.5,
-					"h": 13.33,
-					"z": 0,
-					"asset": "pin_basket"
-				},
-				{
-					"id": "Pin_scuola",
-					"label": "Pin Scuola",
-					"type": "image",
-					"x": 67.75,
-					"y": 4.67,
-					"w": 7.5,
-					"h": 13.33,
-					"z": 0,
-					"asset": "pin_scuola"
-				},
-				{
-					"id": "ConfirmTrack",
-					"label": "Conferma pista",
-					"type": "button",
-					"x": 50.26,
-					"y": 95.0,
-					"w": 48.59,
-					"h": 3.33,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToHub",
-					"label": "Indietro",
-					"type": "button",
-					"x": 1.15,
-					"y": 95.0,
-					"w": 48.59,
-					"h": 3.33,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "career_intro",
-			"orientation": "landscape",
-			"name": "Intro carriera - orizzontale",
-			"elements": [
-				{
-					"id": "IntroBackground",
-					"label": "Sfondo intro",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_career_intro_01_pc"
-				},
-				{
-					"id": "SkipIntro",
-					"label": "Salta intro",
-					"type": "button",
-					"x": 93.23,
-					"y": 0.93,
-					"w": 6.25,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "IntroHint",
-					"label": "Suggerimento intro",
-					"type": "text",
-					"x": 0.52,
-					"y": 95.74,
-					"w": 98.96,
-					"h": 2.59,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "career_map",
-			"orientation": "landscape",
-			"name": "Mappa carriera - orizzontale",
-			"elements": [
-				{
-					"id": "TokyoMap",
-					"label": "Mappa Tokyo",
-					"type": "image",
-					"x": 0.0,
-					"y": 3.06,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_map_tokyo"
-				},
-				{
-					"id": "CareerHud",
-					"label": "HUD carriera",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 55.83,
-					"h": 4.44,
-					"z": 0
-				},
-				{
-					"id": "GarageShortcut",
-					"label": "Scorciatoia garage",
-					"type": "button",
-					"x": 18.13,
-					"y": 1.67,
-					"w": 3.75,
-					"h": 2.96,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "ShopShortcut",
-					"label": "Scorciatoia negozio",
-					"type": "button",
-					"x": 22.29,
-					"y": 1.67,
-					"w": 2.92,
-					"h": 2.96,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "ResetCareer",
-					"label": "Reset carriera",
-					"type": "button",
-					"x": 25.62,
-					"y": 1.67,
-					"w": 5.89,
-					"h": 2.96,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "ResetCareerConfirm",
-					"label": "Conferma reset",
-					"type": "button",
-					"x": 31.93,
-					"y": 1.67,
-					"w": 6.3,
-					"h": 2.96,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 38.65,
-					"y": 1.67,
-					"w": 6.51,
-					"h": 2.96,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 45.57,
-					"y": 1.67,
-					"w": 4.17,
-					"h": 2.96,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "BackToModes",
-					"label": "Selezione modalità",
-					"type": "button",
-					"x": 50.16,
-					"y": 1.67,
-					"w": 5.57,
-					"h": 2.96,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "Marker_garage",
-					"label": "Marker Garage",
-					"type": "image",
-					"x": 12.69,
-					"y": 19.33,
-					"w": 5.63,
-					"h": 7.96,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "Marker_school",
-					"label": "Marker Scuola",
-					"type": "image",
-					"x": 36.69,
-					"y": 16.33,
-					"w": 5.63,
-					"h": 7.96,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "Marker_court",
-					"label": "Marker Campo sportivo",
-					"type": "image",
-					"x": 14.69,
-					"y": 53.33,
-					"w": 5.63,
-					"h": 7.96,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "Marker_shop",
-					"label": "Marker Hobby Shop",
-					"type": "image",
-					"x": 84.69,
-					"y": 47.33,
-					"w": 5.63,
-					"h": 7.96,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "PlayerWalker",
-					"label": "Personaggio",
-					"type": "image",
-					"x": 15.84,
-					"y": 26.35,
-					"w": 4.31,
-					"h": 7.67,
-					"z": 0,
-					"asset": "player_walk_sheet"
-				},
-				{
-					"id": "EntryPrompt",
-					"label": "Prompt ingresso",
-					"type": "image",
-					"x": 13.83,
-					"y": 21.9,
-					"w": 8.33,
-					"h": 3.7,
-					"z": 0,
-					"asset": "ui_entry_prompt_pc"
-				}
-			]
-		},
-		{
-			"id": "career_location_garage",
-			"orientation": "landscape",
-			"name": "Garage - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo garage",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 24.48,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 10.31,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.79,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 8.06,
-					"w": 98.96,
-					"h": 85.83,
-					"z": 0
-				},
-				{
-					"id": "SelectCar",
-					"label": "Seleziona auto",
-					"type": "button",
-					"x": 0.52,
-					"y": 10.37,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "OpenWorkshop",
-					"label": "Apri officina",
-					"type": "button",
-					"x": 0.52,
-					"y": 15.19,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 37.04,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 41.85,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 94.63,
-					"w": 10.42,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_location_school",
-			"orientation": "landscape",
-			"name": "Scuola - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo scuola",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 24.48,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 10.31,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.79,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 8.06,
-					"w": 98.96,
-					"h": 85.83,
-					"z": 0
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 27.41,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 32.22,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 94.63,
-					"w": 10.42,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_location_court",
-			"orientation": "landscape",
-			"name": "Campo sportivo - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo campo",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 24.48,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 10.31,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.79,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 8.06,
-					"w": 98.96,
-					"h": 85.83,
-					"z": 0
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 27.41,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 32.22,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 94.63,
-					"w": 10.42,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_location_shop",
-			"orientation": "landscape",
-			"name": "Hobby Shop - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo negozio",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_shop_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 24.48,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 10.31,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.79,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 8.06,
-					"w": 98.96,
-					"h": 85.83,
-					"z": 0
-				},
-				{
-					"id": "OpenShop",
-					"label": "Apri negozio",
-					"type": "button",
-					"x": 0.52,
-					"y": 10.37,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 32.22,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 37.04,
-					"w": 98.96,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 94.63,
-					"w": 10.42,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_shop",
-			"orientation": "landscape",
-			"name": "Negozio - orizzontale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo negozio",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_shop_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 26.88,
-					"h": 6.2,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo negozio",
-					"type": "text",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 12.71,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 14.37,
-					"y": 1.67,
-					"w": 7.29,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 22.19,
-					"y": 1.67,
-					"w": 4.58,
-					"h": 4.72,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "ShopScroll",
-					"label": "Elenco articoli",
-					"type": "panel",
-					"x": 0.52,
-					"y": 7.87,
-					"w": 98.96,
-					"h": 86.02,
-					"z": 0
-				},
-				{
-					"id": "BackFromShop",
-					"label": "Indietro",
-					"type": "button",
-					"x": 0.52,
-					"y": 94.63,
-					"w": 8.33,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "race_hud",
-			"orientation": "landscape",
-			"name": "HUD gara - orizzontale",
-			"elements": [
-				{
-					"id": "TopBar",
-					"label": "Barra superiore",
-					"type": "hud",
-					"x": 0.52,
-					"y": 0.93,
-					"w": 37.5,
-					"h": 17.22,
-					"z": 0
-				},
-				{
-					"id": "CarThumb",
-					"label": "Miniatura auto",
-					"type": "image",
-					"x": 1.15,
-					"y": 1.67,
-					"w": 2.19,
-					"h": 4.26,
-					"z": 0,
-					"asset": "car_01_hd"
-				},
-				{
-					"id": "RaceTitle",
-					"label": "Titolo gara",
-					"type": "text",
-					"x": 3.75,
-					"y": 1.67,
-					"w": 26.98,
-					"h": 2.31,
-					"z": 0,
-					"font_size": 20
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 31.15,
-					"y": 1.67,
-					"w": 6.25,
-					"h": 4.26,
-					"z": 0,
-					"font_size": 14
-				},
-				{
-					"id": "Minimap",
-					"label": "Minimappa",
-					"type": "hud",
-					"x": 91.77,
-					"y": 78.89,
-					"w": 7.71,
-					"h": 13.7,
-					"z": 0
-				},
-				{
-					"id": "BottomBar",
-					"label": "Barra inferiore",
-					"type": "panel",
-					"x": 0.52,
-					"y": 93.52,
-					"w": 98.96,
-					"h": 5.56,
-					"z": 0
-				},
-				{
-					"id": "SetupButton",
-					"label": "Setup / Officina",
-					"type": "button",
-					"x": 1.15,
-					"y": 94.26,
-					"w": 24.06,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "RestartButton",
-					"label": "Riavvia",
-					"type": "button",
-					"x": 25.73,
-					"y": 94.26,
-					"w": 24.06,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 50.31,
-					"y": 94.26,
-					"w": 24.01,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "MenuButton",
-					"label": "Menu",
-					"type": "button",
-					"x": 74.84,
-					"y": 94.26,
-					"w": 24.01,
-					"h": 4.07,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "race_officina",
-			"orientation": "landscape",
-			"name": "Officina in gara - orizzontale",
-			"elements": [
-				{
-					"id": "Officina",
-					"label": "Pannello officina",
-					"type": "panel",
-					"x": 75.52,
-					"y": 0.93,
-					"w": 23.96,
-					"h": 91.67,
-					"z": 0
-				},
-				{
-					"id": "CategoryList",
-					"label": "Categorie pezzi",
-					"type": "panel",
-					"x": 76.15,
-					"y": 8.61,
-					"w": 22.71,
-					"h": 34.44,
-					"z": 0
-				},
-				{
-					"id": "LayoutSelector",
-					"label": "Tipo telaio",
-					"type": "button",
-					"x": 83.44,
-					"y": 8.61,
-					"w": 15.42,
-					"h": 3.33,
-					"z": 0,
-					"font_size": 14
-				}
-			]
-		},
-		{
-			"id": "race_results",
-			"orientation": "landscape",
-			"name": "Risultati - orizzontale",
-			"elements": [
-				{
-					"id": "ResultPanel",
-					"label": "Pannello risultati",
-					"type": "panel",
-					"x": 40.63,
-					"y": 41.67,
-					"w": 18.75,
-					"h": 16.67,
-					"z": 0
-				},
-				{
-					"id": "ResultTitle",
-					"label": "Titolo risultato",
-					"type": "text",
-					"x": 41.25,
-					"y": 42.41,
-					"w": 17.5,
-					"h": 2.78,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "ResultDetail",
-					"label": "Dettaglio risultato",
-					"type": "text",
-					"x": 41.25,
-					"y": 46.11,
-					"w": 17.5,
-					"h": 1.85,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "CareerContinue",
-					"label": "Continua",
-					"type": "button",
-					"x": 41.25,
-					"y": 48.89,
-					"w": 17.5,
-					"h": 3.33,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "dialogue",
-			"orientation": "landscape",
-			"name": "Finestra dialogo - orizzontale",
-			"elements": [
-				{
-					"id": "DialogueBox",
-					"label": "Riquadro dialogo",
-					"type": "image",
-					"x": 0.52,
-					"y": 87.96,
-					"w": 98.96,
-					"h": 11.11,
-					"z": 0,
-					"asset": "ui_dialogue_box"
-				},
-				{
-					"id": "DialogueSpeaker",
-					"label": "Nome parlante",
-					"type": "text",
-					"x": 1.46,
-					"y": 89.07,
-					"w": 97.08,
-					"h": 2.22,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "DialogueText",
-					"label": "Testo dialogo",
-					"type": "text",
-					"x": 1.46,
-					"y": 91.48,
-					"w": 95.31,
-					"h": 6.3,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "DialogueNext",
-					"label": "Avanti",
-					"type": "image",
-					"x": 96.98,
-					"y": 95.0,
-					"w": 1.67,
-					"h": 2.96,
-					"z": 0,
-					"asset": "ui_dialogue_next"
-				}
-			]
-		},
-		{
-			"id": "splash",
-			"orientation": "portrait",
-			"name": "Splash - verticale",
-			"elements": [
-				{
-					"id": "TitleSplash",
-					"label": "Immagine splash",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "title_splash"
-				},
-				{
-					"id": "TapToStart",
-					"label": "Tocca per iniziare",
-					"type": "text",
-					"x": 0.0,
-					"y": 97.54,
-					"w": 100.0,
-					"h": 1.64,
-					"z": 0,
-					"font_size": 28
-				}
-			]
-		},
-		{
-			"id": "mode_select",
-			"orientation": "portrait",
-			"name": "Selezione modalità - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo menu",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_main_menu_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 19.64,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo MiniRacer",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 6.09,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 7.76,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 14.95,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "ModeRow",
-					"label": "Riga modalità",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.61,
-					"w": 98.96,
-					"h": 95.46,
-					"z": 0
-				},
-				{
-					"id": "CareerButton",
-					"label": "Career",
-					"type": "button",
-					"x": 0.52,
-					"y": 2.61,
-					"w": 98.96,
-					"h": 47.55,
-					"z": 0,
-					"asset": "card_officina",
-					"font_size": 16
-				},
-				{
-					"id": "ArcadeButton",
-					"label": "Arcade",
-					"type": "button",
-					"x": 0.52,
-					"y": 50.51,
-					"w": 98.96,
-					"h": 47.55,
-					"z": 0,
-					"asset": "card_gara",
-					"font_size": 16
-				},
-				{
-					"id": "ResetCareer",
-					"label": "Reset carriera",
-					"type": "button",
-					"x": 0.52,
-					"y": 98.3,
-					"w": 9.38,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 14
-				},
-				{
-					"id": "ResetCareerConfirm",
-					"label": "Conferma reset",
-					"type": "button",
-					"x": 10.42,
-					"y": 98.3,
-					"w": 9.38,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 14
-				}
-			]
-		},
-		{
-			"id": "popup_reset",
-			"orientation": "portrait",
-			"name": "Popup reset - verticale",
-			"elements": [
-				{
-					"id": "ResetCareer",
-					"label": "Reset carriera",
-					"type": "button",
-					"x": 0.52,
-					"y": 98.3,
-					"w": 9.38,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 14
-				},
-				{
-					"id": "ResetCareerConfirm",
-					"label": "Conferma reset",
-					"type": "button",
-					"x": 10.42,
-					"y": 98.3,
-					"w": 9.38,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 14
-				}
-			]
-		},
-		{
-			"id": "menu_hub",
-			"orientation": "portrait",
-			"name": "Hub Arcade - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo hub",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_main_menu_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 26.2,
-					"h": 2.55,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo hub",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 12.66,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "HubStatus",
-					"label": "Stato hub",
-					"type": "text",
-					"x": 1.15,
-					"y": 2.14,
-					"w": 12.66,
-					"h": 0.47,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 14.32,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 2.08,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 21.51,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 2.08,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "ArcadeBands",
-					"label": "Bande arcade",
-					"type": "panel",
-					"x": 0.52,
-					"y": 3.14,
-					"w": 98.96,
-					"h": 94.46,
-					"z": 0
-				},
-				{
-					"id": "CarsButton",
-					"label": "Seleziona auto",
-					"type": "button",
-					"x": 0.52,
-					"y": 3.14,
-					"w": 98.96,
-					"h": 31.29,
-					"z": 0,
-					"asset": "card_selezione_auto",
-					"font_size": 16
-				},
-				{
-					"id": "TracksButton",
-					"label": "Seleziona pista",
-					"type": "button",
-					"x": 0.52,
-					"y": 34.72,
-					"w": 98.96,
-					"h": 31.29,
-					"z": 0,
-					"asset": "card_seleziona_pista",
-					"font_size": 16
-				},
-				{
-					"id": "RaceButton",
-					"label": "Avvia gara",
-					"type": "button",
-					"x": 0.52,
-					"y": 66.31,
-					"w": 98.96,
-					"h": 31.29,
-					"z": 0,
-					"asset": "card_gara",
-					"font_size": 16
-				},
-				{
-					"id": "HubFooter",
-					"label": "Piè di pagina",
-					"type": "panel",
-					"x": 0.52,
-					"y": 97.89,
-					"w": 98.96,
-					"h": 1.82,
-					"z": 0
-				},
-				{
-					"id": "AutoSetupToggle",
-					"label": "Auto-Setup",
-					"type": "button",
-					"x": 1.15,
-					"y": 98.12,
-					"w": 97.71,
-					"h": 1.35,
-					"z": 0,
-					"font_size": 17
-				}
-			]
-		},
-		{
-			"id": "car_select",
-			"orientation": "portrait",
-			"name": "Selezione auto - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo selezione auto",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_shop_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 24.27,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 8.02,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 9.69,
-					"y": 0.53,
-					"w": 7.71,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 17.92,
-					"y": 0.53,
-					"w": 6.25,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "CarShowcase",
-					"label": "Vetrina auto",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.49,
-					"w": 98.96,
-					"h": 56.39,
-					"z": 0
-				},
-				{
-					"id": "CarHd",
-					"label": "Immagine auto",
-					"type": "image",
-					"x": 3.89,
-					"y": 5.11,
-					"w": 92.21,
-					"h": 51.87,
-					"z": 0,
-					"asset": "car_01_cutout"
-				},
-				{
-					"id": "ArrowLeft",
-					"label": "Freccia sinistra",
-					"type": "image",
-					"x": 0.94,
-					"y": 29.86,
-					"w": 3.33,
-					"h": 1.88,
-					"z": 0,
-					"asset": "ui_arrow_left",
-					"font_size": 16
-				},
-				{
-					"id": "ArrowRight",
-					"label": "Freccia destra",
-					"type": "image",
-					"x": 96.15,
-					"y": 29.86,
-					"w": 3.33,
-					"h": 1.88,
-					"z": 0,
-					"asset": "ui_arrow_right",
-					"font_size": 16
-				},
-				{
-					"id": "StatPanel",
-					"label": "Pannello statistiche",
-					"type": "panel",
-					"x": 0.52,
-					"y": 59.11,
-					"w": 9.01,
-					"h": 12.95,
-					"z": 0
-				},
-				{
-					"id": "CarName",
-					"label": "Nome auto",
-					"type": "text",
-					"x": 1.15,
-					"y": 59.34,
-					"w": 7.76,
-					"h": 1.55,
-					"z": 0,
-					"font_size": 20
-				},
-				{
-					"id": "StatBars",
-					"label": "Barre statistiche",
-					"type": "panel",
-					"x": 1.15,
-					"y": 61.86,
-					"w": 7.76,
-					"h": 6.8,
-					"z": 0,
-					"asset": "ui_statbar_bg"
-				},
-				{
-					"id": "ConfirmCar",
-					"label": "Conferma auto",
-					"type": "button",
-					"x": 1.15,
-					"y": 68.9,
-					"w": 7.76,
-					"h": 1.41,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToHub",
-					"label": "Indietro",
-					"type": "button",
-					"x": 1.15,
-					"y": 70.54,
-					"w": 7.76,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "workshop",
-			"orientation": "portrait",
-			"name": "Officina - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo officina",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 24.69,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo officina",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 11.15,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 12.81,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 20.0,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "Workbench",
-					"label": "Banco da lavoro",
-					"type": "panel",
-					"x": 39.06,
-					"y": 43.91,
-					"w": 21.88,
-					"h": 12.31,
-					"z": 0
-				},
-				{
-					"id": "ChassisBase",
-					"label": "Telaio",
-					"type": "image",
-					"x": 39.06,
-					"y": 43.91,
-					"w": 21.88,
-					"h": 12.31,
-					"z": 0,
-					"asset": "chassis_re_4wd"
-				},
-				{
-					"id": "BodyShell",
-					"label": "Carrozzeria",
-					"type": "image",
-					"x": 39.06,
-					"y": 43.91,
-					"w": 21.88,
-					"h": 12.31,
-					"z": 0,
-					"asset": "car_01_cutout"
-				},
-				{
-					"id": "BodyToggle",
-					"label": "Mostra carrozzeria",
-					"type": "button",
-					"x": 39.06,
-					"y": 56.45,
-					"w": 12.03,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "WorkshopPanel",
-					"label": "Pannello officina",
-					"type": "panel",
-					"x": 0.52,
-					"y": 52.0,
-					"w": 98.96,
-					"h": 47.71,
-					"z": 0
-				},
-				{
-					"id": "WorkshopStats",
-					"label": "Statistiche",
-					"type": "panel",
-					"x": 1.15,
-					"y": 52.23,
-					"w": 97.71,
-					"h": 6.8,
-					"z": 0,
-					"asset": "ui_statbar_bg"
-				},
-				{
-					"id": "ConfirmSetup",
-					"label": "Conferma setup",
-					"type": "button",
-					"x": 1.15,
-					"y": 96.54,
-					"w": 97.71,
-					"h": 1.41,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToCars",
-					"label": "Indietro",
-					"type": "button",
-					"x": 1.15,
-					"y": 98.18,
-					"w": 97.71,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "track_select",
-			"orientation": "portrait",
-			"name": "Selezione tracciato - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo mappa",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_map_tokyo"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 24.95,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 11.41,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 13.07,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 20.26,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationShowcase",
-					"label": "Anteprima luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.49,
-					"w": 98.96,
-					"h": 50.55,
-					"z": 0
-				},
-				{
-					"id": "LocationTabs",
-					"label": "Schede luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.49,
-					"w": 98.96,
-					"h": 1.41,
-					"z": 0
-				},
-				{
-					"id": "TrackPreview",
-					"label": "Anteprima pista",
-					"type": "panel",
-					"x": 0.52,
-					"y": 5.42,
-					"w": 98.96,
-					"h": 47.62,
-					"z": 0
-				},
-				{
-					"id": "TrackListPanel",
-					"label": "Elenco piste",
-					"type": "panel",
-					"x": 0.52,
-					"y": 53.28,
-					"w": 99.38,
-					"h": 46.43,
-					"z": 0
-				},
-				{
-					"id": "ConfirmTrack",
-					"label": "Conferma pista",
-					"type": "button",
-					"x": 1.15,
-					"y": 96.76,
-					"w": 98.13,
-					"h": 1.41,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToHub",
-					"label": "Indietro",
-					"type": "button",
-					"x": 1.15,
-					"y": 98.4,
-					"w": 98.13,
-					"h": 1.05,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "city_map",
-			"orientation": "portrait",
-			"name": "Mappa città - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo mappa città",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "map_city"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 21.67,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Footer",
-					"label": "Piè di pagina",
-					"type": "panel",
-					"x": 0.52,
-					"y": 95.22,
-					"w": 98.96,
-					"h": 4.48,
-					"z": 0
-				},
-				{
-					"id": "Pin_garage",
-					"label": "Pin Garage",
-					"type": "image",
-					"x": 27.83,
-					"y": 43.0,
-					"w": 13.33,
-					"h": 7.5,
-					"z": 0,
-					"asset": "pin_garage"
-				},
-				{
-					"id": "Pin_soggiorno",
-					"label": "Pin Soggiorno",
-					"type": "image",
-					"x": 29.33,
-					"y": 33.0,
-					"w": 13.33,
-					"h": 7.5,
-					"z": 0,
-					"asset": "pin_soggiorno"
-				},
-				{
-					"id": "Pin_basket",
-					"label": "Pin Basket",
-					"type": "image",
-					"x": 57.33,
-					"y": 46.5,
-					"w": 13.33,
-					"h": 7.5,
-					"z": 0,
-					"asset": "pin_basket"
-				},
-				{
-					"id": "Pin_scuola",
-					"label": "Pin Scuola",
-					"type": "image",
-					"x": 55.33,
-					"y": 33.0,
-					"w": 13.33,
-					"h": 7.5,
-					"z": 0,
-					"asset": "pin_scuola"
-				},
-				{
-					"id": "ConfirmTrack",
-					"label": "Conferma pista",
-					"type": "button",
-					"x": 50.26,
-					"y": 98.42,
-					"w": 48.59,
-					"h": 1.05,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "BackToHub",
-					"label": "Indietro",
-					"type": "button",
-					"x": 1.15,
-					"y": 98.42,
-					"w": 48.59,
-					"h": 1.05,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "career_intro",
-			"orientation": "portrait",
-			"name": "Intro carriera - verticale",
-			"elements": [
-				{
-					"id": "IntroBackground",
-					"label": "Sfondo intro",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_career_intro_01_pc"
-				},
-				{
-					"id": "SkipIntro",
-					"label": "Salta intro",
-					"type": "button",
-					"x": 93.23,
-					"y": 0.29,
-					"w": 6.25,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "IntroHint",
-					"label": "Suggerimento intro",
-					"type": "text",
-					"x": 0.52,
-					"y": 98.65,
-					"w": 98.96,
-					"h": 0.82,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "career_map",
-			"orientation": "portrait",
-			"name": "Mappa carriera - verticale",
-			"elements": [
-				{
-					"id": "TokyoMap",
-					"label": "Mappa Tokyo",
-					"type": "image",
-					"x": -104.95,
-					"y": 1.93,
-					"w": 309.91,
-					"h": 98.07,
-					"z": 0,
-					"asset": "bg_map_tokyo"
-				},
-				{
-					"id": "CareerHud",
-					"label": "HUD carriera",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 55.26,
-					"h": 1.41,
-					"z": 0
-				},
-				{
-					"id": "GarageShortcut",
-					"label": "Scorciatoia garage",
-					"type": "button",
-					"x": 18.13,
-					"y": 0.53,
-					"w": 3.75,
-					"h": 0.94,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "ShopShortcut",
-					"label": "Scorciatoia negozio",
-					"type": "button",
-					"x": 22.29,
-					"y": 0.53,
-					"w": 2.92,
-					"h": 0.94,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "ResetCareer",
-					"label": "Reset carriera",
-					"type": "button",
-					"x": 25.62,
-					"y": 0.53,
-					"w": 5.89,
-					"h": 0.94,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "ResetCareerConfirm",
-					"label": "Conferma reset",
-					"type": "button",
-					"x": 31.93,
-					"y": 0.53,
-					"w": 6.3,
-					"h": 0.94,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 38.65,
-					"y": 0.53,
-					"w": 5.94,
-					"h": 0.94,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 45.0,
-					"y": 0.53,
-					"w": 4.17,
-					"h": 0.94,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "BackToModes",
-					"label": "Selezione modalità",
-					"type": "button",
-					"x": 49.58,
-					"y": 0.53,
-					"w": 5.57,
-					"h": 0.94,
-					"z": 0,
-					"font_size": 13
-				},
-				{
-					"id": "Marker_garage",
-					"label": "Marker Garage",
-					"type": "image",
-					"x": -59.73,
-					"y": 22.69,
-					"w": 5.63,
-					"h": 2.52,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "Marker_school",
-					"label": "Marker Scuola",
-					"type": "image",
-					"x": 14.65,
-					"y": 19.75,
-					"w": 5.63,
-					"h": 2.52,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "Marker_court",
-					"label": "Marker Campo sportivo",
-					"type": "image",
-					"x": -53.53,
-					"y": 56.04,
-					"w": 5.62,
-					"h": 2.52,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "Marker_shop",
-					"label": "Marker Hobby Shop",
-					"type": "image",
-					"x": 163.4,
-					"y": 50.15,
-					"w": 5.63,
-					"h": 2.52,
-					"z": 0,
-					"asset": "ui_map_bubble"
-				},
-				{
-					"id": "PlayerWalker",
-					"label": "Personaggio",
-					"type": "image",
-					"x": -55.85,
-					"y": 24.78,
-					"w": 13.36,
-					"h": 7.52,
-					"z": 0,
-					"asset": "player_walk_sheet"
-				},
-				{
-					"id": "EntryPrompt",
-					"label": "Prompt ingresso",
-					"type": "image",
-					"x": -53.34,
-					"y": 23.37,
-					"w": 8.33,
-					"h": 1.17,
-					"z": 0,
-					"asset": "ui_entry_prompt_pc"
-				}
-			]
-		},
-		{
-			"id": "career_location_garage",
-			"orientation": "portrait",
-			"name": "Garage - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo garage",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 23.85,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 10.31,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.17,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.55,
-					"w": 98.96,
-					"h": 95.52,
-					"z": 0
-				},
-				{
-					"id": "SelectCar",
-					"label": "Seleziona auto",
-					"type": "button",
-					"x": 0.52,
-					"y": 3.28,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "OpenWorkshop",
-					"label": "Apri officina",
-					"type": "button",
-					"x": 0.52,
-					"y": 4.81,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 11.72,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 13.24,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 98.3,
-					"w": 10.42,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_location_school",
-			"orientation": "portrait",
-			"name": "Scuola - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo scuola",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 23.85,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 10.31,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.17,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.55,
-					"w": 98.96,
-					"h": 95.52,
-					"z": 0
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 8.67,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 10.2,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 98.3,
-					"w": 10.42,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_location_court",
-			"orientation": "portrait",
-			"name": "Campo sportivo - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo campo",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_garage_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 23.85,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 10.31,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.17,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.55,
-					"w": 98.96,
-					"h": 95.52,
-					"z": 0
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 8.67,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 10.2,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 98.3,
-					"w": 10.42,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_location_shop",
-			"orientation": "portrait",
-			"name": "Hobby Shop - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo negozio",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_shop_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 23.85,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo luogo",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 10.31,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 11.98,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 19.17,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "LocationBody",
-					"label": "Corpo luogo",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.55,
-					"w": 98.96,
-					"h": 95.52,
-					"z": 0
-				},
-				{
-					"id": "OpenShop",
-					"label": "Apri negozio",
-					"type": "button",
-					"x": 0.52,
-					"y": 3.28,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartTournament",
-					"label": "Torneo",
-					"type": "button",
-					"x": 0.52,
-					"y": 10.2,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "StartBoss",
-					"label": "Boss",
-					"type": "button",
-					"x": 0.52,
-					"y": 11.72,
-					"w": 98.96,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "BackToMap",
-					"label": "Torna alla mappa",
-					"type": "button",
-					"x": 0.52,
-					"y": 98.3,
-					"w": 10.42,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "career_shop",
-			"orientation": "portrait",
-			"name": "Negozio - verticale",
-			"elements": [
-				{
-					"id": "CoverBackground",
-					"label": "Sfondo negozio",
-					"type": "image",
-					"x": 0.0,
-					"y": 0.0,
-					"w": 100.0,
-					"h": 100.0,
-					"z": 0,
-					"asset": "bg_shop_pc"
-				},
-				{
-					"id": "Header",
-					"label": "Intestazione",
-					"type": "panel",
-					"x": 0.52,
-					"y": 0.29,
-					"w": 26.25,
-					"h": 1.96,
-					"z": 0
-				},
-				{
-					"id": "Title",
-					"label": "Titolo negozio",
-					"type": "text",
-					"x": 1.15,
-					"y": 0.53,
-					"w": 12.71,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 14.37,
-					"y": 0.53,
-					"w": 6.67,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 21.56,
-					"y": 0.53,
-					"w": 4.58,
-					"h": 1.49,
-					"z": 0,
-					"font_size": 15
-				},
-				{
-					"id": "ShopScroll",
-					"label": "Elenco articoli",
-					"type": "panel",
-					"x": 0.52,
-					"y": 2.49,
-					"w": 98.96,
-					"h": 95.58,
-					"z": 0
-				},
-				{
-					"id": "BackFromShop",
-					"label": "Indietro",
-					"type": "button",
-					"x": 0.52,
-					"y": 98.3,
-					"w": 8.33,
-					"h": 1.29,
-					"z": 0,
-					"font_size": 15
-				}
-			]
-		},
-		{
-			"id": "race_hud",
-			"orientation": "portrait",
-			"name": "HUD gara - verticale",
-			"elements": [
-				{
-					"id": "TopBar",
-					"label": "Barra superiore",
-					"type": "hud",
-					"x": 0.93,
-					"y": 0.52,
-					"w": 98.15,
-					"h": 13.04,
-					"z": 0
-				},
-				{
-					"id": "CarThumb",
-					"label": "Miniatura auto",
-					"type": "image",
-					"x": 1.55,
-					"y": 0.76,
-					"w": 3.91,
-					"h": 2.31,
-					"z": 0,
-					"asset": "car_01_hd"
-				},
-				{
-					"id": "RaceTitle",
-					"label": "Titolo gara",
-					"type": "text",
-					"x": 5.87,
-					"y": 0.76,
-					"w": 80.99,
-					"h": 1.32,
-					"z": 0,
-					"font_size": 36
-				},
-				{
-					"id": "AudioToggle",
-					"label": "Audio",
-					"type": "button",
-					"x": 87.28,
-					"y": 0.76,
-					"w": 11.15,
-					"h": 2.31,
-					"z": 0,
-					"font_size": 25
-				},
-				{
-					"id": "Minimap",
-					"label": "Minimappa",
-					"type": "hud",
-					"x": 91.2,
-					"y": 83.07,
-					"w": 7.87,
-					"h": 4.43,
-					"z": 0
-				},
-				{
-					"id": "BottomBar",
-					"label": "Barra inferiore",
-					"type": "panel",
-					"x": 0.93,
-					"y": 88.02,
-					"w": 98.15,
-					"h": 11.46,
-					"z": 0
-				},
-				{
-					"id": "SetupButton",
-					"label": "Setup / Officina",
-					"type": "button",
-					"x": 1.55,
-					"y": 88.25,
-					"w": 96.88,
-					"h": 2.31,
-					"z": 0,
-					"font_size": 28
-				},
-				{
-					"id": "RestartButton",
-					"label": "Riavvia",
-					"type": "button",
-					"x": 1.55,
-					"y": 90.8,
-					"w": 96.88,
-					"h": 2.31,
-					"z": 0,
-					"font_size": 28
-				},
-				{
-					"id": "LayoutToggle",
-					"label": "Cambio orientamento",
-					"type": "button",
-					"x": 1.55,
-					"y": 93.35,
-					"w": 96.88,
-					"h": 2.31,
-					"z": 0,
-					"font_size": 27
-				},
-				{
-					"id": "MenuButton",
-					"label": "Menu",
-					"type": "button",
-					"x": 1.55,
-					"y": 95.9,
-					"w": 96.88,
-					"h": 2.31,
-					"z": 0,
-					"font_size": 27
-				}
-			]
-		},
-		{
-			"id": "race_officina",
-			"orientation": "portrait",
-			"name": "Officina in gara - verticale",
-			"elements": [
-				{
-					"id": "Officina",
-					"label": "Pannello officina",
-					"type": "panel",
-					"x": 0.93,
-					"y": 14.08,
-					"w": 98.15,
-					"h": 73.42,
-					"z": 0
-				},
-				{
-					"id": "CategoryList",
-					"label": "Categorie pezzi",
-					"type": "panel",
-					"x": 1.55,
-					"y": 17.83,
-					"w": 96.88,
-					"h": 18.28,
-					"z": 0
-				},
-				{
-					"id": "LayoutSelector",
-					"label": "Tipo telaio",
-					"type": "button",
-					"x": 14.21,
-					"y": 17.83,
-					"w": 84.22,
-					"h": 1.88,
-					"z": 0,
-					"font_size": 25
-				}
-			]
-		},
-		{
-			"id": "race_results",
-			"orientation": "portrait",
-			"name": "Risultati - verticale",
-			"elements": [
-				{
-					"id": "ResultPanel",
-					"label": "Pannello risultati",
-					"type": "panel",
-					"x": 18.75,
-					"y": 25.49,
-					"w": 18.75,
-					"h": 5.27,
-					"z": 0
-				},
-				{
-					"id": "ResultTitle",
-					"label": "Titolo risultato",
-					"type": "text",
-					"x": 19.38,
-					"y": 25.73,
-					"w": 17.5,
-					"h": 0.88,
-					"z": 0,
-					"font_size": 24
-				},
-				{
-					"id": "ResultDetail",
-					"label": "Dettaglio risultato",
-					"type": "text",
-					"x": 19.38,
-					"y": 26.9,
-					"w": 17.5,
-					"h": 0.59,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "CareerContinue",
-					"label": "Continua",
-					"type": "button",
-					"x": 19.38,
-					"y": 27.78,
-					"w": 17.5,
-					"h": 1.05,
-					"z": 0,
-					"font_size": 16
-				}
-			]
-		},
-		{
-			"id": "dialogue",
-			"orientation": "portrait",
-			"name": "Finestra dialogo - verticale",
-			"elements": [
-				{
-					"id": "DialogueBox",
-					"label": "Riquadro dialogo",
-					"type": "image",
-					"x": 0.52,
-					"y": 96.19,
-					"w": 98.96,
-					"h": 3.52,
-					"z": 0,
-					"asset": "ui_dialogue_box"
-				},
-				{
-					"id": "DialogueSpeaker",
-					"label": "Nome parlante",
-					"type": "text",
-					"x": 1.46,
-					"y": 96.54,
-					"w": 97.08,
-					"h": 0.7,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "DialogueText",
-					"label": "Testo dialogo",
-					"type": "text",
-					"x": 1.46,
-					"y": 97.3,
-					"w": 95.31,
-					"h": 1.99,
-					"z": 0,
-					"font_size": 16
-				},
-				{
-					"id": "DialogueNext",
-					"label": "Avanti",
-					"type": "image",
-					"x": 96.98,
-					"y": 98.42,
-					"w": 1.67,
-					"h": 0.94,
-					"z": 0,
-					"asset": "ui_dialogue_next"
-				}
-			]
-		}
-	]
+  "screens": [
+    {
+      "id": "splash",
+      "orientation": "landscape",
+      "name": "Splash - orizzontale",
+      "elements": [
+        {
+          "id": "TitleSplash",
+          "label": "Immagine splash",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "title_splash"
+        },
+        {
+          "id": "TapToStart",
+          "label": "Tocca per iniziare",
+          "type": "text",
+          "x": 0,
+          "y": 92.22,
+          "w": 100,
+          "h": 5.19,
+          "z": 0,
+          "font_size": 28
+        }
+      ]
+    },
+    {
+      "id": "mode_select",
+      "orientation": "landscape",
+      "name": "Selezione modalità - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo menu",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_main_menu_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 20.26,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo MiniRacer",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 6.09,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 7.76,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 15.57,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "ModeRow",
+          "label": "Riga modalità",
+          "type": "panel",
+          "x": 0.52,
+          "y": 8.24,
+          "w": 98.96,
+          "h": 85.65,
+          "z": 0
+        },
+        {
+          "id": "CareerButton",
+          "label": "Career",
+          "type": "button",
+          "x": 0.52,
+          "y": 8.24,
+          "w": 49.17,
+          "h": 85.65,
+          "z": 0,
+          "asset": "card_officina",
+          "font_size": 16
+        },
+        {
+          "id": "ArcadeButton",
+          "label": "Arcade",
+          "type": "button",
+          "x": 50.31,
+          "y": 8.24,
+          "w": 49.17,
+          "h": 85.65,
+          "z": 0,
+          "asset": "card_gara",
+          "font_size": 16
+        },
+        {
+          "id": "ResetCareer",
+          "label": "Reset carriera",
+          "type": "button",
+          "x": 0.52,
+          "y": 94.63,
+          "w": 9.38,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 14
+        },
+        {
+          "id": "ResetCareerConfirm",
+          "label": "Conferma reset",
+          "type": "button",
+          "x": 10.42,
+          "y": 94.63,
+          "w": 9.38,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 14
+        }
+      ]
+    },
+    {
+      "id": "popup_reset",
+      "orientation": "landscape",
+      "name": "Popup reset - orizzontale",
+      "elements": [
+        {
+          "id": "ResetCareer",
+          "label": "Reset carriera",
+          "type": "button",
+          "x": 0.52,
+          "y": 94.63,
+          "w": 9.38,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 14
+        },
+        {
+          "id": "ResetCareerConfirm",
+          "label": "Conferma reset",
+          "type": "button",
+          "x": 10.42,
+          "y": 94.63,
+          "w": 9.38,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 14
+        }
+      ]
+    },
+    {
+      "id": "menu_hub",
+      "orientation": "landscape",
+      "name": "Hub Arcade - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo hub",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_main_menu_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 26.82,
+          "h": 8.06,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo hub",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 12.66,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "HubStatus",
+          "label": "Stato hub",
+          "type": "text",
+          "x": 1.15,
+          "y": 6.76,
+          "w": 12.66,
+          "h": 1.48,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 14.32,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 6.57,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 22.14,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 6.57,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "ArcadeBands",
+          "label": "Bande arcade",
+          "type": "panel",
+          "x": 0.52,
+          "y": 9.91,
+          "w": 99.01,
+          "h": 82.5,
+          "z": 0
+        },
+        {
+          "id": "CarsButton",
+          "label": "Seleziona auto",
+          "type": "button",
+          "x": 0.52,
+          "y": 9.91,
+          "w": 32.66,
+          "h": 82.5,
+          "z": 0,
+          "asset": "card_selezione_auto",
+          "font_size": 16
+        },
+        {
+          "id": "TracksButton",
+          "label": "Seleziona pista",
+          "type": "button",
+          "x": 33.7,
+          "y": 9.91,
+          "w": 32.66,
+          "h": 82.5,
+          "z": 0,
+          "asset": "card_seleziona_pista",
+          "font_size": 16
+        },
+        {
+          "id": "RaceButton",
+          "label": "Avvia gara",
+          "type": "button",
+          "x": 66.88,
+          "y": 9.91,
+          "w": 32.66,
+          "h": 82.5,
+          "z": 0,
+          "asset": "card_gara",
+          "font_size": 16
+        },
+        {
+          "id": "HubFooter",
+          "label": "Piè di pagina",
+          "type": "panel",
+          "x": 0.52,
+          "y": 93.33,
+          "w": 98.96,
+          "h": 5.74,
+          "z": 0
+        },
+        {
+          "id": "AutoSetupToggle",
+          "label": "Auto-Setup",
+          "type": "button",
+          "x": 1.15,
+          "y": 94.07,
+          "w": 97.71,
+          "h": 4.26,
+          "z": 0,
+          "font_size": 17
+        }
+      ]
+    },
+    {
+      "id": "car_select",
+      "orientation": "landscape",
+      "name": "Selezione auto - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo selezione auto",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_shop_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 24.27,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 8.02,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 9.69,
+          "y": 1.67,
+          "w": 7.71,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 17.92,
+          "y": 1.67,
+          "w": 6.25,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "CarShowcase",
+          "label": "Vetrina auto",
+          "type": "panel",
+          "x": 0.52,
+          "y": 7.87,
+          "w": 74.22,
+          "h": 91.2,
+          "z": 0
+        },
+        {
+          "id": "CarHd",
+          "label": "Immagine auto",
+          "type": "image",
+          "x": 17.05083333333333,
+          "y": 24.322222222222223,
+          "w": 47.2,
+          "h": 83.91,
+          "z": 0,
+          "asset": "car_01_cutout"
+        },
+        {
+          "id": "ArrowLeft",
+          "label": "Freccia sinistra",
+          "type": "image",
+          "x": 1.2525000000000017,
+          "y": 48.47259259259259,
+          "w": 11.975833333333332,
+          "h": 13.522592592592588,
+          "z": 0,
+          "asset": "ui_arrow_left",
+          "font_size": 16
+        },
+        {
+          "id": "ArrowRight",
+          "label": "Freccia destra",
+          "type": "image",
+          "x": 64.63916666666665,
+          "y": 48.4725925925926,
+          "w": 11.038333333333329,
+          "h": 15.189259259259252,
+          "z": 0,
+          "asset": "ui_arrow_right",
+          "font_size": 16
+        },
+        {
+          "id": "StatPanel",
+          "label": "Pannello statistiche",
+          "type": "panel",
+          "x": 75.16,
+          "y": 7.87,
+          "w": 24.009999999999998,
+          "h": 90.74481481481482,
+          "z": 0
+        },
+        {
+          "id": "CarName",
+          "label": "Nome auto",
+          "type": "text",
+          "x": 75.78,
+          "y": 8.61,
+          "w": 22.030833333333327,
+          "h": 6.761851851851855,
+          "z": 0,
+          "font_size": 20
+        },
+        {
+          "id": "StatBars",
+          "label": "Barre statistiche",
+          "type": "panel",
+          "x": 75.88416666666667,
+          "y": 16.94037037037037,
+          "w": 22.447499999999984,
+          "h": 63.33185185185185,
+          "z": 0,
+          "asset": "ui_statbar_bg"
+        },
+        {
+          "id": "ConfirmCar",
+          "label": "Conferma auto",
+          "type": "button",
+          "x": 87.44666666666669,
+          "y": 81.39259259259256,
+          "w": 11.093333333333328,
+          "h": 15.736296296296292,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToHub",
+          "label": "Indietro",
+          "type": "button",
+          "x": 75.98833333333334,
+          "y": 81.5725925925926,
+          "w": 11.614166666666671,
+          "h": 15.551481481481467,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "orientation": "landscape",
+      "name": "Officina - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo officina",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 25.31,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo officina",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 11.15,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 12.81,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 20.63,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "Workbench",
+          "label": "Banco da lavoro",
+          "type": "panel",
+          "x": 9.64333333333333,
+          "y": 53.61851851851853,
+          "w": 21.88,
+          "h": 38.89,
+          "z": 0
+        },
+        {
+          "id": "ChassisBase",
+          "label": "Telaio",
+          "type": "image",
+          "x": 9.643333333333334,
+          "y": 53.8037037037037,
+          "w": 21.88,
+          "h": 38.89,
+          "z": 0,
+          "asset": "chassis_re_4wd"
+        },
+        {
+          "id": "BodyShell",
+          "label": "Carrozzeria",
+          "type": "image",
+          "x": 31.205833333333324,
+          "y": 53.618518518518506,
+          "w": 21.88,
+          "h": 38.89,
+          "z": 0,
+          "asset": "car_01_cutout"
+        },
+        {
+          "id": "BodyToggle",
+          "label": "Mostra carrozzeria",
+          "type": "button",
+          "x": 25.06,
+          "y": 79.73,
+          "w": 12.03,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "WorkshopPanel",
+          "label": "Pannello officina",
+          "type": "panel",
+          "x": 52,
+          "y": 8.06,
+          "w": 47.48,
+          "h": 91.02,
+          "z": 0
+        },
+        {
+          "id": "WorkshopStats",
+          "label": "Statistiche",
+          "type": "panel",
+          "x": 52.63,
+          "y": 8.8,
+          "w": 46.30416666666666,
+          "h": 65.92444444444445,
+          "z": 0,
+          "asset": "ui_statbar_bg"
+        },
+        {
+          "id": "ConfirmSetup",
+          "label": "Conferma setup",
+          "type": "button",
+          "x": 52.734166666666674,
+          "y": 75.73666666666666,
+          "w": 45.991666666666674,
+          "h": 10.180740740740749,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToCars",
+          "label": "Indietro",
+          "type": "button",
+          "x": 52.7341666666667,
+          "y": 87.222962962963,
+          "w": 46.2,
+          "h": 10,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "track_select",
+      "orientation": "landscape",
+      "name": "Selezione tracciato - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo mappa",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_map_tokyo"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 25.57,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 11.41,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 13.07,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 20.89,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationShowcase",
+          "label": "Anteprima luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 7.87,
+          "w": 74.22,
+          "h": 91.2,
+          "z": 0
+        },
+        {
+          "id": "LocationTabs",
+          "label": "Schede luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 7.87,
+          "w": 74.22,
+          "h": 4.44,
+          "z": 0
+        },
+        {
+          "id": "TrackPreview",
+          "label": "Anteprima pista",
+          "type": "panel",
+          "x": 0.52,
+          "y": 17.13,
+          "w": 74.22,
+          "h": 81.94,
+          "z": 0
+        },
+        {
+          "id": "TrackListPanel",
+          "label": "Elenco piste",
+          "type": "panel",
+          "x": 75.16,
+          "y": 7.87,
+          "w": 24.74,
+          "h": 91.2,
+          "z": 0
+        },
+        {
+          "id": "ConfirmTrack",
+          "label": "Conferma pista",
+          "type": "button",
+          "x": 75.78,
+          "y": 89.81,
+          "w": 23.49,
+          "h": 4.44,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToHub",
+          "label": "Indietro",
+          "type": "button",
+          "x": 75.78,
+          "y": 95,
+          "w": 23.49,
+          "h": 3.33,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "city_map",
+      "orientation": "landscape",
+      "name": "Mappa città - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo mappa città",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "map_city"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 21.82,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Footer",
+          "label": "Piè di pagina",
+          "type": "panel",
+          "x": 0.52,
+          "y": 84.91,
+          "w": 98.96,
+          "h": 14.17,
+          "z": 0
+        },
+        {
+          "id": "Pin_garage",
+          "label": "Pin Garage",
+          "type": "image",
+          "x": 16.75,
+          "y": 50.67,
+          "w": 7.5,
+          "h": 13.33,
+          "z": 0,
+          "asset": "pin_garage"
+        },
+        {
+          "id": "Pin_soggiorno",
+          "label": "Pin Soggiorno",
+          "type": "image",
+          "x": 14.25,
+          "y": 6.67,
+          "w": 7.5,
+          "h": 13.33,
+          "z": 0,
+          "asset": "pin_soggiorno"
+        },
+        {
+          "id": "Pin_basket",
+          "label": "Pin Basket",
+          "type": "image",
+          "x": 70.75,
+          "y": 60.67,
+          "w": 7.5,
+          "h": 13.33,
+          "z": 0,
+          "asset": "pin_basket"
+        },
+        {
+          "id": "Pin_scuola",
+          "label": "Pin Scuola",
+          "type": "image",
+          "x": 67.75,
+          "y": 4.67,
+          "w": 7.5,
+          "h": 13.33,
+          "z": 0,
+          "asset": "pin_scuola"
+        },
+        {
+          "id": "ConfirmTrack",
+          "label": "Conferma pista",
+          "type": "button",
+          "x": 50.26,
+          "y": 95,
+          "w": 48.59,
+          "h": 3.33,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToHub",
+          "label": "Indietro",
+          "type": "button",
+          "x": 1.15,
+          "y": 95,
+          "w": 48.59,
+          "h": 3.33,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "career_intro",
+      "orientation": "landscape",
+      "name": "Intro carriera - orizzontale",
+      "elements": [
+        {
+          "id": "IntroBackground",
+          "label": "Sfondo intro",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_career_intro_01_pc"
+        },
+        {
+          "id": "SkipIntro",
+          "label": "Salta intro",
+          "type": "button",
+          "x": 93.23,
+          "y": 0.93,
+          "w": 6.25,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "IntroHint",
+          "label": "Suggerimento intro",
+          "type": "text",
+          "x": 0.52,
+          "y": 95.74,
+          "w": 98.96,
+          "h": 2.59,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "career_map",
+      "orientation": "landscape",
+      "name": "Mappa carriera - orizzontale",
+      "elements": [
+        {
+          "id": "TokyoMap",
+          "label": "Mappa Tokyo",
+          "type": "image",
+          "x": 0,
+          "y": 3.06,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_map_tokyo"
+        },
+        {
+          "id": "CareerHud",
+          "label": "HUD carriera",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 55.83,
+          "h": 4.44,
+          "z": 0
+        },
+        {
+          "id": "GarageShortcut",
+          "label": "Scorciatoia garage",
+          "type": "button",
+          "x": 18.13,
+          "y": 1.67,
+          "w": 3.75,
+          "h": 2.96,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "ShopShortcut",
+          "label": "Scorciatoia negozio",
+          "type": "button",
+          "x": 22.29,
+          "y": 1.67,
+          "w": 2.92,
+          "h": 2.96,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "ResetCareer",
+          "label": "Reset carriera",
+          "type": "button",
+          "x": 25.62,
+          "y": 1.67,
+          "w": 5.89,
+          "h": 2.96,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "ResetCareerConfirm",
+          "label": "Conferma reset",
+          "type": "button",
+          "x": 31.93,
+          "y": 1.67,
+          "w": 6.3,
+          "h": 2.96,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 38.65,
+          "y": 1.67,
+          "w": 6.51,
+          "h": 2.96,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 45.57,
+          "y": 1.67,
+          "w": 4.17,
+          "h": 2.96,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "BackToModes",
+          "label": "Selezione modalità",
+          "type": "button",
+          "x": 50.16,
+          "y": 1.67,
+          "w": 5.57,
+          "h": 2.96,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "Marker_garage",
+          "label": "Marker Garage",
+          "type": "image",
+          "x": 12.69,
+          "y": 19.33,
+          "w": 5.63,
+          "h": 7.96,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "Marker_school",
+          "label": "Marker Scuola",
+          "type": "image",
+          "x": 36.69,
+          "y": 16.33,
+          "w": 5.63,
+          "h": 7.96,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "Marker_court",
+          "label": "Marker Campo sportivo",
+          "type": "image",
+          "x": 14.69,
+          "y": 53.33,
+          "w": 5.63,
+          "h": 7.96,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "Marker_shop",
+          "label": "Marker Hobby Shop",
+          "type": "image",
+          "x": 87.50250000000001,
+          "y": 47.70037037037037,
+          "w": 5.63,
+          "h": 7.96,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "PlayerWalker",
+          "label": "Personaggio",
+          "type": "image",
+          "x": 15.84,
+          "y": 26.35,
+          "w": 4.31,
+          "h": 7.67,
+          "z": 0,
+          "asset": "player_walk_sheet"
+        },
+        {
+          "id": "EntryPrompt",
+          "label": "Prompt ingresso",
+          "type": "image",
+          "x": 13.83,
+          "y": 21.9,
+          "w": 8.33,
+          "h": 3.7,
+          "z": 0,
+          "asset": "ui_entry_prompt_pc"
+        }
+      ]
+    },
+    {
+      "id": "career_location_garage",
+      "orientation": "landscape",
+      "name": "Garage - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo garage",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 24.48,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 10.31,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.79,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 8.06,
+          "w": 98.96,
+          "h": 85.83,
+          "z": 0
+        },
+        {
+          "id": "SelectCar",
+          "label": "Seleziona auto",
+          "type": "button",
+          "x": 0.52,
+          "y": 10.37,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "OpenWorkshop",
+          "label": "Apri officina",
+          "type": "button",
+          "x": 0.52,
+          "y": 15.19,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.52,
+          "y": 37.04,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.52,
+          "y": 41.85,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 94.63,
+          "w": 10.42,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_location_school",
+      "orientation": "landscape",
+      "name": "Scuola - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo scuola",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 24.48,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 10.31,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.79,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 8.06,
+          "w": 98.96,
+          "h": 85.83,
+          "z": 0
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.8325,
+          "y": 27.595185185185183,
+          "w": 98.64750000000001,
+          "h": 23.32925925925926,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.9366666666666643,
+          "y": 51.479259259259265,
+          "w": 98.33500000000001,
+          "h": 41.84777777777778,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 94.63,
+          "w": 10.42,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_location_court",
+      "orientation": "landscape",
+      "name": "Campo sportivo - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo campo",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 24.48,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 10.31,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.79,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 8.06,
+          "w": 98.96,
+          "h": 85.83,
+          "z": 0
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.52,
+          "y": 27.41,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.52,
+          "y": 32.22,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 94.63,
+          "w": 10.42,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_location_shop",
+      "orientation": "landscape",
+      "name": "Hobby Shop - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo negozio",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_shop_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 24.48,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 10.31,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.79,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 8.06,
+          "w": 98.96,
+          "h": 85.83,
+          "z": 0
+        },
+        {
+          "id": "OpenShop",
+          "label": "Apri negozio",
+          "type": "button",
+          "x": 0.52,
+          "y": 10.37,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.52,
+          "y": 32.22,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.52,
+          "y": 37.04,
+          "w": 98.96,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 94.63,
+          "w": 10.42,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_shop",
+      "orientation": "landscape",
+      "name": "Negozio - orizzontale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo negozio",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_shop_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 26.88,
+          "h": 6.2,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo negozio",
+          "type": "text",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 12.71,
+          "h": 2.78,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 14.37,
+          "y": 1.67,
+          "w": 7.29,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 22.19,
+          "y": 1.67,
+          "w": 4.58,
+          "h": 4.72,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "ShopScroll",
+          "label": "Elenco articoli",
+          "type": "panel",
+          "x": 0.52,
+          "y": 7.87,
+          "w": 98.96,
+          "h": 86.02,
+          "z": 0
+        },
+        {
+          "id": "BackFromShop",
+          "label": "Indietro",
+          "type": "button",
+          "x": 0.52,
+          "y": 94.63,
+          "w": 8.33,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "race_hud",
+      "orientation": "landscape",
+      "name": "HUD gara - orizzontale",
+      "elements": [
+        {
+          "id": "TopBar",
+          "label": "Barra superiore",
+          "type": "hud",
+          "x": 0.52,
+          "y": 0.93,
+          "w": 37.5,
+          "h": 17.22,
+          "z": 0
+        },
+        {
+          "id": "CarThumb",
+          "label": "Miniatura auto",
+          "type": "image",
+          "x": 1.15,
+          "y": 1.67,
+          "w": 2.19,
+          "h": 4.26,
+          "z": 0,
+          "asset": "car_01_hd"
+        },
+        {
+          "id": "RaceTitle",
+          "label": "Titolo gara",
+          "type": "text",
+          "x": 3.75,
+          "y": 1.67,
+          "w": 26.98,
+          "h": 2.31,
+          "z": 0,
+          "font_size": 20
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 31.15,
+          "y": 1.67,
+          "w": 6.25,
+          "h": 4.26,
+          "z": 0,
+          "font_size": 14
+        },
+        {
+          "id": "Minimap",
+          "label": "Minimappa",
+          "type": "hud",
+          "x": 83.645,
+          "y": 64.26037037037038,
+          "w": 15.5225,
+          "h": 28.51481481481481,
+          "z": 0
+        },
+        {
+          "id": "BottomBar",
+          "label": "Barra inferiore",
+          "type": "panel",
+          "x": 0.52,
+          "y": 93.52,
+          "w": 98.96,
+          "h": 5.56,
+          "z": 0
+        },
+        {
+          "id": "SetupButton",
+          "label": "Setup / Officina",
+          "type": "button",
+          "x": 1.15,
+          "y": 94.26,
+          "w": 24.06,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "RestartButton",
+          "label": "Riavvia",
+          "type": "button",
+          "x": 25.73,
+          "y": 94.26,
+          "w": 24.06,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 50.31,
+          "y": 94.26,
+          "w": 24.01,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "MenuButton",
+          "label": "Menu",
+          "type": "button",
+          "x": 74.84,
+          "y": 94.26,
+          "w": 24.01,
+          "h": 4.07,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "race_officina",
+      "orientation": "landscape",
+      "name": "Officina in gara - orizzontale",
+      "elements": [
+        {
+          "id": "Officina",
+          "label": "Pannello officina",
+          "type": "panel",
+          "x": 75.52,
+          "y": 0.93,
+          "w": 23.96,
+          "h": 91.67,
+          "z": 0
+        },
+        {
+          "id": "CategoryList",
+          "label": "Categorie pezzi",
+          "type": "panel",
+          "x": 76.15,
+          "y": 8.61,
+          "w": 22.71,
+          "h": 34.44,
+          "z": 0
+        },
+        {
+          "id": "LayoutSelector",
+          "label": "Tipo telaio",
+          "type": "button",
+          "x": 83.44,
+          "y": 8.61,
+          "w": 15.42,
+          "h": 3.33,
+          "z": 0,
+          "font_size": 14
+        }
+      ]
+    },
+    {
+      "id": "race_results",
+      "orientation": "landscape",
+      "name": "Risultati - orizzontale",
+      "elements": [
+        {
+          "id": "ResultPanel",
+          "label": "Pannello risultati",
+          "type": "panel",
+          "x": 33.23416666666667,
+          "y": 36.29962962962963,
+          "w": 34.791666666666664,
+          "h": 38.33666666666666,
+          "z": 0
+        },
+        {
+          "id": "ResultTitle",
+          "label": "Titolo risultato",
+          "type": "text",
+          "x": 41.45833333333333,
+          "y": 40.18777777777777,
+          "w": 18.750000000000007,
+          "h": 4.631851851851854,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "ResultDetail",
+          "label": "Dettaglio risultato",
+          "type": "text",
+          "x": 39.270833333333336,
+          "y": 47.59148148148149,
+          "w": 22.395833333333336,
+          "h": 6.29444444444445,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "CareerContinue",
+          "label": "Continua",
+          "type": "button",
+          "x": 41.77083333333334,
+          "y": 65.74185185185183,
+          "w": 18.541666666666664,
+          "h": 6.478148148148138,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "dialogue",
+      "orientation": "landscape",
+      "name": "Finestra dialogo - orizzontale",
+      "elements": [
+        {
+          "id": "DialogueBox",
+          "label": "Riquadro dialogo",
+          "type": "image",
+          "x": 0.5199999999999858,
+          "y": 74.81185185185186,
+          "w": 99.58499999999998,
+          "h": 25.369259259259252,
+          "z": 0,
+          "asset": "ui_dialogue_box"
+        },
+        {
+          "id": "DialogueSpeaker",
+          "label": "Nome parlante",
+          "type": "text",
+          "x": 1.8766666666666714,
+          "y": 76.29222222222221,
+          "w": 96.97583333333334,
+          "h": 5.553333333333329,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "DialogueText",
+          "label": "Testo dialogo",
+          "type": "text",
+          "x": 1.8766666666666572,
+          "y": 83.51703703703704,
+          "w": 94.58083333333333,
+          "h": 13.707407407407405,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "DialogueNext",
+          "label": "Avanti",
+          "type": "image",
+          "x": 96.6675,
+          "y": 92.03703703703704,
+          "w": 2.9199999999999857,
+          "h": 5.182222222222214,
+          "z": 0,
+          "asset": "ui_dialogue_next"
+        }
+      ]
+    },
+    {
+      "id": "splash",
+      "orientation": "portrait",
+      "name": "Splash - verticale",
+      "elements": [
+        {
+          "id": "TitleSplash",
+          "label": "Immagine splash",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "title_splash"
+        },
+        {
+          "id": "TapToStart",
+          "label": "Tocca per iniziare",
+          "type": "text",
+          "x": 0,
+          "y": 97.54,
+          "w": 100,
+          "h": 1.64,
+          "z": 0,
+          "font_size": 28
+        }
+      ]
+    },
+    {
+      "id": "mode_select",
+      "orientation": "portrait",
+      "name": "Selezione modalità - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo menu",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_main_menu_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 19.64,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo MiniRacer",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 6.09,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 7.76,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 14.95,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "ModeRow",
+          "label": "Riga modalità",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.61,
+          "w": 98.96,
+          "h": 95.46,
+          "z": 0
+        },
+        {
+          "id": "CareerButton",
+          "label": "Career",
+          "type": "button",
+          "x": 0.52,
+          "y": 2.61,
+          "w": 98.96,
+          "h": 47.55,
+          "z": 0,
+          "asset": "card_officina",
+          "font_size": 16
+        },
+        {
+          "id": "ArcadeButton",
+          "label": "Arcade",
+          "type": "button",
+          "x": 0.52,
+          "y": 50.51,
+          "w": 98.96,
+          "h": 47.55,
+          "z": 0,
+          "asset": "card_gara",
+          "font_size": 16
+        },
+        {
+          "id": "ResetCareer",
+          "label": "Reset carriera",
+          "type": "button",
+          "x": 0.52,
+          "y": 98.3,
+          "w": 9.38,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 14
+        },
+        {
+          "id": "ResetCareerConfirm",
+          "label": "Conferma reset",
+          "type": "button",
+          "x": 10.42,
+          "y": 98.3,
+          "w": 9.38,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 14
+        }
+      ]
+    },
+    {
+      "id": "popup_reset",
+      "orientation": "portrait",
+      "name": "Popup reset - verticale",
+      "elements": [
+        {
+          "id": "ResetCareer",
+          "label": "Reset carriera",
+          "type": "button",
+          "x": 0.52,
+          "y": 98.3,
+          "w": 9.38,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 14
+        },
+        {
+          "id": "ResetCareerConfirm",
+          "label": "Conferma reset",
+          "type": "button",
+          "x": 10.42,
+          "y": 98.3,
+          "w": 9.38,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 14
+        }
+      ]
+    },
+    {
+      "id": "menu_hub",
+      "orientation": "portrait",
+      "name": "Hub Arcade - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo hub",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_main_menu_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 26.2,
+          "h": 2.55,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo hub",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 12.66,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "HubStatus",
+          "label": "Stato hub",
+          "type": "text",
+          "x": 1.15,
+          "y": 2.14,
+          "w": 12.66,
+          "h": 0.47,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 14.32,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 2.08,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 21.51,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 2.08,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "ArcadeBands",
+          "label": "Bande arcade",
+          "type": "panel",
+          "x": 0.52,
+          "y": 3.14,
+          "w": 98.96,
+          "h": 94.46,
+          "z": 0
+        },
+        {
+          "id": "CarsButton",
+          "label": "Seleziona auto",
+          "type": "button",
+          "x": 0.52,
+          "y": 3.14,
+          "w": 98.96,
+          "h": 31.29,
+          "z": 0,
+          "asset": "card_selezione_auto",
+          "font_size": 16
+        },
+        {
+          "id": "TracksButton",
+          "label": "Seleziona pista",
+          "type": "button",
+          "x": 0.52,
+          "y": 34.72,
+          "w": 98.96,
+          "h": 31.29,
+          "z": 0,
+          "asset": "card_seleziona_pista",
+          "font_size": 16
+        },
+        {
+          "id": "RaceButton",
+          "label": "Avvia gara",
+          "type": "button",
+          "x": 0.52,
+          "y": 66.31,
+          "w": 98.96,
+          "h": 31.29,
+          "z": 0,
+          "asset": "card_gara",
+          "font_size": 16
+        },
+        {
+          "id": "HubFooter",
+          "label": "Piè di pagina",
+          "type": "panel",
+          "x": 0.52,
+          "y": 97.89,
+          "w": 98.96,
+          "h": 1.82,
+          "z": 0
+        },
+        {
+          "id": "AutoSetupToggle",
+          "label": "Auto-Setup",
+          "type": "button",
+          "x": 1.15,
+          "y": 98.12,
+          "w": 97.71,
+          "h": 1.35,
+          "z": 0,
+          "font_size": 17
+        }
+      ]
+    },
+    {
+      "id": "car_select",
+      "orientation": "portrait",
+      "name": "Selezione auto - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo selezione auto",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_shop_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 24.27,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 8.02,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 9.69,
+          "y": 0.53,
+          "w": 7.71,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 17.92,
+          "y": 0.53,
+          "w": 6.25,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "CarShowcase",
+          "label": "Vetrina auto",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.49,
+          "w": 98.96,
+          "h": 56.39,
+          "z": 0
+        },
+        {
+          "id": "CarHd",
+          "label": "Immagine auto",
+          "type": "image",
+          "x": 3.89,
+          "y": 5.11,
+          "w": 92.21,
+          "h": 51.87,
+          "z": 0,
+          "asset": "car_01_cutout"
+        },
+        {
+          "id": "ArrowLeft",
+          "label": "Freccia sinistra",
+          "type": "image",
+          "x": 0.94,
+          "y": 29.86,
+          "w": 3.33,
+          "h": 1.88,
+          "z": 0,
+          "asset": "ui_arrow_left",
+          "font_size": 16
+        },
+        {
+          "id": "ArrowRight",
+          "label": "Freccia destra",
+          "type": "image",
+          "x": 96.15,
+          "y": 29.86,
+          "w": 3.33,
+          "h": 1.88,
+          "z": 0,
+          "asset": "ui_arrow_right",
+          "font_size": 16
+        },
+        {
+          "id": "StatPanel",
+          "label": "Pannello statistiche",
+          "type": "panel",
+          "x": 0.52,
+          "y": 59.11,
+          "w": 9.01,
+          "h": 12.95,
+          "z": 0
+        },
+        {
+          "id": "CarName",
+          "label": "Nome auto",
+          "type": "text",
+          "x": 1.15,
+          "y": 59.34,
+          "w": 7.76,
+          "h": 1.55,
+          "z": 0,
+          "font_size": 20
+        },
+        {
+          "id": "StatBars",
+          "label": "Barre statistiche",
+          "type": "panel",
+          "x": 1.15,
+          "y": 61.86,
+          "w": 7.76,
+          "h": 6.8,
+          "z": 0,
+          "asset": "ui_statbar_bg"
+        },
+        {
+          "id": "ConfirmCar",
+          "label": "Conferma auto",
+          "type": "button",
+          "x": 1.15,
+          "y": 68.9,
+          "w": 7.76,
+          "h": 1.41,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToHub",
+          "label": "Indietro",
+          "type": "button",
+          "x": 1.15,
+          "y": 70.54,
+          "w": 7.76,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "orientation": "portrait",
+      "name": "Officina - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo officina",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 24.69,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo officina",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 11.15,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 12.81,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 20,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "Workbench",
+          "label": "Banco da lavoro",
+          "type": "panel",
+          "x": 39.06,
+          "y": 43.91,
+          "w": 21.88,
+          "h": 12.31,
+          "z": 0
+        },
+        {
+          "id": "ChassisBase",
+          "label": "Telaio",
+          "type": "image",
+          "x": 39.06,
+          "y": 43.91,
+          "w": 21.88,
+          "h": 12.31,
+          "z": 0,
+          "asset": "chassis_re_4wd"
+        },
+        {
+          "id": "BodyShell",
+          "label": "Carrozzeria",
+          "type": "image",
+          "x": 39.06,
+          "y": 43.91,
+          "w": 21.88,
+          "h": 12.31,
+          "z": 0,
+          "asset": "car_01_cutout"
+        },
+        {
+          "id": "BodyToggle",
+          "label": "Mostra carrozzeria",
+          "type": "button",
+          "x": 39.06,
+          "y": 56.45,
+          "w": 12.03,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "WorkshopPanel",
+          "label": "Pannello officina",
+          "type": "panel",
+          "x": 0.52,
+          "y": 52,
+          "w": 98.96,
+          "h": 47.71,
+          "z": 0
+        },
+        {
+          "id": "WorkshopStats",
+          "label": "Statistiche",
+          "type": "panel",
+          "x": 1.15,
+          "y": 52.23,
+          "w": 97.71,
+          "h": 6.8,
+          "z": 0,
+          "asset": "ui_statbar_bg"
+        },
+        {
+          "id": "ConfirmSetup",
+          "label": "Conferma setup",
+          "type": "button",
+          "x": 1.15,
+          "y": 96.54,
+          "w": 97.71,
+          "h": 1.41,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToCars",
+          "label": "Indietro",
+          "type": "button",
+          "x": 1.15,
+          "y": 98.18,
+          "w": 97.71,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "track_select",
+      "orientation": "portrait",
+      "name": "Selezione tracciato - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo mappa",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_map_tokyo"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 24.95,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 11.41,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 13.07,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 20.26,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationShowcase",
+          "label": "Anteprima luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.49,
+          "w": 98.96,
+          "h": 50.55,
+          "z": 0
+        },
+        {
+          "id": "LocationTabs",
+          "label": "Schede luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.49,
+          "w": 98.96,
+          "h": 1.41,
+          "z": 0
+        },
+        {
+          "id": "TrackPreview",
+          "label": "Anteprima pista",
+          "type": "panel",
+          "x": 0.52,
+          "y": 5.42,
+          "w": 98.96,
+          "h": 47.62,
+          "z": 0
+        },
+        {
+          "id": "TrackListPanel",
+          "label": "Elenco piste",
+          "type": "panel",
+          "x": 0.52,
+          "y": 53.28,
+          "w": 99.38,
+          "h": 46.43,
+          "z": 0
+        },
+        {
+          "id": "ConfirmTrack",
+          "label": "Conferma pista",
+          "type": "button",
+          "x": 1.15,
+          "y": 96.76,
+          "w": 98.13,
+          "h": 1.41,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToHub",
+          "label": "Indietro",
+          "type": "button",
+          "x": 1.15,
+          "y": 98.4,
+          "w": 98.13,
+          "h": 1.05,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "city_map",
+      "orientation": "portrait",
+      "name": "Mappa città - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo mappa città",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "map_city"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 21.67,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Footer",
+          "label": "Piè di pagina",
+          "type": "panel",
+          "x": 0.52,
+          "y": 95.22,
+          "w": 98.96,
+          "h": 4.48,
+          "z": 0
+        },
+        {
+          "id": "Pin_garage",
+          "label": "Pin Garage",
+          "type": "image",
+          "x": 27.83,
+          "y": 43,
+          "w": 13.33,
+          "h": 7.5,
+          "z": 0,
+          "asset": "pin_garage"
+        },
+        {
+          "id": "Pin_soggiorno",
+          "label": "Pin Soggiorno",
+          "type": "image",
+          "x": 29.33,
+          "y": 33,
+          "w": 13.33,
+          "h": 7.5,
+          "z": 0,
+          "asset": "pin_soggiorno"
+        },
+        {
+          "id": "Pin_basket",
+          "label": "Pin Basket",
+          "type": "image",
+          "x": 57.33,
+          "y": 46.5,
+          "w": 13.33,
+          "h": 7.5,
+          "z": 0,
+          "asset": "pin_basket"
+        },
+        {
+          "id": "Pin_scuola",
+          "label": "Pin Scuola",
+          "type": "image",
+          "x": 55.33,
+          "y": 33,
+          "w": 13.33,
+          "h": 7.5,
+          "z": 0,
+          "asset": "pin_scuola"
+        },
+        {
+          "id": "ConfirmTrack",
+          "label": "Conferma pista",
+          "type": "button",
+          "x": 50.26,
+          "y": 98.42,
+          "w": 48.59,
+          "h": 1.05,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "BackToHub",
+          "label": "Indietro",
+          "type": "button",
+          "x": 1.15,
+          "y": 98.42,
+          "w": 48.59,
+          "h": 1.05,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "career_intro",
+      "orientation": "portrait",
+      "name": "Intro carriera - verticale",
+      "elements": [
+        {
+          "id": "IntroBackground",
+          "label": "Sfondo intro",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_career_intro_01_pc"
+        },
+        {
+          "id": "SkipIntro",
+          "label": "Salta intro",
+          "type": "button",
+          "x": 93.23,
+          "y": 0.29,
+          "w": 6.25,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "IntroHint",
+          "label": "Suggerimento intro",
+          "type": "text",
+          "x": 0.52,
+          "y": 98.65,
+          "w": 98.96,
+          "h": 0.82,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "career_map",
+      "orientation": "portrait",
+      "name": "Mappa carriera - verticale",
+      "elements": [
+        {
+          "id": "TokyoMap",
+          "label": "Mappa Tokyo",
+          "type": "image",
+          "x": -104.95,
+          "y": 1.93,
+          "w": 309.91,
+          "h": 98.07,
+          "z": 0,
+          "asset": "bg_map_tokyo"
+        },
+        {
+          "id": "CareerHud",
+          "label": "HUD carriera",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 55.26,
+          "h": 1.41,
+          "z": 0
+        },
+        {
+          "id": "GarageShortcut",
+          "label": "Scorciatoia garage",
+          "type": "button",
+          "x": 18.13,
+          "y": 0.53,
+          "w": 3.75,
+          "h": 0.94,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "ShopShortcut",
+          "label": "Scorciatoia negozio",
+          "type": "button",
+          "x": 22.29,
+          "y": 0.53,
+          "w": 2.92,
+          "h": 0.94,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "ResetCareer",
+          "label": "Reset carriera",
+          "type": "button",
+          "x": 25.62,
+          "y": 0.53,
+          "w": 5.89,
+          "h": 0.94,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "ResetCareerConfirm",
+          "label": "Conferma reset",
+          "type": "button",
+          "x": 31.93,
+          "y": 0.53,
+          "w": 6.3,
+          "h": 0.94,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 38.65,
+          "y": 0.53,
+          "w": 5.94,
+          "h": 0.94,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 45,
+          "y": 0.53,
+          "w": 4.17,
+          "h": 0.94,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "BackToModes",
+          "label": "Selezione modalità",
+          "type": "button",
+          "x": 49.58,
+          "y": 0.53,
+          "w": 5.57,
+          "h": 0.94,
+          "z": 0,
+          "font_size": 13
+        },
+        {
+          "id": "Marker_garage",
+          "label": "Marker Garage",
+          "type": "image",
+          "x": -59.73,
+          "y": 22.69,
+          "w": 5.63,
+          "h": 2.52,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "Marker_school",
+          "label": "Marker Scuola",
+          "type": "image",
+          "x": 14.65,
+          "y": 19.75,
+          "w": 5.63,
+          "h": 2.52,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "Marker_court",
+          "label": "Marker Campo sportivo",
+          "type": "image",
+          "x": -53.53,
+          "y": 56.04,
+          "w": 5.62,
+          "h": 2.52,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "Marker_shop",
+          "label": "Marker Hobby Shop",
+          "type": "image",
+          "x": 163.4,
+          "y": 50.15,
+          "w": 5.63,
+          "h": 2.52,
+          "z": 0,
+          "asset": "ui_map_bubble"
+        },
+        {
+          "id": "PlayerWalker",
+          "label": "Personaggio",
+          "type": "image",
+          "x": -55.85,
+          "y": 24.78,
+          "w": 13.36,
+          "h": 7.52,
+          "z": 0,
+          "asset": "player_walk_sheet"
+        },
+        {
+          "id": "EntryPrompt",
+          "label": "Prompt ingresso",
+          "type": "image",
+          "x": -53.34,
+          "y": 23.37,
+          "w": 8.33,
+          "h": 1.17,
+          "z": 0,
+          "asset": "ui_entry_prompt_pc"
+        }
+      ]
+    },
+    {
+      "id": "career_location_garage",
+      "orientation": "portrait",
+      "name": "Garage - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo garage",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 23.85,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 10.31,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.17,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.55,
+          "w": 98.96,
+          "h": 95.52,
+          "z": 0
+        },
+        {
+          "id": "SelectCar",
+          "label": "Seleziona auto",
+          "type": "button",
+          "x": 0.52,
+          "y": 3.28,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "OpenWorkshop",
+          "label": "Apri officina",
+          "type": "button",
+          "x": 0.52,
+          "y": 4.81,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.52,
+          "y": 11.72,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.52,
+          "y": 13.24,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 98.3,
+          "w": 10.42,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_location_school",
+      "orientation": "portrait",
+      "name": "Scuola - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo scuola",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 23.85,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 10.31,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.17,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.55,
+          "w": 98.96,
+          "h": 95.52,
+          "z": 0
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.52,
+          "y": 8.67,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.52,
+          "y": 10.2,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 98.3,
+          "w": 10.42,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_location_court",
+      "orientation": "portrait",
+      "name": "Campo sportivo - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo campo",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_garage_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 23.85,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 10.31,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.17,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.55,
+          "w": 98.96,
+          "h": 95.52,
+          "z": 0
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.52,
+          "y": 8.67,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.52,
+          "y": 10.2,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 98.3,
+          "w": 10.42,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_location_shop",
+      "orientation": "portrait",
+      "name": "Hobby Shop - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo negozio",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_shop_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 23.85,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo luogo",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 10.31,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 11.98,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 19.17,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "LocationBody",
+          "label": "Corpo luogo",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.55,
+          "w": 98.96,
+          "h": 95.52,
+          "z": 0
+        },
+        {
+          "id": "OpenShop",
+          "label": "Apri negozio",
+          "type": "button",
+          "x": 0.52,
+          "y": 3.28,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartTournament",
+          "label": "Torneo",
+          "type": "button",
+          "x": 0.52,
+          "y": 10.2,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "StartBoss",
+          "label": "Boss",
+          "type": "button",
+          "x": 0.52,
+          "y": 11.72,
+          "w": 98.96,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "BackToMap",
+          "label": "Torna alla mappa",
+          "type": "button",
+          "x": 0.52,
+          "y": 98.3,
+          "w": 10.42,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "career_shop",
+      "orientation": "portrait",
+      "name": "Negozio - verticale",
+      "elements": [
+        {
+          "id": "CoverBackground",
+          "label": "Sfondo negozio",
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100,
+          "z": 0,
+          "asset": "bg_shop_pc"
+        },
+        {
+          "id": "Header",
+          "label": "Intestazione",
+          "type": "panel",
+          "x": 0.52,
+          "y": 0.29,
+          "w": 26.25,
+          "h": 1.96,
+          "z": 0
+        },
+        {
+          "id": "Title",
+          "label": "Titolo negozio",
+          "type": "text",
+          "x": 1.15,
+          "y": 0.53,
+          "w": 12.71,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 14.37,
+          "y": 0.53,
+          "w": 6.67,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 21.56,
+          "y": 0.53,
+          "w": 4.58,
+          "h": 1.49,
+          "z": 0,
+          "font_size": 15
+        },
+        {
+          "id": "ShopScroll",
+          "label": "Elenco articoli",
+          "type": "panel",
+          "x": 0.52,
+          "y": 2.49,
+          "w": 98.96,
+          "h": 95.58,
+          "z": 0
+        },
+        {
+          "id": "BackFromShop",
+          "label": "Indietro",
+          "type": "button",
+          "x": 0.52,
+          "y": 98.3,
+          "w": 8.33,
+          "h": 1.29,
+          "z": 0,
+          "font_size": 15
+        }
+      ]
+    },
+    {
+      "id": "race_hud",
+      "orientation": "portrait",
+      "name": "HUD gara - verticale",
+      "elements": [
+        {
+          "id": "TopBar",
+          "label": "Barra superiore",
+          "type": "hud",
+          "x": 0.93,
+          "y": 0.52,
+          "w": 98.15,
+          "h": 13.04,
+          "z": 0
+        },
+        {
+          "id": "CarThumb",
+          "label": "Miniatura auto",
+          "type": "image",
+          "x": 1.55,
+          "y": 0.76,
+          "w": 3.91,
+          "h": 2.31,
+          "z": 0,
+          "asset": "car_01_hd"
+        },
+        {
+          "id": "RaceTitle",
+          "label": "Titolo gara",
+          "type": "text",
+          "x": 5.87,
+          "y": 0.76,
+          "w": 80.99,
+          "h": 1.32,
+          "z": 0,
+          "font_size": 36
+        },
+        {
+          "id": "AudioToggle",
+          "label": "Audio",
+          "type": "button",
+          "x": 87.28,
+          "y": 0.76,
+          "w": 11.15,
+          "h": 2.31,
+          "z": 0,
+          "font_size": 25
+        },
+        {
+          "id": "Minimap",
+          "label": "Minimappa",
+          "type": "hud",
+          "x": 91.2,
+          "y": 83.07,
+          "w": 7.87,
+          "h": 4.43,
+          "z": 0
+        },
+        {
+          "id": "BottomBar",
+          "label": "Barra inferiore",
+          "type": "panel",
+          "x": 0.93,
+          "y": 88.02,
+          "w": 98.15,
+          "h": 11.46,
+          "z": 0
+        },
+        {
+          "id": "SetupButton",
+          "label": "Setup / Officina",
+          "type": "button",
+          "x": 1.55,
+          "y": 88.25,
+          "w": 96.88,
+          "h": 2.31,
+          "z": 0,
+          "font_size": 28
+        },
+        {
+          "id": "RestartButton",
+          "label": "Riavvia",
+          "type": "button",
+          "x": 1.55,
+          "y": 90.8,
+          "w": 96.88,
+          "h": 2.31,
+          "z": 0,
+          "font_size": 28
+        },
+        {
+          "id": "LayoutToggle",
+          "label": "Cambio orientamento",
+          "type": "button",
+          "x": 1.55,
+          "y": 93.35,
+          "w": 96.88,
+          "h": 2.31,
+          "z": 0,
+          "font_size": 27
+        },
+        {
+          "id": "MenuButton",
+          "label": "Menu",
+          "type": "button",
+          "x": 1.55,
+          "y": 95.9,
+          "w": 96.88,
+          "h": 2.31,
+          "z": 0,
+          "font_size": 27
+        }
+      ]
+    },
+    {
+      "id": "race_officina",
+      "orientation": "portrait",
+      "name": "Officina in gara - verticale",
+      "elements": [
+        {
+          "id": "Officina",
+          "label": "Pannello officina",
+          "type": "panel",
+          "x": 0.93,
+          "y": 14.08,
+          "w": 98.15,
+          "h": 73.42,
+          "z": 0
+        },
+        {
+          "id": "CategoryList",
+          "label": "Categorie pezzi",
+          "type": "panel",
+          "x": 1.55,
+          "y": 17.83,
+          "w": 96.88,
+          "h": 18.28,
+          "z": 0
+        },
+        {
+          "id": "LayoutSelector",
+          "label": "Tipo telaio",
+          "type": "button",
+          "x": 14.21,
+          "y": 17.83,
+          "w": 84.22,
+          "h": 1.88,
+          "z": 0,
+          "font_size": 25
+        }
+      ]
+    },
+    {
+      "id": "race_results",
+      "orientation": "portrait",
+      "name": "Risultati - verticale",
+      "elements": [
+        {
+          "id": "ResultPanel",
+          "label": "Pannello risultati",
+          "type": "panel",
+          "x": 18.75,
+          "y": 25.49,
+          "w": 18.75,
+          "h": 5.27,
+          "z": 0
+        },
+        {
+          "id": "ResultTitle",
+          "label": "Titolo risultato",
+          "type": "text",
+          "x": 19.38,
+          "y": 25.73,
+          "w": 17.5,
+          "h": 0.88,
+          "z": 0,
+          "font_size": 24
+        },
+        {
+          "id": "ResultDetail",
+          "label": "Dettaglio risultato",
+          "type": "text",
+          "x": 19.38,
+          "y": 26.9,
+          "w": 17.5,
+          "h": 0.59,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "CareerContinue",
+          "label": "Continua",
+          "type": "button",
+          "x": 19.38,
+          "y": 27.78,
+          "w": 17.5,
+          "h": 1.05,
+          "z": 0,
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "id": "dialogue",
+      "orientation": "portrait",
+      "name": "Finestra dialogo - verticale",
+      "elements": [
+        {
+          "id": "DialogueBox",
+          "label": "Riquadro dialogo",
+          "type": "image",
+          "x": 0.52,
+          "y": 96.19,
+          "w": 98.96,
+          "h": 3.52,
+          "z": 0,
+          "asset": "ui_dialogue_box"
+        },
+        {
+          "id": "DialogueSpeaker",
+          "label": "Nome parlante",
+          "type": "text",
+          "x": 1.46,
+          "y": 96.54,
+          "w": 97.08,
+          "h": 0.7,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "DialogueText",
+          "label": "Testo dialogo",
+          "type": "text",
+          "x": 1.46,
+          "y": 97.3,
+          "w": 95.31,
+          "h": 1.99,
+          "z": 0,
+          "font_size": 16
+        },
+        {
+          "id": "DialogueNext",
+          "label": "Avanti",
+          "type": "image",
+          "x": 96.98,
+          "y": 98.42,
+          "w": 1.67,
+          "h": 0.94,
+          "z": 0,
+          "asset": "ui_dialogue_next"
+        }
+      ]
+    }
+  ]
 }
