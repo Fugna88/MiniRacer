@@ -18,6 +18,9 @@ var career_map: CareerMap
 var career_location: CareerLocation
 var career_shop: CareerShop
 var dialogue: DialogueOverlay
+var _fade: ColorRect
+var _fade_layer: CanvasLayer
+var _fade_busy: bool = false
 var _career_flow: bool = false
 var _career_location_id: String = "garage"
 var _career_race: Dictionary = {}
@@ -76,8 +79,15 @@ func _show_splash() -> void:
 		splash.name = "TitleSplash"
 		splash.start_pressed.connect(_show_mode_select)
 		add_child(splash)
+	if splash.has_method("reset_start"):
+		splash.reset_start()
 	splash.visible = true
 	_play_menu_audio()
+
+
+func starts_with_mode_select() -> bool:
+	## Career/Arcade select is shown after the title splash on every launch.
+	return true
 
 
 func _show_mode_select() -> void:
@@ -110,12 +120,10 @@ func _show_hub() -> void:
 		hub.cars_pressed.connect(_show_cars)
 		hub.tracks_pressed.connect(_show_tracks)
 		hub.race_pressed.connect(_on_race_pressed)
-		hub.auto_setup_changed.connect(_on_auto_setup_changed)
-		hub.apply_setup_pressed.connect(_on_apply_setup)
 		hub.layout_changed.connect(_on_layout_changed)
 		add_child(hub)
 	hub.visible = true
-	hub.bind_state(catalog, selected_car_id, selected_track_id, auto_setup_enabled, car_ready, track_ready)
+	hub.bind_state(catalog, selected_car_id, selected_track_id, false, car_ready, track_ready)
 	if _layout_locked:
 		hub.set_layout_vertical(_vertical)
 	_play_menu_audio()
@@ -205,9 +213,6 @@ func _show_race() -> void:
 func _on_race_pressed() -> void:
 	if not car_ready or not track_ready:
 		return
-	if auto_setup_enabled:
-		_start_benchmark()
-		return
 	_show_race()
 
 
@@ -241,7 +246,7 @@ func _on_apply_setup(best_loadout: Dictionary) -> void:
 	if str(loadout.get("car_id", "")).is_empty():
 		loadout["car_id"] = selected_car_id
 	if hub != null:
-		hub.bind_state(catalog, selected_car_id, selected_track_id, auto_setup_enabled, car_ready, track_ready)
+		hub.bind_state(catalog, selected_car_id, selected_track_id, false, car_ready, track_ready)
 
 
 func _on_car_picked(car_id: String) -> void:
@@ -419,12 +424,48 @@ func _leave_career() -> void:
 
 func _on_career_location_entered(location_id: String) -> void:
 	_career_location_id = location_id
-	_show_career_location(location_id)
-	if location_id == "garage":
-		_queue_dialogue("first_garage_visit")
-	elif location_id == "shop":
-		_queue_dialogue("first_shop_visit")
-	_flush_dialogue()
+	_fade_into_location(location_id)
+
+
+func _fade_into_location(location_id: String) -> void:
+	if _fade_busy:
+		return
+	_fade_busy = true
+	_ensure_fade()
+	_fade_layer.visible = true
+	_fade.color = Color(0, 0, 0, 0)
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", 1.0, 0.75)
+	tween.tween_callback(func() -> void:
+		_show_career_location(location_id)
+		if location_id == "garage":
+			_queue_dialogue("first_garage_visit")
+		elif location_id == "shop":
+			_queue_dialogue("first_shop_visit")
+		_flush_dialogue()
+	)
+	tween.tween_property(_fade, "color:a", 0.0, 0.75)
+	tween.tween_callback(func() -> void:
+		_fade_busy = false
+		if _fade_layer != null:
+			_fade_layer.visible = false
+	)
+
+
+func _ensure_fade() -> void:
+	if _fade_layer != null:
+		return
+	_fade_layer = CanvasLayer.new()
+	_fade_layer.name = "PoiFade"
+	_fade_layer.layer = 20
+	add_child(_fade_layer)
+	_fade = ColorRect.new()
+	_fade.name = "FadeRect"
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	_fade.color = Color(0, 0, 0, 0)
+	_fade_layer.add_child(_fade)
+	_fade_layer.visible = false
 
 
 func _show_career_location(location_id: String) -> void:
@@ -438,7 +479,8 @@ func _show_career_location(location_id: String) -> void:
 		career_location.back_pressed.connect(_show_career_map)
 		career_location.garage_cars_pressed.connect(_show_career_cars)
 		career_location.workshop_pressed.connect(_show_career_workshop)
-		career_location.shop_pressed.connect(_show_career_shop)
+		career_location.shop_pressed.connect(_show_career_shop_cars)
+		career_location.shop_upgrades_pressed.connect(_show_career_shop_upgrades)
 		career_location.race_requested.connect(_on_career_race_requested)
 		career_location.layout_changed.connect(_on_layout_changed)
 		add_child(career_location)
@@ -465,22 +507,38 @@ func _show_career_workshop() -> void:
 
 
 func _show_career_shop() -> void:
+	_show_career_shop_filtered("all")
+
+
+func _show_career_shop_cars() -> void:
+	_show_career_shop_filtered("cars")
+
+
+func _show_career_shop_upgrades() -> void:
+	_show_career_shop_filtered("parts")
+
+
+func _show_career_shop_filtered(filter: String) -> void:
 	_teardown_race()
 	_hide_submenus()
 	screen = Screen.CAREER_SHOP
 	if career_shop == null:
 		career_shop = CareerShop.new()
 		career_shop.name = "CareerShop"
-		career_shop.back_pressed.connect(_show_career_map)
+		career_shop.back_pressed.connect(_on_shop_back)
 		career_shop.layout_changed.connect(_on_layout_changed)
 		add_child(career_shop)
 	career_shop.visible = true
-	career_shop.bind_state(catalog, career)
+	career_shop.bind_state(catalog, career, filter)
 	if _layout_locked:
 		career_shop.set_layout_vertical(_vertical)
 	_play_menu_audio()
 	_queue_dialogue("first_shop_visit")
 	_flush_dialogue()
+
+
+func _on_shop_back() -> void:
+	_show_career_location("shop")
 
 
 func _on_career_race_requested(payload: Dictionary) -> void:

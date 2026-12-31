@@ -164,11 +164,15 @@ func _dump_orientation(layout: Node, vertical: bool) -> Array:
 	hud.queue_free()
 	await process_frame
 
-	var results := _make_results(vertical)
+	var results := RaceResultsOverlay.new()
 	root.add_child(results)
+	var dump_catalog := Catalog.new()
+	dump_catalog.load_all()
+	results.bind_result(true, 1, dump_catalog.default_car_id, dump_catalog, [[12.0, 12.2, 12.1]], ["Player"], {"car": 0, "lap": 0, "time": 12.0}, true, vertical)
 	await process_frame
 	await process_frame
 	out.append(layout.capture_screen("race_results", results, vertical, layout.catalog_elements("race_results")))
+	out.append(layout.capture_screen("race_results_overlay", results, vertical, layout.catalog_elements("race_results_overlay")))
 	results.queue_free()
 	await process_frame
 

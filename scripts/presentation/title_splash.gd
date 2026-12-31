@@ -12,6 +12,10 @@ var _pulse_t: float = 0.0
 var _started: bool = false
 
 
+func reset_start() -> void:
+	_started = false
+
+
 func _ready() -> void:
 	_build()
 	set_process(true)

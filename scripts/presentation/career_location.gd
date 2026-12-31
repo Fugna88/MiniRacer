@@ -7,6 +7,7 @@ signal workshop_pressed
 signal shop_pressed
 signal race_requested(payload: Dictionary)
 signal layout_changed(vertical: bool)
+signal shop_upgrades_pressed
 
 var catalog: Catalog
 var career: CareerState
@@ -28,6 +29,7 @@ var tournament_active: bool = false
 var tournament_index: int = 0
 var tournament_wins: int = 0
 var tournament_points: int = 0
+var _shop_races_open: bool = false
 
 
 func _ready() -> void:
@@ -40,6 +42,7 @@ func bind_state(p_catalog: Catalog, p_career: CareerState, p_location_id: String
 	catalog = p_catalog
 	career = p_career
 	location_id = p_location_id
+	_shop_races_open = false
 	_rebuild()
 	_on_resize()
 
@@ -165,8 +168,9 @@ func _rebuild() -> void:
 	if location_id == "garage":
 		_add_action("SelectCar", "SELECT CAR", func() -> void: garage_cars_pressed.emit())
 		_add_action("OpenWorkshop", "WORKSHOP", func() -> void: workshop_pressed.emit())
-	if location_id == "shop":
-		_add_action("OpenShop", "CAREER SHOP", func() -> void: shop_pressed.emit())
+	if location_id == "shop" and not _shop_races_open:
+		_rebuild_shop_hub()
+		return
 	_add_section("Single Races")
 	for track_id in CareerData.location_tracks(location_id):
 		var captured: String = track_id
@@ -188,6 +192,25 @@ func _rebuild() -> void:
 	boss_btn.disabled = not boss_ready
 	if _status.text.is_empty():
 		_status.text = "Pick a single race, run the 3-track tournament, or challenge the Boss."
+
+
+func _rebuild_shop_hub() -> void:
+	_title.text = UiTexts.t("shop_hub_title", "Hobby Shop")
+	_add_action("BuyCar", UiTexts.t("shop_hub_buy_car"), func() -> void: shop_pressed.emit())
+	_add_action("BuyUpgrades", UiTexts.t("shop_hub_buy_upgrades"), func() -> void: shop_upgrades_pressed.emit())
+	var race_btn: Button = _add_action("ShopRace", UiTexts.t("shop_hub_race"), func() -> void: _on_shop_race())
+	race_btn.disabled = false
+	if _status.text.is_empty():
+		_status.text = UiTexts.t("shop_hub_title", "Hobby Shop")
+	_back.text = UiTexts.t("shop_hub_back", "BACK TO MAP")
+
+
+func _on_shop_race() -> void:
+	if career == null or not career.shop_race_unlocked():
+		_status.text = UiTexts.t("shop_hub_race_locked")
+		return
+	_shop_races_open = true
+	_rebuild()
 
 
 func _add_section(text: String) -> void:
@@ -270,4 +293,7 @@ func _on_resize() -> void:
 	_body.size = Vector2(size.x - pad.x - pad.z, size.y - top - pad.w - 56.0 * _ui_scale)
 	_back.position = Vector2(pad.x, size.y - pad.w - 48.0 * _ui_scale)
 	_back.size = Vector2(200.0 * _ui_scale, 44.0 * _ui_scale)
-	UiChrome.apply_ui_layout("career_location_%s" % location_id, self, _vertical)
+	if location_id == "shop" and not _shop_races_open:
+		UiChrome.apply_ui_layout("career_shop_hub", self, _vertical)
+	else:
+		UiChrome.apply_ui_layout("career_location_%s" % location_id, self, _vertical)

@@ -8,10 +8,14 @@ signal back_pressed
 signal layout_changed(vertical: bool)
 
 const WALK_SPEED: float = 0.18
-const NEAR_DIST: float = 0.07
+const NEAR_DIST: float = 0.055
+const MARKER_W: float = 108.0
+const MARKER_H: float = 86.0
+const TAIL_H: float = 16.0
 
 var catalog: Catalog
 var career: CareerState
+var walk_mask: CareerWalkMask
 var _root: Control
 var _map_clip: Control
 var _map: TextureRect
@@ -43,10 +47,21 @@ var _vertical: bool = false
 var _ui_scale: float = 1.0
 var _map_size: Vector2 = Vector2(1280, 720)
 var _reset_armed: bool = false
+var _lock_layer: Control
+var _lock_label: Label
+var _lock_ok: Button
+var _confirm_layer: Control
+var _confirm_yes: Button
+var _confirm_no: Button
+var _pending_enter_id: String = ""
 
 
 func _ready() -> void:
 	_build()
+	walk_mask = CareerWalkMask.new()
+	walk_mask.load_mask()
+	if walk_mask.loaded:
+		_player_pos = walk_mask.nearest_walkable(_player_pos)
 	get_viewport().size_changed.connect(_on_resize)
 	_on_resize()
 	set_process(true)
@@ -70,6 +85,20 @@ func set_layout_vertical(vertical: bool) -> void:
 	_vertical = vertical
 	_on_resize()
 	layout_changed.emit(_vertical)
+
+
+func marker_icon_key(location_id: String) -> String:
+	var location: Dictionary = CareerData.location_by_id(location_id)
+	return str(location.get("icon", ""))
+
+
+func prompt_visible_for(location_id: String) -> bool:
+	return _near_id == location_id and _prompt != null and _prompt.visible
+
+
+func debug_set_player_pos(pos: Vector2) -> void:
+	_player_pos = pos
+	_update_near()
 
 
 func _build() -> void:
@@ -149,6 +178,85 @@ func _build() -> void:
 	for location in CareerData.locations():
 		_markers[str(location.get("id", ""))] = _make_marker(location)
 
+	_build_lock_popup()
+	_build_confirm_popup()
+
+
+func _build_lock_popup() -> void:
+	_lock_layer = Control.new()
+	_lock_layer.name = "LockPopup"
+	_lock_layer.visible = false
+	_lock_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lock_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(_lock_layer)
+	var dim := ColorRect.new()
+	dim.name = "LockDim"
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.02, 0.03, 0.04, 0.55)
+	_lock_layer.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.name = "LockPanel"
+	panel.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
+	_lock_layer.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	_lock_label = Label.new()
+	_lock_label.name = "LockMessage"
+	_lock_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiChrome.apply_label(_lock_label, 16, UiChrome.CREAM, true)
+	box.add_child(_lock_label)
+	_lock_ok = Button.new()
+	_lock_ok.name = "LockOk"
+	_lock_ok.text = UiTexts.t("lock_ok")
+	UiChrome.apply_button(_lock_ok, 15, true)
+	_lock_ok.pressed.connect(func() -> void: _lock_layer.visible = false)
+	box.add_child(_lock_ok)
+
+
+func _build_confirm_popup() -> void:
+	_confirm_layer = Control.new()
+	_confirm_layer.name = "EnterConfirm"
+	_confirm_layer.visible = false
+	_confirm_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_confirm_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(_confirm_layer)
+	var dim := ColorRect.new()
+	dim.name = "EnterDim"
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.02, 0.03, 0.04, 0.45)
+	_confirm_layer.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.name = "EnterPanel"
+	panel.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
+	_confirm_layer.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var title := Label.new()
+	title.name = "EnterTitle"
+	title.text = UiTexts.t("enter_confirm_title")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiChrome.apply_label(title, 18, UiChrome.CREAM, true)
+	box.add_child(title)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 12)
+	box.add_child(buttons)
+	_confirm_yes = Button.new()
+	_confirm_yes.name = "EnterYes"
+	_confirm_yes.text = UiTexts.t("enter_confirm_yes")
+	UiChrome.apply_button(_confirm_yes, 16, true)
+	_confirm_yes.pressed.connect(_on_confirm_yes)
+	buttons.add_child(_confirm_yes)
+	_confirm_no = Button.new()
+	_confirm_no.name = "EnterNo"
+	_confirm_no.text = UiTexts.t("enter_confirm_no")
+	UiChrome.apply_button(_confirm_no, 16)
+	_confirm_no.pressed.connect(_on_confirm_no)
+	buttons.add_child(_confirm_no)
+
 
 func _hud_label(node_name: String) -> Label:
 	var label := Label.new()
@@ -169,6 +277,7 @@ func _make_marker(location: Dictionary) -> Control:
 	var wrap := Control.new()
 	wrap.name = "Marker_%s" % str(location.get("id", ""))
 	wrap.mouse_filter = Control.MOUSE_FILTER_STOP
+	wrap.modulate = Color(1, 1, 1, 1)
 	wrap.gui_input.connect(func(event: InputEvent) -> void: _on_marker_input(str(location.get("id", "")), event))
 	_map.add_child(wrap)
 	var bubble := NinePatchRect.new()
@@ -225,15 +334,24 @@ func _refresh_markers() -> void:
 		var wrap: Control = _markers.get(location_id, null)
 		if wrap == null:
 			continue
-		var unlocked: bool = career.is_location_unlocked(int(location.get("index", 1)))
-		wrap.modulate = Color(1, 1, 1, 1) if unlocked else Color(0.45, 0.45, 0.48, 0.8)
+		wrap.modulate = Color(1, 1, 1, 1)
+		wrap.visible = true
+		var unlocked: bool = career.is_poi_accessible(location_id)
 		var label: Label = wrap.find_child("Label", true, false) as Label
 		if label != null:
 			label.text = str(location.get("label", "")) if unlocked else "%s  LOCKED" % str(location.get("label", ""))
+		var icon: TextureRect = wrap.find_child("Icon", true, false) as TextureRect
+		if icon != null:
+			icon.texture = AssetsManifest.texture(str(location.get("icon", "icon_home")))
+			icon.modulate = Color(1, 1, 1, 1)
 
 
 func _process(delta: float) -> void:
 	if not visible or career == null:
+		return
+	if _lock_layer != null and _lock_layer.visible:
+		return
+	if _confirm_layer != null and _confirm_layer.visible:
 		return
 	if not _vertical:
 		_walk(delta)
@@ -260,11 +378,21 @@ func _walk(delta: float) -> void:
 		_facing = "right" if dir.x > 0.0 else "left"
 	else:
 		_facing = "down" if dir.y > 0.0 else "up"
-	_player_pos += dir * WALK_SPEED * delta
-	_player_pos.x = clampf(_player_pos.x, 0.04, 0.96)
-	_player_pos.y = clampf(_player_pos.y, 0.08, 0.94)
+	var next: Vector2 = _player_pos + dir * WALK_SPEED * delta
+	next.x = clampf(next.x, 0.04, 0.96)
+	next.y = clampf(next.y, 0.08, 0.94)
+	if walk_mask != null and walk_mask.loaded:
+		next = walk_mask.slide_move(_player_pos, next)
+	_player_pos = next
 	_walk_t += delta
 	_walk_frame = int(_walk_t * 8.0) % 4
+
+
+func _entrance_of(location: Dictionary) -> Vector2:
+	return Vector2(
+		float(location.get("enter_x", location.get("x", 0.0))),
+		float(location.get("enter_y", location.get("y", 0.0)))
+	)
 
 
 func _update_near() -> void:
@@ -274,9 +402,7 @@ func _update_near() -> void:
 	var best: float = NEAR_DIST
 	for location in CareerData.locations():
 		var location_id: String = str(location.get("id", ""))
-		if not career.is_location_unlocked(int(location.get("index", 1))):
-			continue
-		var pos := Vector2(float(location.get("x", 0.0)), float(location.get("y", 0.0)))
+		var pos: Vector2 = _entrance_of(location)
 		var dist: float = _player_pos.distance_to(pos)
 		if dist <= best:
 			best = dist
@@ -312,11 +438,56 @@ func _update_player_sprite(_delta: float) -> void:
 func _try_enter() -> void:
 	if _near_id.is_empty() or career == null:
 		return
-	var location: Dictionary = CareerData.location_by_id(_near_id)
-	if location.is_empty() or not career.is_location_unlocked(int(location.get("index", 1))):
+	_attempt_enter(_near_id)
+
+
+func _attempt_enter(location_id: String) -> void:
+	if career == null or location_id.is_empty():
+		return
+	var location: Dictionary = CareerData.location_by_id(location_id)
+	if location.is_empty():
+		return
+	if not career.is_poi_accessible(location_id):
+		_show_lock(location_id)
 		return
 	UiChrome.play_ui("sfx_ui_prompt")
-	location_entered.emit(_near_id)
+	location_entered.emit(location_id)
+
+
+func _show_lock(location_id: String) -> void:
+	if _lock_layer == null or career == null:
+		return
+	_lock_label.text = UiTexts.t(career.lock_message_id(location_id))
+	_lock_layer.visible = true
+	_place_popups()
+	UiChrome.apply_ui_layout("popup_career_lock", self, _vertical)
+
+
+func _show_enter_confirm(location_id: String) -> void:
+	_pending_enter_id = location_id
+	_selected_id = location_id
+	_near_id = location_id
+	if _confirm_layer != null:
+		_confirm_layer.visible = true
+		_place_popups()
+		UiChrome.apply_ui_layout("popup_enter_confirm", self, _vertical)
+	UiChrome.play_ui("sfx_ui_prompt")
+
+
+func _on_confirm_yes() -> void:
+	if _confirm_layer != null:
+		_confirm_layer.visible = false
+	var location_id: String = _pending_enter_id
+	_pending_enter_id = ""
+	_attempt_enter(location_id)
+
+
+func _on_confirm_no() -> void:
+	if _confirm_layer != null:
+		_confirm_layer.visible = false
+	_pending_enter_id = ""
+	_selected_id = ""
+	_near_id = ""
 
 
 func _on_marker_input(location_id: String, event: InputEvent) -> void:
@@ -328,20 +499,16 @@ func _on_marker_input(location_id: String, event: InputEvent) -> void:
 	if not pressed or career == null:
 		return
 	var location: Dictionary = CareerData.location_by_id(location_id)
-	if location.is_empty() or not career.is_location_unlocked(int(location.get("index", 1))):
+	if location.is_empty():
 		return
 	if _vertical:
-		if _selected_id == location_id:
-			_near_id = location_id
-			_try_enter()
-		else:
-			_selected_id = location_id
-			_near_id = location_id
-			UiChrome.play_ui("sfx_ui_prompt")
+		_show_enter_confirm(location_id)
 	else:
-		_player_pos = Vector2(float(location.get("x", 0.0)), float(location.get("y", 0.0)) + 0.04)
+		_player_pos = _entrance_of(location)
+		if walk_mask != null and walk_mask.loaded:
+			_player_pos = walk_mask.nearest_walkable(_player_pos)
 		_near_id = location_id
-		_try_enter()
+		_attempt_enter(location_id)
 
 
 func _on_map_input(event: InputEvent) -> void:
@@ -354,7 +521,7 @@ func _on_map_input(event: InputEvent) -> void:
 			_press_pos = mouse.position
 		else:
 			if _vertical and _panning and mouse.position.distance_to(_press_pos) < 12.0 and not _near_id.is_empty():
-				_try_enter()
+				_show_enter_confirm(_near_id)
 			_panning = false
 	elif event is InputEventMouseMotion and _panning and _vertical:
 		var motion := event as InputEventMouseMotion
@@ -366,7 +533,7 @@ func _on_map_input(event: InputEvent) -> void:
 			_press_pos = touch.position
 		else:
 			if _panning and touch.position.distance_to(_press_pos) < 16.0 and _vertical and not _near_id.is_empty():
-				_try_enter()
+				_show_enter_confirm(_near_id)
 			_panning = false
 	elif event is InputEventScreenDrag and _vertical:
 		var drag := event as InputEventScreenDrag
@@ -375,6 +542,10 @@ func _on_map_input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if _lock_layer != null and _lock_layer.visible:
+		return
+	if _confirm_layer != null and _confirm_layer.visible:
 		return
 	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and event.keycode == KEY_SPACE):
 		_try_enter()
@@ -422,8 +593,23 @@ func _on_resize() -> void:
 	_map_clip.position = Vector2(0, top)
 	_map_clip.size = Vector2(size.x, size.y - top)
 	_place_world()
+	_place_popups()
 	UiChrome.apply_ui_layout("career_map", self, _vertical)
 	UiChrome.apply_ui_layout("popup_reset", self, _vertical)
+
+
+func _place_popups() -> void:
+	var size: Vector2 = get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(1280, 720)
+	if _lock_layer != null:
+		var panel: Control = _lock_layer.find_child("LockPanel", true, false) as Control
+		if panel != null:
+			panel.size = Vector2(minf(size.x * 0.8, 420.0), 140.0)
+			panel.position = Vector2((size.x - panel.size.x) * 0.5, (size.y - panel.size.y) * 0.5)
+	if _confirm_layer != null:
+		var panel2: Control = _confirm_layer.find_child("EnterPanel", true, false) as Control
+		if panel2 != null:
+			panel2.size = Vector2(minf(size.x * 0.86, 380.0), 150.0)
+			panel2.position = Vector2((size.x - panel2.size.x) * 0.5, (size.y - panel2.size.y) * 0.5)
 
 
 func _place_world() -> void:
@@ -453,8 +639,10 @@ func _place_world() -> void:
 			continue
 		var px: float = float(location.get("x", 0.0)) * drawn.x
 		var py: float = float(location.get("y", 0.0)) * drawn.y
-		wrap.position = Vector2(px - 54.0, py - 78.0)
-		wrap.size = Vector2(108, 86)
+		# Tail tip sits on the POI anchor (garage tip touches the house / car point).
+		wrap.position = Vector2(px - MARKER_W * 0.5, py - MARKER_H)
+		wrap.size = Vector2(MARKER_W, MARKER_H)
+		wrap.modulate = Color(1, 1, 1, 1)
 		var bubble: NinePatchRect = wrap.find_child("Bubble", true, false) as NinePatchRect
 		if bubble != null:
 			bubble.position = Vector2(0, 0)
@@ -469,13 +657,15 @@ func _place_world() -> void:
 			label.size = Vector2(70, 28)
 		var tail: TextureRect = wrap.find_child("Tail", true, false) as TextureRect
 		if tail != null:
-			tail.position = Vector2(42, 50)
-			tail.size = Vector2(24, 16)
+			tail.position = Vector2(42, MARKER_H - TAIL_H)
+			tail.size = Vector2(24, TAIL_H)
 	var sprite_scale: float = maxf(scale * 1.15, 1.4)
 	_player.size = Vector2(48, 48) * sprite_scale
 	_player.position = Vector2(_player_pos.x * drawn.x - 24.0 * sprite_scale, _player_pos.y * drawn.y - 42.0 * sprite_scale)
 	_prompt.size = Vector2(160, 40) * maxf(_ui_scale, 1.0)
-	_prompt.position = Vector2(_player_pos.x * drawn.x - _prompt.size.x * 0.5, _player_pos.y * drawn.y - 42.0 * sprite_scale - _prompt.size.y - 8.0)
-	if _vertical and not _selected_id.is_empty():
-		var loc: Dictionary = CareerData.location_by_id(_selected_id)
-		_prompt.position = Vector2(float(loc.get("x", 0.5)) * drawn.x - _prompt.size.x * 0.5, float(loc.get("y", 0.5)) * drawn.y - 90.0)
+	var prompt_anchor: Vector2 = _player_pos
+	if not _near_id.is_empty():
+		var near_loc: Dictionary = CareerData.location_by_id(_near_id)
+		if not near_loc.is_empty() and _vertical:
+			prompt_anchor = _entrance_of(near_loc)
+	_prompt.position = Vector2(prompt_anchor.x * drawn.x - _prompt.size.x * 0.5, prompt_anchor.y * drawn.y - 42.0 * sprite_scale - _prompt.size.y - 8.0)

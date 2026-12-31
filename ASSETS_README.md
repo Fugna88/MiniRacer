@@ -24,7 +24,9 @@ Use `.ogg` Vorbis, **44.1 kHz**, **16-bit**. Looping BGM and roller/motor beds l
 ## Folders
 
 - `assets/bg/` — `_pc` / `_mobile` backgrounds and `map_tokyo_clean.jpg`
+- `assets/map/map_tokyo_walkmask.png` — maschera camminabile della mappa Tokyo (bianco = strada percorribile, nero = bloccato). Stessa risoluzione della mappa (`1280×720`). Per modificarla apri il PNG, dipingi di bianco le strade e di nero edifici/prati, poi salva. Il personaggio in Career (PC) può camminare solo sui pixel bianchi; inizio e ingressi POI devono restare raggiungibili.
 - `assets/ui/` — Pixelify Sans, UI kit, location icons
 - `assets/cars/` — HD thumbs, cutouts, workshop layers, plus existing `ingame_iso/` and `minimap/` sheets
 - `assets/audio/bgm/` and `assets/audio/sfx/`
-- `data/assets_manifest.json` — semantic keys such as `bg_garage_pc`, `font_bold`, `ui_arrow_left`, `bgm_boss`, `sfx_ui_equip`
+- `data/assets_manifest.json` — semantic keys such as `bg_garage_pc`, `font_bold`, `ui_arrow_left`, `bgm_boss`, `sfx_ui_equip`, `map_tokyo_walkmask`
+- `data/ui_texts.json` — nuove stringhe UI in inglese (`id` → testo). L’helper `UiTexts.t(id)` legge questo file; se manca il file o un id usa il testo predefinito interno, senza errori. Le stringhe già presenti nel gioco restano dove sono.

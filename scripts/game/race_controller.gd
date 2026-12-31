@@ -51,6 +51,8 @@ var career_opts: Dictionary = {}
 var _career_mode: bool = false
 var _career_result_shown: bool = false
 var _result_layer: CanvasLayer
+var _lap_times: RaceLapTimes = RaceLapTimes.new()
+var _rail_clip_shader: Shader
 
 
 func prepare_session(
@@ -106,7 +108,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if sim == null:
 		return
-	if _career_mode and _career_result_shown:
+	if _career_result_shown:
 		_render(1.0)
 		_update_hud()
 		_follow_camera(delta)
@@ -124,9 +126,10 @@ func _process(delta: float) -> void:
 		prev_snap = curr_snap
 		sim.step()
 		curr_snap = sim.snapshot()
+		_lap_times.observe(curr_snap)
 		accum -= RaceSim.FIXED_DT
 		if sim.race_over:
-			_maybe_finish_career_race()
+			_maybe_finish_race()
 			break
 	var alpha: float = clampf(accum / RaceSim.FIXED_DT, 0.0, 1.0)
 	_render(alpha)
@@ -136,6 +139,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _career_result_shown:
+		return
 	if _career_mode:
 		return
 	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and event.keycode == KEY_R):
@@ -284,6 +289,11 @@ func _start_race() -> void:
 	sim.start(config, track)
 	curr_snap = sim.snapshot()
 	prev_snap = curr_snap
+	var names: Array[String] = []
+	for car in curr_snap.get("cars", []):
+		names.append(str((car as Dictionary).get("name", "")))
+	_lap_times.reset(names.size(), track.laps, track.sectors_per_lap, names)
+	_lap_times.observe(curr_snap)
 	countdown = COUNTDOWN_SEC
 	accum = 0.0
 	_rebuild_car_views()
@@ -335,6 +345,7 @@ func _rebuild_car_views() -> void:
 		body.centered = true
 		body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		body.scale = Vector2(_car_scale, _car_scale)
+		body.material = _make_rail_clip_material()
 		world.add_child(body)
 		car_sprites.append(body)
 
@@ -403,6 +414,7 @@ func _render(alpha: float) -> void:
 			draw_z += int(round(pos.z * 18.0))
 		body.z_index = draw_z
 		shadow.z_index = track_view.shadow_draw_z(occ_point, elevated, under)
+		_apply_rail_clip(body, occ_point, elevated or airborne)
 		if bool(now.get("course_out", false)):
 			var flash_on: bool = int(Time.get_ticks_msec() / 90) % 2 == 0
 			body.modulate = Color(1.0, 0.35, 0.28) if flash_on else Color(1.0, 0.92, 0.55)
@@ -412,7 +424,7 @@ func _render(alpha: float) -> void:
 			body.modulate = Color.WHITE
 		if i == 0:
 			_follow_iso = car_iso
-			track_view.update_occlusion(ground_iso, elevated or airborne)
+	_update_all_car_occlusion()
 
 
 func _follow_camera(delta: float) -> void:
@@ -490,53 +502,30 @@ func _update_hud() -> void:
 	hud.update_from_snapshot(_visual_snapshot(), 0, track.laps, countdown)
 
 
-func _maybe_finish_career_race() -> void:
-	if not _career_mode or _career_result_shown or sim == null or not sim.race_over:
+func _maybe_finish_race() -> void:
+	if _career_result_shown or sim == null or not sim.race_over:
 		return
 	_career_result_shown = true
 	curr_snap = sim.snapshot()
+	_lap_times.observe(curr_snap)
 	var cars: Array = curr_snap.get("cars", [])
 	var player: Dictionary = cars[0] if not cars.is_empty() else {}
 	var won: bool = int(player.get("race_pos", 99)) == 1 and bool(player.get("finished", false))
 	var kind: String = str(career_opts.get("kind", "single"))
 	var audio: Node = UiChrome.audio_node()
-	if kind == "boss" and won and audio != null and audio.has_method("play_boss_victory"):
+	if _career_mode and kind == "boss" and won and audio != null and audio.has_method("play_boss_victory"):
 		audio.call("play_boss_victory")
 	elif audio != null and audio.has_method("play_results"):
 		audio.call("play_results")
-	_show_career_result(won, player)
+	_show_race_result(won, player)
 
 
-func _show_career_result(won: bool, player: Dictionary) -> void:
-	_result_layer = CanvasLayer.new()
-	_result_layer.layer = 12
-	add_child(_result_layer)
-	var root := Control.new()
-	root.name = "ResultRoot"
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_result_layer.add_child(root)
-	var panel := PanelContainer.new()
-	panel.name = "ResultPanel"
-	panel.add_theme_stylebox_override("panel", UiChrome.hud_panel_style())
-	root.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	var title := Label.new()
-	title.name = "ResultTitle"
-	title.text = "VICTORY" if won else "RACE OVER"
-	UiChrome.apply_label(title, 24, UiChrome.ACCENT if won else UiChrome.CREAM, true)
-	box.add_child(title)
-	var detail := Label.new()
-	detail.name = "ResultDetail"
-	detail.text = "Pos %d   Time %.2fs" % [int(player.get("race_pos", 0)), float(player.get("finish_time", 0.0))]
-	UiChrome.apply_label(detail, 16)
-	box.add_child(detail)
-	var cont := Button.new()
-	cont.name = "CareerContinue"
-	cont.text = "CONTINUE"
-	UiChrome.apply_button(cont, 16, true)
-	cont.pressed.connect(func() -> void:
+func _show_race_result(won: bool, player: Dictionary) -> void:
+	var overlay := RaceResultsOverlay.new()
+	overlay.name = "RaceResultsOverlay"
+	_result_layer = overlay
+	add_child(overlay)
+	overlay.continue_pressed.connect(func() -> void:
 		race_finished.emit({
 			"kind": str(career_opts.get("kind", "single")),
 			"location_id": str(career_opts.get("location_id", "")),
@@ -546,8 +535,60 @@ func _show_career_result(won: bool, player: Dictionary) -> void:
 			"finish_time": float(player.get("finish_time", 0.0)),
 		})
 	)
-	box.add_child(cont)
-	var view: Vector2 = get_viewport().get_visible_rect().size
-	panel.position = Vector2(view.x * 0.5 - 180.0, view.y * 0.5 - 90.0)
-	panel.size = Vector2(360, 180)
-	UiChrome.apply_ui_layout("race_results", _result_layer, UiChrome.is_portrait(get_viewport()))
+	overlay.restart_pressed.connect(_start_race)
+	overlay.menu_pressed.connect(_on_menu_pressed)
+	overlay.bind_result(
+		won,
+		int(player.get("race_pos", 0)),
+		selected_car_id,
+		catalog,
+		_lap_times.lap_times(),
+		_lap_times.car_names(),
+		_lap_times.fastest_lap(),
+		_career_mode,
+		hud != null and hud.is_vertical_layout()
+	)
+
+
+func _make_rail_clip_material() -> ShaderMaterial:
+	if _rail_clip_shader == null and ResourceLoader.exists("res://assets/race/car_rail_clip.gdshader"):
+		_rail_clip_shader = load("res://assets/race/car_rail_clip.gdshader")
+	if _rail_clip_shader == null:
+		return null
+	var mat := ShaderMaterial.new()
+	mat.shader = _rail_clip_shader
+	mat.set_shader_parameter("clip_enabled", 0.0)
+	mat.set_shader_parameter("rail_local_y", 10000.0)
+	return mat
+
+
+func _apply_rail_clip(body: Sprite2D, car_iso: Vector2, elevated: bool) -> void:
+	if body == null or track_view == null:
+		return
+	var mat: ShaderMaterial = body.material as ShaderMaterial
+	if mat == null:
+		return
+	var rail_y: float = track_view.near_rail_depth_for_car(car_iso, elevated)
+	var half_h: float = 18.0 * maxf(body.scale.y, 0.001)
+	if rail_y >= INF * 0.5 or rail_y > car_iso.y + half_h or rail_y < car_iso.y - half_h:
+		mat.set_shader_parameter("clip_enabled", 0.0)
+		return
+	# Sprite is centered; local Y grows downward. Clip only the overlap with the near rail.
+	var local_rail: float = (rail_y - body.position.y) / maxf(body.scale.y, 0.001)
+	mat.set_shader_parameter("rail_local_y", local_rail)
+	mat.set_shader_parameter("clip_enabled", 1.0)
+
+
+func _update_all_car_occlusion() -> void:
+	if track_view == null or curr_snap.is_empty():
+		return
+	var cars: Array = curr_snap.get("cars", [])
+	var isos: Array = []
+	var elevated_flags: Array = []
+	for i in cars.size():
+		var car: Dictionary = cars[i]
+		var pos: Vector3 = car.get("position", Vector3.ZERO)
+		var elevated: bool = bool(car.get("on_bridge", false)) or bool(car.get("on_ramp", false)) or pos.z >= 0.08
+		isos.append(IsoMath.world_to_iso(pos if elevated else Vector3(pos.x, pos.y, 0.0)))
+		elevated_flags.append(elevated)
+	track_view.update_occlusion_cars(isos, elevated_flags)
