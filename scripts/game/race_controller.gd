@@ -414,7 +414,7 @@ func _render(alpha: float) -> void:
 			draw_z += int(round(pos.z * 18.0))
 		body.z_index = draw_z
 		shadow.z_index = track_view.shadow_draw_z(occ_point, elevated, under)
-		_apply_rail_clip(body, occ_point, elevated or airborne)
+		_apply_rail_clip(body, occ_point, elevated or airborne, draw_z)
 		if bool(now.get("course_out", false)):
 			var flash_on: bool = int(Time.get_ticks_msec() / 90) % 2 == 0
 			body.modulate = Color(1.0, 0.35, 0.28) if flash_on else Color(1.0, 0.92, 0.55)
@@ -557,26 +557,46 @@ func _make_rail_clip_material() -> ShaderMaterial:
 		return null
 	var mat := ShaderMaterial.new()
 	mat.shader = _rail_clip_shader
-	mat.set_shader_parameter("clip_enabled", 0.0)
-	mat.set_shader_parameter("rail_local_y", 10000.0)
+	mat.set_shader_parameter("clip_count", 0)
+	mat.set_shader_parameter("clip_radius", 4.5)
 	return mat
 
 
-func _apply_rail_clip(body: Sprite2D, car_iso: Vector2, elevated: bool) -> void:
+func rail_clip_plan(car_iso: Vector2, elevated: bool, car_z: int = 0) -> Dictionary:
+	if track_view == null:
+		return {"enabled": false, "rails": [], "fully_hidden": false}
+	var half := Vector2(24.0, 24.0) * maxf(_car_scale, 1.0)
+	var car_rect := Rect2(car_iso - half, half * 2.0)
+	return track_view.clip_plan_for_car(car_iso, car_rect, elevated, car_z)
+
+
+func _apply_rail_clip(body: Sprite2D, car_iso: Vector2, elevated: bool, car_z: int) -> void:
 	if body == null or track_view == null:
 		return
 	var mat: ShaderMaterial = body.material as ShaderMaterial
 	if mat == null:
 		return
-	var rail_y: float = track_view.near_rail_depth_for_car(car_iso, elevated)
-	var half_h: float = 18.0 * maxf(body.scale.y, 0.001)
-	if rail_y >= INF * 0.5 or rail_y > car_iso.y + half_h or rail_y < car_iso.y - half_h:
-		mat.set_shader_parameter("clip_enabled", 0.0)
+	var plan: Dictionary = rail_clip_plan(car_iso, elevated, car_z)
+	var rails: Array = plan.get("rails", [])
+	if not bool(plan.get("enabled", false)) or rails.is_empty():
+		mat.set_shader_parameter("clip_count", 0)
 		return
-	# Sprite is centered; local Y grows downward. Clip only the overlap with the near rail.
-	var local_rail: float = (rail_y - body.position.y) / maxf(body.scale.y, 0.001)
-	mat.set_shader_parameter("rail_local_y", local_rail)
-	mat.set_shader_parameter("clip_enabled", 1.0)
+	var count: int = mini(rails.size(), 6)
+	mat.set_shader_parameter("clip_count", count)
+	mat.set_shader_parameter("clip_radius", 4.5)
+	for i in count:
+		var rail: Dictionary = rails[i]
+		mat.set_shader_parameter("clip_a%d" % i, _iso_to_body_local(body, rail.get("a", Vector2.ZERO)))
+		mat.set_shader_parameter("clip_b%d" % i, _iso_to_body_local(body, rail.get("b", Vector2.ZERO)))
+	for i in range(count, 6):
+		mat.set_shader_parameter("clip_a%d" % i, Vector2.ZERO)
+		mat.set_shader_parameter("clip_b%d" % i, Vector2.ZERO)
+
+
+func _iso_to_body_local(body: Sprite2D, iso_point: Vector2) -> Vector2:
+	if body == null or world == null:
+		return iso_point
+	return body.to_local(world.to_global(iso_point))
 
 
 func _update_all_car_occlusion() -> void:
