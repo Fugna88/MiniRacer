@@ -155,12 +155,74 @@ func car_draw_z(car_iso: Vector2, on_bridge: bool, under_bridge: bool) -> int:
 
 
 func near_rail_depth_for_car(car_iso: Vector2, elevated: bool) -> float:
+	## Kept for callers that only need a depth hint. Prefer clip_plan_for_car().
+	var plan: Dictionary = clip_plan_for_car(car_iso, Rect2(car_iso - Vector2(24, 24), Vector2(48, 48)), elevated, 0)
+	var rails: Array = plan.get("rails", [])
+	if rails.is_empty():
+		return INF
+	return float((rails[0] as Dictionary).get("depth", INF))
+
+
+func clip_plan_for_car(car_iso: Vector2, car_rect: Rect2, elevated: bool, car_z: int) -> Dictionary:
+	## Clip only against nearby near-side rails that overlap this car.
+	## Far rails, rails on the other side of the track, and empty overlaps produce no clip.
 	var chunks: Array[TrackWallChunk] = _bridge_walls if elevated else _ground_walls
-	var best: float = INF
+	var neighborhood: Rect2 = car_rect.grow(10.0)
+	var rails: Array[Dictionary] = []
 	for chunk in chunks:
-		if chunk.depth_iso_y > car_iso.y + 0.4:
-			best = minf(best, chunk.depth_iso_y)
-	return best
+		if chunk == null:
+			continue
+		var in_front: bool = chunk.depth_iso_y > car_iso.y + 0.15 or chunk.z_index > car_z
+		if not in_front:
+			continue
+		if chunk.distance_to_point(car_iso) > 34.0:
+			continue
+		if not chunk.overlaps_rect(neighborhood):
+			continue
+		rails.append({
+			"a": chunk.segment_a(),
+			"b": chunk.segment_b(),
+			"depth": chunk.depth_iso_y,
+			"z": chunk.z_index,
+		})
+		if rails.size() >= 6:
+			break
+	var enabled: bool = not rails.is_empty()
+	if enabled and _clip_would_hide_car(car_rect, rails):
+		enabled = false
+		rails.clear()
+	return {"enabled": enabled, "rails": rails, "fully_hidden": false}
+
+
+func _clip_would_hide_car(car_rect: Rect2, rails: Array[Dictionary]) -> bool:
+	## Safety: never allow a clip plan that covers the whole car sprite.
+	var samples: Array[Vector2] = [
+		car_rect.get_center(),
+		car_rect.position + Vector2(car_rect.size.x * 0.5, car_rect.size.y * 0.25),
+		car_rect.position + Vector2(car_rect.size.x * 0.5, car_rect.size.y * 0.75),
+		car_rect.position + car_rect.size * 0.25,
+		car_rect.position + car_rect.size * 0.75,
+	]
+	var covered: int = 0
+	for point in samples:
+		if _point_hits_rails(point, rails, 5.5):
+			covered += 1
+	return covered >= samples.size()
+
+
+func _point_hits_rails(point: Vector2, rails: Array[Dictionary], radius: float) -> bool:
+	for rail in rails:
+		var a: Vector2 = rail.get("a", Vector2.ZERO)
+		var b: Vector2 = rail.get("b", Vector2.ZERO)
+		var ab: Vector2 = b - a
+		var denom: float = ab.length_squared()
+		var closest: Vector2 = a
+		if denom > 0.0001:
+			var t: float = clampf((point - a).dot(ab) / denom, 0.0, 1.0)
+			closest = a + ab * t
+		if point.distance_to(closest) <= radius:
+			return true
+	return false
 
 
 func shadow_draw_z(car_iso: Vector2, on_bridge: bool, under_bridge: bool) -> int:

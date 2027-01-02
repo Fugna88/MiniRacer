@@ -2359,9 +2359,21 @@ func _check_block16_ui_race_map() -> void:
 	if mask.is_walkable(Vector2(0.50, 0.50)):
 		_fail("walk mask should block off-road park pixels")
 		return
+	if mask.is_walkable(Vector2(0.40, 0.20)) or mask.is_walkable(Vector2(0.395, 0.18)):
+		_fail("walk mask should block the Station building")
+		return
+	if mask.is_walkable(Vector2(0.145, 0.20)) or mask.is_walkable(Vector2(0.165, 0.495)):
+		_fail("walk mask should block building footprints")
+		return
 	if not mask.is_walkable(Vector2(0.18, 0.30)):
 		_fail("walk mask should allow the starting road")
 		return
+	for poi in ["garage", "school", "court", "shop"]:
+		var loc_reach: Dictionary = CareerData.location_by_id(poi)
+		var entrance_reach := Vector2(float(loc_reach.get("enter_x", 0.0)), float(loc_reach.get("enter_y", 0.0)))
+		if not mask.is_reachable(Vector2(0.18, 0.30), entrance_reach):
+			_fail("%s entrance should be reachable from the start along roads" % poi)
+			return
 	var blocked: Vector2 = mask.slide_move(Vector2(0.18, 0.30), Vector2(0.50, 0.50))
 	if blocked.distance_to(Vector2(0.18, 0.30)) > 0.001:
 		_fail("walk mask should keep the player on the road when the next step is blocked")
@@ -2425,4 +2437,21 @@ func _check_block16_ui_race_map() -> void:
 		return
 	view.queue_free()
 	_ok("elevated rail geometry uses fixed track-edge laterals")
+
+	var clip_view := TrackView.new()
+	clip_view.setup(catalog_track)
+	root.add_child(clip_view)
+	var far_plan: Dictionary = clip_view.clip_plan_for_car(Vector2(-4000, -4000), Rect2(Vector2(-4024, -4024), Vector2(48, 48)), false, 20)
+	if bool(far_plan.get("enabled", true)) or bool(far_plan.get("fully_hidden", true)):
+		_fail("car clip must stay off and never hide the car when no near rail overlaps")
+		clip_view.queue_free()
+		return
+	var lane_iso: Vector2 = IsoMath.world_to_iso(catalog_track.world_position(2.0, catalog_track.lane_center(1)))
+	var lane_plan: Dictionary = clip_view.clip_plan_for_car(lane_iso, Rect2(lane_iso - Vector2(24, 24), Vector2(48, 48)), false, 20)
+	if bool(lane_plan.get("fully_hidden", false)):
+		_fail("car clip must never fully hide a car")
+		clip_view.queue_free()
+		return
+	clip_view.queue_free()
+	_ok("car clip stays local and never fully hides a car")
 

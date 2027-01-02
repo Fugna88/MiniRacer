@@ -152,6 +152,30 @@ func _build_faces(a_out: Vector3, a_in: Vector3, b_out: Vector3, b_in: Vector3) 
 	_edge_b1 = IsoMath.world_to_iso(b_in_t)
 
 
+func segment_a() -> Vector2:
+	return _crown_a
+
+
+func segment_b() -> Vector2:
+	return _crown_b
+
+
+func distance_to_point(point: Vector2) -> float:
+	var ab: Vector2 = _crown_b - _crown_a
+	var denom: float = ab.length_squared()
+	if denom <= 0.0001:
+		return point.distance_to(_crown_a)
+	var t: float = clampf((point - _crown_a).dot(ab) / denom, 0.0, 1.0)
+	return point.distance_to(_crown_a + ab * t)
+
+
+func overlaps_rect(rect: Rect2) -> bool:
+	if rect.has_point(_crown_a) or rect.has_point(_crown_b):
+		return true
+	var grown: Rect2 = rect.grow(2.0)
+	return grown.intersects(Rect2(_crown_a, Vector2.ZERO).expand(_crown_b))
+
+
 func _draw() -> void:
 	if not _ready_draw or _a == null or _b == null:
 		return
